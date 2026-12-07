@@ -72,7 +72,6 @@ export function useVoiceDictation({
       abortRef.current?.abort()
     }
     // Refs and setState are stable; cleanup is intentionally unmount-only.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const start = async (): Promise<void> => {
