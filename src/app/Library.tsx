@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { useState } from 'react'
 import type { Lesson } from '../types'
-import { timecode } from '../core/format'
+import { CourseTable } from './library/CourseTable'
 
 interface Props {
   lessons: Lesson[]
@@ -37,47 +37,18 @@ export function Library({ lessons, loading, onOpen, onCreate, onDelete }: Props)
         </div>
       )}
 
-      <ul className="el-list">
-        {lessons.map((lesson) => (
-          <li key={lesson.id} className="el-card el-lesson">
-            <button className="el-lesson__main" onClick={() => onOpen(lesson)}>
-              <span className="el-lesson__title">{lesson.title}</span>
-              <span className="el-meta">
-                {lesson.sentences.length} 句
-                {lesson.audio !== undefined && lesson.duration > 0
-                  ? ` · ${timecode(lesson.duration)}`
-                  : ''}
-                {' · '}
-                {new Date(lesson.createdAt).toLocaleDateString('zh-CN')}
-              </span>
-            </button>
-            {pendingDelete === lesson.id ? (
-              <div className="el-confirm" role="group" aria-label="确认删除">
-                <span className="el-confirm__text">课程、音频和练习记录都会删除</span>
-                <button className="el-btn el-btn--ghost" onClick={() => setPendingDelete(null)}>
-                  取消
-                </button>
-                <button
-                  className="el-btn el-btn--danger"
-                  onClick={() => {
-                    setPendingDelete(null)
-                    void onDelete(lesson)
-                  }}
-                >
-                  删除
-                </button>
-              </div>
-            ) : (
-              <button
-                className="el-btn el-btn--ghost el-btn--danger"
-                onClick={() => setPendingDelete(lesson.id)}
-              >
-                删除
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
+      {lessons.length > 0 && (
+        <CourseTable
+          lessons={lessons}
+          pendingId={pendingDelete}
+          onOpen={onOpen}
+          onAskDelete={setPendingDelete}
+          onCancelDelete={() => setPendingDelete(null)}
+          onConfirmDelete={(lesson) => {
+            void onDelete(lesson)
+          }}
+        />
+      )}
     </div>
   )
 }

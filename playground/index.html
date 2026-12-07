@@ -52,26 +52,60 @@
 
         <section class="pg-section">
           <h2 class="pg-title">Library</h2>
-          <ul class="el-list">
-            <li class="el-card el-lesson">
-              <button class="el-lesson__main">
-                <span class="el-lesson__title">The Quiet City</span>
-                <span class="el-meta">12 句 · 05:12 · 2026/12/7</span>
-              </button>
-              <button class="el-btn el-btn--ghost el-btn--danger">删除</button>
-            </li>
-            <li class="el-card el-lesson">
-              <div class="el-lesson__main">
-                <span class="el-lesson__title">A Long Walk</span>
-                <span class="el-meta">8 句 · 2026/12/6</span>
-              </div>
-              <div class="el-confirm" role="group" aria-label="确认删除">
-                <span class="el-confirm__text">课程、音频和练习记录都会删除</span>
-                <button class="el-btn el-btn--ghost">取消</button>
-                <button class="el-btn el-btn--danger">删除</button>
-              </div>
-            </li>
-          </ul>
+          <table class="el-courses" role="table">
+            <caption class="el-sr-only">课程列表：课程名称、句数、时长、创建时间和删除操作。</caption>
+            <thead class="el-courses__head" role="rowgroup">
+              <tr role="row">
+                <th class="el-courses__th el-courses__th--title" scope="col" role="columnheader">课程</th>
+                <th class="el-courses__th el-courses__th--count" scope="col" role="columnheader">句数</th>
+                <th class="el-courses__th el-courses__th--duration" scope="col" role="columnheader">时长</th>
+                <th class="el-courses__th el-courses__th--date" scope="col" role="columnheader">创建时间</th>
+                <th class="el-courses__th el-courses__th--action" scope="col" role="columnheader">操作</th>
+              </tr>
+            </thead>
+            <tbody class="el-courses__body" role="rowgroup">
+              <tr class="el-courses__row" role="row">
+                <th class="el-courses__cell el-courses__cell--title" scope="row" role="rowheader">
+                  <button type="button" class="el-courses__open">The Quiet City</button>
+                </th>
+                <td class="el-courses__cell el-courses__cell--count" role="cell">12 句</td>
+                <td class="el-courses__cell el-courses__cell--duration" role="cell">05:12</td>
+                <td class="el-courses__cell el-courses__cell--date" role="cell">2026/12/7</td>
+                <td class="el-courses__cell el-courses__cell--action" role="cell">
+                  <button type="button" class="el-courses__delete" aria-label="删除课程「The Quiet City」">删除</button>
+                </td>
+              </tr>
+              <tr class="el-courses__row" role="row">
+                <th class="el-courses__cell el-courses__cell--title" scope="row" role="rowheader">
+                  <button type="button" class="el-courses__open">A Long Walk</button>
+                </th>
+                <td class="el-courses__cell el-courses__cell--count" role="cell">8 句</td>
+                <td class="el-courses__cell el-courses__cell--duration" role="cell">—</td>
+                <td class="el-courses__cell el-courses__cell--date" role="cell">2026/12/6</td>
+                <td class="el-courses__cell el-courses__cell--action" role="cell"></td>
+              </tr>
+              <tr class="el-courses__confirm-row" role="row">
+                <td class="el-courses__confirm" colspan="5" role="cell">
+                  <span class="el-courses__confirm-text">删除「A Long Walk」？课程、音频和练习记录都会删除。</span>
+                  <span class="el-courses__confirm-actions">
+                    <button type="button" class="el-btn el-btn--ghost">取消</button>
+                    <button type="button" class="el-btn el-btn--danger">删除</button>
+                  </span>
+                </td>
+              </tr>
+              <tr class="el-courses__row" role="row">
+                <th class="el-courses__cell el-courses__cell--title" scope="row" role="rowheader">
+                  <button type="button" class="el-courses__open">The Importance of Handwriting</button>
+                </th>
+                <td class="el-courses__cell el-courses__cell--count" role="cell">76 句</td>
+                <td class="el-courses__cell el-courses__cell--duration" role="cell">05:27</td>
+                <td class="el-courses__cell el-courses__cell--date" role="cell">2026/12/7</td>
+                <td class="el-courses__cell el-courses__cell--action" role="cell">
+                  <button type="button" class="el-courses__delete" aria-label="删除课程「The Importance of Handwriting」">删除</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </section>
 
         <section class="pg-section">

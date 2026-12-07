@@ -1,0 +1,210 @@
+/* Course library table: compare many lessons without one card each. */
+.el-app .el-courses {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.el-courses__th {
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+  font-size: 0.76em;
+  font-weight: 600;
+  text-align: left;
+}
+
+.el-courses__th--count,
+.el-courses__th--duration {
+  width: 76px;
+  text-align: right;
+}
+
+.el-courses__th--date {
+  width: 116px;
+}
+
+.el-courses__th--action {
+  width: 88px;
+  text-align: right;
+}
+
+.el-courses__cell {
+  box-sizing: border-box;
+  padding: 10px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  vertical-align: middle;
+}
+
+.el-courses__cell--title {
+  font-weight: 400;
+  text-align: left;
+}
+
+.el-app .el-courses__open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-normal);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.el-app .el-courses__open:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--text-muted);
+  text-underline-offset: 2px;
+}
+
+.el-app .el-courses__open:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.el-courses__cell--count,
+.el-courses__cell--duration {
+  color: var(--text-muted);
+  font-size: 0.86em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.el-courses__cell--date {
+  color: var(--text-muted);
+  font-size: 0.82em;
+  white-space: nowrap;
+}
+
+.el-courses__cell--action {
+  text-align: right;
+}
+
+.el-app .el-courses__delete {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--el-radius-sm);
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.82em;
+  cursor: pointer;
+}
+
+.el-app .el-courses__delete:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-error);
+}
+
+.el-app .el-courses__delete:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.el-courses__body .el-courses__row:hover {
+  background: var(--background-modifier-hover);
+}
+
+/* Destructive confirmation opens as its own row, directly under the course. */
+.el-courses__confirm {
+  padding: 10px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+}
+
+.el-courses__confirm-text {
+  color: var(--text-muted);
+  font-size: 0.84em;
+  line-height: 1.5;
+}
+
+.el-courses__confirm-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: 8px;
+}
+
+@media (pointer: coarse) {
+  .el-app .el-courses__open,
+  .el-app .el-courses__delete {
+    min-height: 44px;
+  }
+}
+
+/* Narrow panes: title and delete on the first line, meta values on the
+   second. ARIA roles in the markup keep the table semantics. */
+@media (max-width: 600px) {
+  .el-app .el-courses,
+  .el-app .el-courses__head,
+  .el-app .el-courses__body {
+    display: block;
+  }
+
+  .el-app .el-courses__head {
+    display: none;
+  }
+
+  .el-app .el-courses__row {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    align-items: center;
+    gap: 2px 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--background-modifier-border);
+  }
+
+  .el-app .el-courses__cell {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .el-app .el-courses__cell--title {
+    grid-column: 1 / 4;
+    grid-row: 1;
+  }
+
+  .el-app .el-courses__cell--action {
+    grid-column: 4;
+    grid-row: 1;
+  }
+
+  .el-app .el-courses__cell--count {
+    grid-column: 1;
+    grid-row: 2;
+    text-align: left;
+  }
+
+  .el-app .el-courses__cell--duration {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: left;
+  }
+
+  .el-app .el-courses__cell--date {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .el-app .el-courses__confirm-row {
+    display: block;
+  }
+
+  .el-app .el-courses__confirm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px 0;
+  }
+
+  .el-app .el-courses__confirm-actions {
+    margin-left: 0;
+  }
+}

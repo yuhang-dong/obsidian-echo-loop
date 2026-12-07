@@ -136,6 +136,8 @@ writes the same marker; pass `--no-hotreload` to skip it.
 src/main.ts                    plugin entry: view, ribbon, settings tab
 src/view.tsx                   ItemView that mounts the React app
 src/app/App.tsx                library + create + review + practice routing
+src/app/Library.tsx            course library page
+src/app/library/               course table and per-row delete confirmation
 src/app/create/                source form, processing progress, orchestration
 src/app/lesson/                study page and read-only lesson rows
 src/app/review/                confirmation list, timestamp fields, save
@@ -151,5 +153,5 @@ src/platform/speech/           ASR/TTS worker clients and cache helpers
 src/platform/audio/decode.ts   decode to 16 kHz mono PCM
 src/workers/                   embedded Whisper/Kokoro workers
 src/settings/                  Obsidian settings pane
-src/styles/                    tokens, base, layout, components, create, review, trim, lesson
+src/styles/                    tokens, base, layout, components, courses, create, review, trim, lesson
 ```
