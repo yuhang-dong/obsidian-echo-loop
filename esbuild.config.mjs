@@ -14,6 +14,25 @@ const FILES = ['manifest.json', 'main.js', 'styles.css']
  * release files are copied into the vault and the `.hotreload` marker is
  * written for pjeby/hot-reload.
  */
+/** Workers are embedded as strings and spawned from a Blob URL at runtime. */
+async function bundleWorker(entry) {
+  const result = await esbuild.build({
+    entryPoints: [entry],
+    bundle: true,
+    write: false,
+    format: 'esm',
+    platform: 'browser',
+    target: ['es2022'],
+    minify: production,
+    logLevel: 'silent',
+  })
+  if (result.errors.length > 0) throw new Error(`worker build failed: ${entry}: ${result.errors[0].text}`)
+  return result.outputFiles[0].text
+}
+
+const asrWorker = await bundleWorker('src/workers/asr.worker.ts')
+const ttsWorker = await bundleWorker('src/workers/tts.worker.ts')
+
 const afterBuild = {
   name: 'after-build',
   setup(build) {
@@ -44,6 +63,8 @@ const context = await esbuild.context({
   plugins: [afterBuild],
   define: {
     'process.env.NODE_ENV': JSON.stringify(production ? 'production' : 'development'),
+    __ASR_WORKER__: JSON.stringify(asrWorker),
+    __TTS_WORKER__: JSON.stringify(ttsWorker),
   },
 })
 

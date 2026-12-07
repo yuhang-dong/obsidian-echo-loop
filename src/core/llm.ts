@@ -16,10 +16,17 @@ interface ChatResponse {
  * `requestUrl` goes through the app's native HTTP stack, so no CORS and no
  * mixed-content surprises on mobile.
  */
+export interface ChatOptions {
+  maxTokens?: number
+  /** Defaults to true; the connection test asks for a plain JSON answer. */
+  json?: boolean
+}
+
 export async function chatJson<T>(
   apiKey: string,
   config: Config,
   messages: ChatMessage[],
+  options: ChatOptions = {},
 ): Promise<T> {
   if (apiKey.trim() === '') {
     throw new Error('还没有配置 API key：打开 Settings 填一个')
@@ -36,7 +43,8 @@ export async function chatJson<T>(
       model: config.model,
       messages,
       temperature: 0.2,
-      response_format: { type: 'json_object' },
+      ...(options.maxTokens === undefined ? {} : { max_tokens: options.maxTokens }),
+      ...(options.json === false ? {} : { response_format: { type: 'json_object' } }),
     }),
     throw: false,
   })

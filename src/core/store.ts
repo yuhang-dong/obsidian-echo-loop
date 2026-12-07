@@ -92,6 +92,8 @@ export class Store {
       return {
         baseUrl: parsed.baseUrl ?? DEFAULT_CONFIG.baseUrl,
         model: parsed.model ?? DEFAULT_CONFIG.model,
+        asrModel: parsed.asrModel ?? DEFAULT_CONFIG.asrModel,
+        ttsVoice: parsed.ttsVoice ?? DEFAULT_CONFIG.ttsVoice,
         apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : undefined,
       }
     } catch {
@@ -101,7 +103,12 @@ export class Store {
 
   async saveConfig(config: Config): Promise<void> {
     await this.ensureDirs()
-    const safe: Config = { baseUrl: config.baseUrl, model: config.model }
+    const safe: Config = {
+      baseUrl: config.baseUrl,
+      model: config.model,
+      asrModel: config.asrModel,
+      ttsVoice: config.ttsVoice,
+    }
     await this.adapter.write(CONFIG, JSON.stringify(safe, null, 2))
   }
 

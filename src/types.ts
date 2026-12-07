@@ -35,10 +35,14 @@ export type DiffOp =
   | { type: 'missing'; text: string }
   | { type: 'extra'; text: string }
 
+import { DEFAULT_ASR_MODEL, DEFAULT_TTS_VOICE } from './core/models/catalog'
+
 /** Non-secret settings only. The API key lives in the OS keychain. */
 export interface Config {
   baseUrl: string
   model: string
+  asrModel: string
+  ttsVoice: string
 }
 
 /** On-disk shape: 0.1.0 wrote `apiKey` here; it is migrated and removed. */
@@ -49,4 +53,6 @@ export interface StoredConfig extends Config {
 export const DEFAULT_CONFIG: Config = {
   baseUrl: 'https://api.deepseek.com',
   model: 'deepseek-chat',
+  asrModel: DEFAULT_ASR_MODEL,
+  ttsVoice: DEFAULT_TTS_VOICE,
 }

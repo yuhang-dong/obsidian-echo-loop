@@ -3,7 +3,7 @@ import './styles/index.css'
 import { Store } from './core/store'
 import { Secrets } from './core/secrets'
 import { AppView, VIEW_TYPE } from './view'
-import { EnglishLearningSettingsTab } from './settings'
+import { EnglishLearningSettingsTab } from './settings/tab'
 import type { AppHost } from './view'
 import type { Config } from './types'
 import { DEFAULT_CONFIG } from './types'
@@ -19,7 +19,12 @@ export default class EnglishLearningPlugin extends Plugin {
 
     // 0.1.0 wrote the key into config.json; move it to the keychain and erase it.
     const stored = await this.store.loadConfig()
-    this.config = { baseUrl: stored.baseUrl, model: stored.model }
+    this.config = {
+      baseUrl: stored.baseUrl,
+      model: stored.model,
+      asrModel: stored.asrModel,
+      ttsVoice: stored.ttsVoice,
+    }
     if (typeof stored.apiKey === 'string' && stored.apiKey.trim() !== '') {
       this.secrets.set(stored.apiKey)
       await this.store.saveConfig(this.config)
