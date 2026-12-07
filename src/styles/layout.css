@@ -1,0 +1,54 @@
+.el-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--el-max-width);
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+}
+
+.el-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.el-title {
+  margin: 0;
+  font-size: 1.45em;
+}
+
+.el-subtitle,
+.el-meta {
+  color: var(--text-muted);
+  font-size: 0.82em;
+}
+
+.el-subtitle {
+  margin: 4px 0 0;
+}
+
+.el-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.el-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.el-progress {
+  color: var(--text-muted);
+  font-size: 0.85em;
+}
+
+@media (max-width: 600px) {
+  .el-page {
+    padding: 16px 14px 40px;
+  }
+}

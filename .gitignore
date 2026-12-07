@@ -1,5 +1,7 @@
 node_modules
 .npm-cache
 main.js
+main.css
+styles.css
 .tmp/
 .DS_Store

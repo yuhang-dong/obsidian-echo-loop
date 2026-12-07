@@ -1,60 +1,10 @@
-/* The app owns its surface; Obsidian only provides the leaf and the theme. */
-
-.el-view {
-  padding: 0 !important;
-  overflow-y: auto;
-}
-
-.el-app {
-  min-height: 100%;
-  color: var(--text-normal);
-  font-family: var(--font-interface);
-}
-
-.el-page {
-  box-sizing: border-box;
-  max-width: 760px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 28px 20px 56px;
-}
-
-.el-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
-}
-
-.el-title {
-  margin: 0;
-  font-size: 1.45em;
-}
-
-.el-subtitle,
-.el-meta {
-  color: var(--text-muted);
-  font-size: 0.82em;
-}
-
-.el-subtitle {
-  margin: 4px 0 0;
-}
-
-.el-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
+/* Buttons */
 .el-btn {
-  border-radius: 8px;
+  padding: 6px 12px;
   border: 1px solid var(--background-modifier-border);
+  border-radius: var(--el-radius-sm);
   background: var(--background-primary);
   color: var(--text-normal);
-  padding: 6px 12px;
   font-size: 0.9em;
   cursor: pointer;
 }
@@ -68,41 +18,43 @@
   cursor: default;
 }
 
-.el-btn-primary {
-  background: var(--interactive-accent);
+.el-btn--primary {
   border-color: var(--interactive-accent);
+  background: var(--interactive-accent);
   color: var(--text-on-accent);
 }
 
-.el-btn-primary:hover {
+.el-btn--primary:hover {
   background: var(--interactive-accent-hover);
 }
 
-.el-btn-ghost {
+.el-btn--ghost {
   background: transparent;
 }
 
-.el-danger {
+.el-btn--danger {
   color: var(--text-error);
 }
 
+/* Cards */
 .el-card {
-  background: var(--background-secondary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 10px;
-  padding: 16px;
   margin-bottom: 12px;
+  padding: 16px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--el-radius);
+  background: var(--background-secondary);
 }
 
+/* Inputs */
 .el-input,
 .el-textarea {
   box-sizing: border-box;
   width: 100%;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 8px;
-  color: var(--text-normal);
   padding: 8px 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--el-radius-sm);
+  background: var(--background-primary);
+  color: var(--text-normal);
   font-family: inherit;
   font-size: 0.95em;
 }
@@ -112,24 +64,7 @@
   line-height: 1.5;
 }
 
-.el-field {
-  display: block;
-  margin-bottom: 14px;
-}
-
-.el-field > span {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--text-muted);
-  font-size: 0.82em;
-}
-
-.el-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
+/* Lesson list */
 .el-lesson {
   display: flex;
   align-items: center;
@@ -137,25 +72,26 @@
   gap: 12px;
 }
 
-.el-lesson-main {
-  flex: 1;
-  min-width: 0;
+.el-lesson__main {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
   padding: 0;
   border: none;
   background: none;
   color: inherit;
   text-align: left;
-  cursor: pointer;
   font-family: inherit;
+  cursor: pointer;
 }
 
-.el-lesson-title {
+.el-lesson__title {
   font-weight: 600;
 }
 
+/* Practice */
 .el-practice {
   display: flex;
   flex-direction: column;
@@ -165,8 +101,8 @@
 .el-play {
   align-self: flex-start;
   padding: 10px 18px;
-  border-radius: 999px;
   border: 1px solid var(--interactive-accent);
+  border-radius: 999px;
   background: var(--interactive-accent);
   color: var(--text-on-accent);
   font-size: 0.95em;
@@ -184,20 +120,20 @@
 }
 
 .el-result {
-  border-top: 1px solid var(--background-modifier-border);
   padding-top: 14px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.el-result__key {
+  margin: 0 0 4px;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .el-score {
   margin: 0 0 6px;
   font-size: 1.7em;
   font-weight: 700;
-}
-
-.el-answer-key {
-  margin: 0 0 4px;
-  font-weight: 600;
-  line-height: 1.5;
 }
 
 .el-diff {
@@ -207,24 +143,25 @@
 
 .el-op {
   display: inline-block;
-  padding: 1px 4px;
   margin-right: 2px;
+  padding: 1px 4px;
   border-radius: 4px;
 }
 
-.el-op-equal {
+.el-op--equal {
   color: var(--text-muted);
 }
 
-.el-op-missing {
+.el-op--missing {
   background: rgba(255, 70, 70, 0.18);
 }
 
-.el-op-extra {
+.el-op--extra {
   background: rgba(255, 170, 0, 0.2);
   text-decoration: line-through;
 }
 
+/* Feedback */
 .el-error {
   margin: 8px 0 0;
   color: var(--text-error);
@@ -232,17 +169,6 @@
 
 .el-empty {
   padding: 48px 0;
+  color: var(--text-muted);
   text-align: center;
-  color: var(--text-muted);
-}
-
-.el-progress {
-  color: var(--text-muted);
-  font-size: 0.85em;
-}
-
-@media (max-width: 600px) {
-  .el-page {
-    padding: 16px 14px 40px;
-  }
 }

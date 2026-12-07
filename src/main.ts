@@ -1,4 +1,5 @@
 import { Plugin } from 'obsidian'
+import './styles/index.css'
 import { Store } from './core/store'
 import { Secrets } from './core/secrets'
 import { AppView, VIEW_TYPE } from './view'

@@ -147,7 +147,7 @@ function Library({
           />
           {error !== '' && <p className="el-error">{error}</p>}
           <div className="el-actions">
-            <button className="el-btn el-btn-primary" disabled={busy} onClick={() => void submit()}>
+            <button className="el-btn el-btn--primary" disabled={busy} onClick={() => void submit()}>
               {busy ? 'Creating…' : 'Create'}
             </button>
           </div>
@@ -161,8 +161,8 @@ function Library({
       <ul className="el-list">
         {lessons.map((lesson) => (
           <li key={lesson.id} className="el-card el-lesson">
-            <button className="el-lesson-main" onClick={() => onOpen(lesson)}>
-              <span className="el-lesson-title">{lesson.title}</span>
+            <button className="el-lesson__main" onClick={() => onOpen(lesson)}>
+              <span className="el-lesson__title">{lesson.title}</span>
               <span className="el-meta">
                 {lesson.sentences.length} sentences
                 {lesson.audio !== undefined && lesson.duration > 0
@@ -173,7 +173,7 @@ function Library({
               </span>
             </button>
             <button
-              className="el-btn el-btn-ghost el-danger"
+              className="el-btn el-btn--ghost el-btn--danger"
               onClick={() => {
                 if (window.confirm(`Delete “${lesson.title}”?`)) void onDelete(lesson)
               }}
@@ -246,7 +246,7 @@ function Practice({
   return (
     <div className="el-page">
       <header className="el-topbar">
-        <button className="el-btn el-btn-ghost" onClick={onBack}>
+        <button className="el-btn el-btn--ghost" onClick={onBack}>
           ← Library
         </button>
         <div className="el-progress">
@@ -279,14 +279,14 @@ function Practice({
         <div className="el-actions">
           {result === null ? (
             <button
-              className="el-btn el-btn-primary"
+              className="el-btn el-btn--primary"
               disabled={input.trim() === ''}
               onClick={() => void check()}
             >
               Check
             </button>
           ) : (
-            <button className="el-btn el-btn-primary" onClick={next}>
+            <button className="el-btn el-btn--primary" onClick={next}>
               {index + 1 < lesson.sentences.length ? 'Next' : 'Finish'}
             </button>
           )}
@@ -295,11 +295,11 @@ function Practice({
         {result !== null && (
           <div className="el-result">
             <p className="el-score">{Math.round(result.accuracy * 100)}%</p>
-            <p className="el-answer-key">{sentence.en}</p>
+            <p className="el-result__key">{sentence.en}</p>
             {sentence.zh !== '' && <p className="el-meta">{sentence.zh}</p>}
             <p className="el-diff">
               {result.ops.map((op, i) => (
-                <span key={`${op.type}-${i}`} className={`el-op el-op-${op.type}`}>
+                <span key={`${op.type}-${i}`} className={`el-op el-op--${op.type}`}>
                   {op.type === 'equal' ? op.text : op.type === 'missing' ? `[${op.text}]` : `~${op.text}~`}
                 </span>
               ))}

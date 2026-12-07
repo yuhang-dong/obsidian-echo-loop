@@ -37,7 +37,7 @@ does not sync: enter it once per device. 0.1.0 wrote the key into
 
 ```bash
 npm install
-npm run build            # emits main.js
+npm run build            # emits main.js and styles.css
 ```
 
 Copy `manifest.json`, `main.js`, `styles.css` into:
@@ -79,12 +79,15 @@ writes the same marker; pass `--no-hotreload` to skip it.
 ## Layout
 
 ```
-src/main.ts          plugin entry: view, ribbon, command
+src/main.ts          plugin entry: view, ribbon, settings tab
 src/view.tsx         ItemView that mounts the React app
-src/app/App.tsx      library, practice, settings
+src/app/App.tsx      library + practice
 src/core/store.ts    vault JSON / JSONL storage
+src/core/secrets.ts  keychain / per-device key storage
 src/core/diff.ts     token-level diff and accuracy
 src/core/split.ts    offline sentence split
 src/core/lesson.ts   lesson creation (LLM or offline)
 src/core/llm.ts      requestUrl + JSON-mode chat
+src/settings.ts      Obsidian settings pane
+src/styles/          tokens, base, layout, components (BEM, bundled to styles.css)
 ```
