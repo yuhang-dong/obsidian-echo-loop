@@ -27,6 +27,7 @@ export function Library({
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null)
 
   const submit = async () => {
     if (text.trim() === '') return
@@ -58,44 +59,60 @@ export function Library({
     <div className="el-page">
       <header className="el-topbar">
         <div>
-          <h1 className="el-title">English Learning</h1>
+          <h1 className="el-title">英语听写</h1>
           <p className="el-subtitle">
-            {loading ? 'Loading…' : `${lessons.length} lesson${lessons.length === 1 ? '' : 's'}`}
+            {loading ? '加载中…' : `${lessons.length} 课`}
           </p>
         </div>
         <div className="el-actions">
           <button className="el-btn" onClick={() => setCreating((value) => !value)}>
-            {creating ? 'Cancel' : 'New lesson'}
+            {creating ? '取消' : '新建课程'}
           </button>
         </div>
       </header>
 
       {creating && (
         <section className="el-card">
-          <input
-            className="el-input"
-            placeholder="Lesson title"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-          <textarea
-            className="el-textarea"
-            placeholder="Paste an English transcript. The model splits it into sentences and adds Chinese."
-            rows={8}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-          />
-          {error !== '' && <p className="el-error">{error}</p>}
+          <label className="el-field">
+            <span className="el-field__label">课程标题（可选）</span>
+            <input
+              className="el-input"
+              placeholder="例如：The Quiet City"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+          </label>
+          <label className="el-field">
+            <span className="el-field__label">英文文稿</span>
+            <textarea
+              className="el-textarea"
+              placeholder="粘贴一段英文稿…"
+              rows={8}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+            />
+          </label>
+          <p className="el-hint">模型会切句并补中文翻译。</p>
+          {error !== '' && (
+            <p className="el-error" role="alert">
+              {error}
+            </p>
+          )}
           <div className="el-actions">
             <button className="el-btn el-btn--primary" disabled={busy} onClick={() => void submit()}>
-              {busy ? 'Creating…' : 'Create'}
+              {busy ? '创建中…' : '创建'}
             </button>
           </div>
         </section>
       )}
 
       {!loading && lessons.length === 0 && !creating && (
-        <p className="el-empty">No lessons yet. Create one from a transcript to start.</p>
+        <div className="el-empty">
+          <p>还没有课程。粘贴一段英文稿就能开始。</p>
+          <button className="el-btn el-btn--primary" onClick={() => setCreating(true)}>
+            新建第一课
+          </button>
+        </div>
       )}
 
       <ul className="el-list">
@@ -104,22 +121,38 @@ export function Library({
             <button className="el-lesson__main" onClick={() => onOpen(lesson)}>
               <span className="el-lesson__title">{lesson.title}</span>
               <span className="el-meta">
-                {lesson.sentences.length} sentences
+                {lesson.sentences.length} 句
                 {lesson.audio !== undefined && lesson.duration > 0
                   ? ` · ${timecode(lesson.duration)}`
                   : ''}
                 {' · '}
-                {lesson.createdAt.slice(0, 10)}
+                {new Date(lesson.createdAt).toLocaleDateString('zh-CN')}
               </span>
             </button>
-            <button
-              className="el-btn el-btn--ghost el-btn--danger"
-              onClick={() => {
-                if (window.confirm(`Delete “${lesson.title}”?`)) void onDelete(lesson)
-              }}
-            >
-              Delete
-            </button>
+            {pendingDelete === lesson.id ? (
+              <div className="el-confirm" role="group" aria-label="确认删除">
+                <span className="el-confirm__text">课程和练习记录都会删除</span>
+                <button className="el-btn el-btn--ghost" onClick={() => setPendingDelete(null)}>
+                  取消
+                </button>
+                <button
+                  className="el-btn el-btn--danger"
+                  onClick={() => {
+                    setPendingDelete(null)
+                    void onDelete(lesson)
+                  }}
+                >
+                  删除
+                </button>
+              </div>
+            ) : (
+              <button
+                className="el-btn el-btn--ghost el-btn--danger"
+                onClick={() => setPendingDelete(lesson.id)}
+              >
+                删除
+              </button>
+            )}
           </li>
         ))}
       </ul>

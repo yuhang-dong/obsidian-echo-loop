@@ -26,6 +26,8 @@ export interface Attempt {
   input: string
   accuracy: number
   ops: DiffOp[]
+  /** True when the learner asked to see the answer instead of typing one. */
+  revealed?: boolean
 }
 
 export type DiffOp =
