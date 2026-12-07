@@ -48,6 +48,9 @@
   应用自己的常量进 `tokens.css`，不在组件里写魔法值。
 - 状态用 `is-*`（`.el-card.is-busy`）；不要内联 style，除非值来自运行时计算。
 - 命名表达语义而不是外观：`--danger` 而不是 `--red`。
+- Obsidian 的全局 preflight（如 `button:not(.clickable-icon)`，特异度 0,1,1）
+  会盖掉单类选择器。组件样式一律收进 `.el-app` 作用域（0,2,0 起），
+  不要用 `!important` 解决覆盖问题。
 - 删代码优先于加覆盖层；死样式随重构一起删。
 
 ## 3. React
@@ -119,6 +122,8 @@ npm run build
 
 ## 8. Review 与提交
 
+- **不要自行 commit**：除非用户明确要求，只改工作区，不执行 `git add`、
+  `git commit`、`--amend` 或 `push`。把 diff 留给用户 review。
 - 一个 commit 做一件事；重构与行为变更分开提交。
 - diff 要能读懂：命名自解释，注释解释 why 而不是 what。
 - 不做无关格式化；不顺手改别人的文件。
