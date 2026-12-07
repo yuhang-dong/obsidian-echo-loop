@@ -1,0 +1,19 @@
+/* Playground chrome only; the app styles come from ../styles.css. */
+
+.pg-section {
+  margin-bottom: 32px;
+}
+
+.pg-title {
+  margin: 0 0 10px;
+  color: var(--text-muted);
+  font-size: 0.78em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pg-note {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+  font-size: 0.8em;
+}

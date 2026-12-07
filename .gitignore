@@ -4,4 +4,5 @@ main.js
 main.css
 styles.css
 .tmp/
+.preview/
 .DS_Store

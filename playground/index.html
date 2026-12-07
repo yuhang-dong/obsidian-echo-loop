@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>English Learning · playground</title>
+    <script>
+      // ?theme=dark renders the dark token set; the script runs before paint.
+      const theme = new URLSearchParams(location.search).get('theme')
+      if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme
+    </script>
+    <style>
+      /* Obsidian's global preflight, reproduced with its real specificity (0,1,1).
+         Keeping it here proves component styles must out-rank it. */
+      button:not(.clickable-icon) {
+        background-color: var(--interactive-normal);
+        border: 1px solid var(--background-modifier-border);
+        border-radius: 5px;
+        color: var(--text-normal);
+        padding: 4px 10px;
+        font-size: 16px;
+      }
+    </style>
+    <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="./playground.css" />
+  </head>
+  <body>
+    <div class="el-app">
+      <main class="el-page">
+        <p class="pg-note">Dev playground · real styles.css + Obsidian preflight · mock data</p>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Buttons</h2>
+          <div class="el-actions">
+            <button class="el-btn">默认</button>
+            <button class="el-btn el-btn--primary">主操作</button>
+            <button class="el-btn el-btn--ghost">取消</button>
+            <button class="el-btn el-btn--ghost el-btn--danger">删除</button>
+            <button class="el-btn el-btn--primary" disabled>禁用</button>
+            <button class="el-play">▶ 播放本句</button>
+          </div>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Empty state</h2>
+          <div class="el-empty">
+            <p>还没有课程。粘贴一段英文稿就能开始。</p>
+            <button class="el-btn el-btn--primary">新建第一课</button>
+          </div>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Library</h2>
+          <ul class="el-list">
+            <li class="el-card el-lesson">
+              <button class="el-lesson__main">
+                <span class="el-lesson__title">The Quiet City</span>
+                <span class="el-meta">12 句 · 05:12 · 2026/12/7</span>
+              </button>
+              <button class="el-btn el-btn--ghost el-btn--danger">删除</button>
+            </li>
+            <li class="el-card el-lesson">
+              <div class="el-lesson__main">
+                <span class="el-lesson__title">A Long Walk</span>
+                <span class="el-meta">8 句 · 2026/12/6</span>
+              </div>
+              <div class="el-confirm" role="group" aria-label="确认删除">
+                <span class="el-confirm__text">课程和练习记录都会删除</span>
+                <button class="el-btn el-btn--ghost">取消</button>
+                <button class="el-btn el-btn--danger">删除</button>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Practice · answer</h2>
+          <div class="el-card el-practice">
+            <p class="el-meta">The Quiet City</p>
+            <button class="el-play">▶ 播放本句</button>
+            <label class="el-field">
+              <span class="el-field__label">输入你听到的句子</span>
+              <textarea class="el-textarea el-answer" rows="3" placeholder="忽略大小写和标点"></textarea>
+            </label>
+            <p class="el-hint">Enter 检查，Shift + Enter 换行；忽略大小写和标点。</p>
+            <div class="el-actions">
+              <button class="el-btn el-btn--primary">检查</button>
+              <button class="el-btn el-btn--ghost">看答案</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Practice · result</h2>
+          <div class="el-card el-practice">
+            <p class="el-meta">The Quiet City</p>
+            <p class="el-prompt">城市慢慢醒来。</p>
+            <label class="el-field">
+              <span class="el-field__label">输入你听到的句子</span>
+              <textarea class="el-textarea el-answer" rows="3" disabled>The city wakes slowly.</textarea>
+            </label>
+            <p class="el-hint">已提交，点击下面的按钮继续。</p>
+            <div class="el-actions">
+              <button class="el-btn el-btn--primary">下一句</button>
+            </div>
+            <div class="el-result" role="status" aria-live="polite">
+              <p class="el-score">75%</p>
+              <p class="el-result__key">The city wakes slowly.</p>
+              <p class="el-meta">城市慢慢醒来。</p>
+              <p class="el-diff">
+                <span class="el-op el-op--equal">the</span>
+                <span class="el-op el-op--equal">city</span>
+                <span class="el-op el-op--equal">wakes</span>
+                <span class="el-op el-op--extra">~slow~</span>
+                <span class="el-op el-op--missing">[slowly]</span>
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

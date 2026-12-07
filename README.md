@@ -55,6 +55,14 @@ Reload Obsidian (or toggle the plugin off/on) and click the book ribbon icon.
 ./scripts/dev.sh                              # watch + copy into the default vault
 VAULT="/path/to/vault" ./scripts/dev.sh       # another vault
 npm run dev                                   # build only, no vault copy
+npm run preview                               # playground → .preview/preview-light.png
+npm run preview -- --theme dark --width 390   # dark, 390px CSS viewport
+```
+
+`playground/` renders the app's real class names and real `styles.css` against a
+copy of Obsidian's `button:not(.clickable-icon)` preflight. Chrome headless
+clamps windows to 500px on macOS, so the page is mounted in an iframe of exactly
+`--width`; the screenshot width may exceed it when `--width` is below 500.
 ```
 
 With `VAULT` set, every successful build is copied to

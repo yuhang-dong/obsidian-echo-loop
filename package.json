@@ -9,7 +9,8 @@
     "build": "node esbuild.config.mjs production",
     "typecheck": "tsc --noEmit",
     "check:size": "node scripts/check-size.mjs",
-    "check": "npm run typecheck && npm run check:size"
+    "check": "npm run typecheck && npm run check:size",
+    "preview": "node scripts/preview.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
