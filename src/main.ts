@@ -23,6 +23,7 @@ export default class EnglishLearningPlugin extends Plugin {
       baseUrl: stored.baseUrl,
       model: stored.model,
       asrModel: stored.asrModel,
+      asrBackend: stored.asrBackend,
       ttsVoice: stored.ttsVoice,
     }
     if (typeof stored.apiKey === 'string' && stored.apiKey.trim() !== '') {

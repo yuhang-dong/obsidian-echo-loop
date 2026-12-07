@@ -9,8 +9,9 @@ import { sourceLabel } from './sourceLabel'
 interface Props {
   store: Store
   lesson: Lesson
-  justSaved?: boolean
+  saved?: 'created' | 'updated'
   onBack: () => void
+  onEdit: () => void
   onStart: () => void
 }
 
@@ -21,7 +22,7 @@ type Playing = number | 'all' | null
  * full text and translation so the learner can recognize the material before
  * the practice page asks them to recall it.
  */
-export function LessonDetail({ store, lesson, justSaved = false, onBack, onStart }: Props) {
+export function LessonDetail({ store, lesson, saved, onBack, onEdit, onStart }: Props) {
   const audioPath = lesson.audio
   const hasAudio = audioPath !== undefined && lesson.duration > 0
   const audioUrl = hasAudio && audioPath !== undefined ? store.resourceUrl(audioPath) : ''
@@ -88,6 +89,9 @@ export function LessonDetail({ store, lesson, justSaved = false, onBack, onStart
           <button className="el-btn el-btn--ghost" onClick={onBack}>
             ← 课程库
           </button>
+          <button className="el-btn el-btn--ghost" onClick={onEdit}>
+            编辑
+          </button>
           {hasAudio && (
             <button className="el-btn" aria-pressed={playing === 'all'} onClick={playAll}>
               {playing === 'all' ? '暂停整课' : '▶ 播放整课'}
@@ -96,9 +100,9 @@ export function LessonDetail({ store, lesson, justSaved = false, onBack, onStart
         </div>
       </header>
 
-      {justSaved && (
+      {saved !== undefined && (
         <p className="el-saved" role="status">
-          课程已保存。先熟悉内容，再开始听写。
+          {saved === 'updated' ? '课程已更新。' : '课程已保存。'}先熟悉内容，再开始听写。
         </p>
       )}
 

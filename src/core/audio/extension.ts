@@ -26,3 +26,26 @@ export function audioExtension(file: Blob): string {
   const byName = match?.[1]?.toLowerCase() ?? ''
   return KNOWN.has(byName) ? byName : 'mp3'
 }
+
+const EXTENSION_MIMES: Record<string, string> = {
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+  m4a: 'audio/mp4',
+  aac: 'audio/aac',
+  ogg: 'audio/ogg',
+  oga: 'audio/ogg',
+  opus: 'audio/ogg',
+  flac: 'audio/flac',
+  webm: 'audio/webm',
+}
+
+/** MIME type for a stored media extension, used when re-reading vault audio. */
+export function mimeForExtension(extension: string): string {
+  return EXTENSION_MIMES[extension.toLowerCase()] ?? 'audio/mpeg'
+}
+
+/** Extension of a stored media path, without the dot. */
+export function extensionOfPath(path: string): string {
+  const match = path.match(/\.([a-z0-9]+)$/i)
+  return match?.[1]?.toLowerCase() ?? 'mp3'
+}

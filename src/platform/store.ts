@@ -48,13 +48,31 @@ export class Store {
     )
   }
 
-  /** Write a lesson attachment and return its vault-relative path. */
-  async saveMedia(id: string, extension: string, data: ArrayBuffer): Promise<string> {
+  /**
+   * Write a lesson attachment and return its vault-relative path. A variant
+   * keeps the old file until the caller has saved the lesson that points at the
+   * new one, so a failed save never destroys the current audio.
+   */
+  async saveMedia(
+    id: string,
+    extension: string,
+    data: ArrayBuffer,
+    variant?: string,
+  ): Promise<string> {
     await this.ensureDirs()
     const suffix = extension.replace(/[^a-z0-9]/gi, '').toLowerCase() || 'bin'
-    const path = normalizePath(`${MEDIA}/${id}.${suffix}`)
+    const token =
+      variant === undefined ? '' : `-${variant.replace(/[^a-z0-9]/gi, '').toLowerCase()}`
+    const path = normalizePath(`${MEDIA}/${id}${token}.${suffix}`)
     await this.adapter.writeBinary(path, data)
     return path
+  }
+
+  /** Read a stored recording back for editing or re-alignment. */
+  async readMedia(path: string): Promise<ArrayBuffer> {
+    if (!path.startsWith(`${MEDIA}/`)) throw new Error('不是课程音频')
+    if (!(await this.adapter.exists(path))) throw new Error('课程音频文件不存在')
+    return this.adapter.readBinary(path)
   }
 
   async deleteMedia(path: string): Promise<void> {
@@ -111,6 +129,7 @@ export class Store {
         baseUrl: parsed.baseUrl ?? DEFAULT_CONFIG.baseUrl,
         model: parsed.model ?? DEFAULT_CONFIG.model,
         asrModel: parsed.asrModel ?? DEFAULT_CONFIG.asrModel,
+        asrBackend: parsed.asrBackend === 'webgpu' ? 'webgpu' : DEFAULT_CONFIG.asrBackend,
         ttsVoice: parsed.ttsVoice ?? DEFAULT_CONFIG.ttsVoice,
         apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : undefined,
       }
@@ -125,6 +144,7 @@ export class Store {
       baseUrl: config.baseUrl,
       model: config.model,
       asrModel: config.asrModel,
+      asrBackend: config.asrBackend,
       ttsVoice: config.ttsVoice,
     }
     await this.adapter.write(CONFIG, JSON.stringify(safe, null, 2))

@@ -1,5 +1,6 @@
 import type { AsrRequest, AsrResponse, SpeechProgress } from '../../workers/protocol'
 import type { AsrSegment } from '../../core/asr/types'
+import type { AsrBackend } from '../../types'
 
 export interface AsrResult {
   text: string
@@ -8,7 +9,7 @@ export interface AsrResult {
 }
 
 type RequestInput =
-  | { type: 'load'; model: string }
+  | { type: 'load'; model: string; device: AsrBackend }
   | { type: 'transcribe'; audio: Float32Array; duration: number }
 
 interface Pending {
@@ -59,7 +60,7 @@ export class AsrClient {
       return
     }
     if (message.type === 'ready') {
-      pending.resolve(undefined)
+      pending.resolve(message.backend)
       return
     }
     pending.resolve({
@@ -94,14 +95,15 @@ export class AsrClient {
     model: string,
     onProgress?: (info: SpeechProgress) => void,
     signal?: AbortSignal,
-  ): Promise<void> {
+    device: AsrBackend = 'wasm',
+  ): Promise<AsrBackend> {
     if (signal?.aborted === true) throw new DOMException('已取消', 'AbortError')
     const onAbort = (): void => {
       this.dispose(new DOMException('已取消', 'AbortError'))
     }
     signal?.addEventListener('abort', onAbort, { once: true })
     try {
-      await this.request<void>({ type: 'load', model }, onProgress)
+      return await this.request<AsrBackend>({ type: 'load', model, device }, onProgress)
     } finally {
       signal?.removeEventListener('abort', onAbort)
     }
@@ -136,10 +138,11 @@ export async function warmupAsr(
   model: string,
   onProgress?: (info: SpeechProgress) => void,
   signal?: AbortSignal,
-): Promise<void> {
+  device: AsrBackend = 'wasm',
+): Promise<AsrBackend> {
   const client = new AsrClient()
   try {
-    await client.load(model, onProgress, signal)
+    return await client.load(model, onProgress, signal, device)
   } finally {
     client.dispose()
   }

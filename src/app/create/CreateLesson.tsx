@@ -2,7 +2,8 @@ import * as React from 'react'
 import { useRef, useState } from 'react'
 import type { Config } from '../../types'
 import { makeChat } from '../../platform/llm'
-import { CreateForm } from './CreateForm'
+import { AudioFileField } from './AudioFileField'
+import { SourceForm } from './SourceForm'
 import { ProcessingView } from './ProcessingView'
 import { prepareDraft } from './prepare'
 import type { CreateProgress, DraftLesson } from './types'
@@ -21,10 +22,13 @@ export function CreateLesson({ getConfig, getApiKey, onPrepared, onCancel }: Pro
   const [busy, setBusy] = useState(false)
   const busyRef = useRef(false)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [progress, setProgress] = useState<CreateProgress>({
     stage: 'plan',
     message: '准备中…',
   })
+  const abortRef = useRef<AbortController | null>(null)
+  const runRef = useRef(0)
 
   const submit = async (): Promise<void> => {
     if (busyRef.current) return
@@ -38,9 +42,14 @@ export function CreateLesson({ getConfig, getApiKey, onPrepared, onCancel }: Pro
       return
     }
 
+    const run = runRef.current + 1
+    runRef.current = run
+    const controller = new AbortController()
+    abortRef.current = controller
     busyRef.current = true
     setBusy(true)
     setError('')
+    setNotice('')
     setProgress({ stage: file === null ? 'plan' : 'decode', message: '准备中…' })
     const config = { ...getConfig() }
     try {
@@ -49,13 +58,33 @@ export function CreateLesson({ getConfig, getApiKey, onPrepared, onCancel }: Pro
         chat: makeChat(apiKey, config),
         input: { title, text, file },
         onProgress: setProgress,
+        signal: controller.signal,
       })
+      if (runRef.current !== run || controller.signal.aborted) return
       onPrepared(draft)
     } catch (failure) {
-      busyRef.current = false
-      setError(failure instanceof Error ? failure.message : String(failure))
-      setBusy(false)
+      if (runRef.current !== run) return
+      if (controller.signal.aborted) {
+        setNotice('已取消这次处理。')
+      } else {
+        setError(failure instanceof Error ? failure.message : String(failure))
+      }
+    } finally {
+      if (runRef.current === run) {
+        busyRef.current = false
+        setBusy(false)
+      }
+      if (abortRef.current === controller) abortRef.current = null
     }
+  }
+
+  const cancel = (): void => {
+    const controller = abortRef.current
+    if (controller === null) return
+    controller.abort()
+    busyRef.current = false
+    setBusy(false)
+    setNotice('已取消这次处理。')
   }
 
   return (
@@ -76,23 +105,29 @@ export function CreateLesson({ getConfig, getApiKey, onPrepared, onCancel }: Pro
         )}
       </header>
 
+      <p className="el-hint" role="status">
+        {notice}
+      </p>
+
       {busy ? (
-        <ProcessingView progress={progress} />
+        <ProcessingView progress={progress} onCancel={cancel} />
       ) : (
-        <CreateForm
+        <SourceForm
           title={title}
           text={text}
-          file={file}
           error={error}
           busy={busy}
+          submitLabel="开始准备课程"
+          canSubmit={!busy && (text.trim() !== '' || file !== null)}
           onTitleChange={setTitle}
           onTextChange={setText}
-          onFileChange={setFile}
           onSubmit={() => {
             void submit()
           }}
           onCancel={onCancel}
-        />
+        >
+          <AudioFileField file={file} busy={busy} label="音频 MP3（可选）" onChange={setFile} />
+        </SourceForm>
       )}
     </div>
   )

@@ -32,6 +32,11 @@ export interface DraftLesson {
   generated: boolean
   /** Downsampled peaks for the trim editor. */
   waveform: Waveform
+  /**
+   * Editing an existing lesson without touching its audio: save keeps the
+   * stored media path instead of writing the blob back to the vault.
+   */
+  audioUnchanged?: boolean
 }
 
 export interface PrepareOptions {
@@ -39,6 +44,8 @@ export interface PrepareOptions {
   chat: ChatFn
   input: CreateFormValues
   onProgress: (progress: CreateProgress) => void
+  /** Aborting stops the current stage and terminates any running model work. */
+  signal?: AbortSignal
 }
 
 export const STAGE_LABELS: Record<CreateStage, string> = {

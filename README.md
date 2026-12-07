@@ -28,13 +28,19 @@ note-taking plugin and does not follow Obsidian's note conventions on purpose.
   detail: full English, Chinese, per-sentence range play, and whole-lesson play.
   A sticky "开始听写" button starts the dictation only when the learner is ready,
   and the practice page returns to this detail instead of jumping to the library.
+- **Edit a saved lesson.** The detail page has an edit entry for the sources:
+  replace or remove the recording, rewrite the script, then re-transcribe,
+  re-align, or re-synthesize depending on what remains. A sentence-only editor
+  reuses the confirmation page to fix sentences, translations and timestamps
+  without regenerating audio.
 - **Practice one sentence at a time**: Chinese prompt (or audio range), type the
   sentence, word-level diff and accuracy.
 - Attempts are appended to a per-lesson JSONL file.
 - Settings → English Learning: API key / Base URL / Model with a connection
-  test; Whisper model download and selection (Tiny through Large v3 Turbo);
-  Kokoro voice selection and model download. Models are cached per device, never
-  written to the vault.
+  test; Whisper model selection (Tiny through Large v3 Turbo), a WASM or WebGPU
+  backend, and model download; Kokoro voice selection and model download. Models
+  are cached per device, never written to the vault. WebGPU uses fp16 weights and
+  falls back to WASM when the adapter or a kernel is unavailable.
 
 ## Data (inside the vault, so it syncs)
 
@@ -140,6 +146,7 @@ src/app/Library.tsx            course library page
 src/app/library/               course table and per-row delete confirmation
 src/app/create/                source form, processing progress, orchestration
 src/app/lesson/                study page and read-only lesson rows
+src/app/edit/                  source editing and reloading a lesson for review
 src/app/review/                confirmation list, timestamp fields, save
 src/core/create/               LLM plans, normalization, deterministic alignment
 src/core/asr/                  Whisper word grouping

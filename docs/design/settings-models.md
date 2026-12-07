@@ -45,6 +45,18 @@ Kokoro 模型。练习流程里的实际调用复用同一份缓存。
 - 下拉只显示名称，大小/评级放描述行，随选择更新。
 - API key 输入后显示“已保存到本机”。
 
+## 推理后端（2026-12-07）
+
+- 设置里新增「推理后端」：`WASM（q8，默认）` 或 `WebGPU（fp16，实验）`。
+- 探测 `navigator.gpu` + `requestAdapter()`，把结果显示在设置里。插件无法替
+  Obsidian 打开 WebGPU 开关；没有 adapter 时只能 WASM。
+- WebGPU 使用 fp16 ONNX 权重（Whisper Small 约 485MB、Medium 约 1.5GB），
+  需要重新下载。缓存判断按 `_fp16.onnx` / `_quantized.onnx` 区分，避免再次
+  出现“只有 tokenizer JSON 也算已缓存”的误报。
+- WebGPU session 创建失败（没有 adapter、算子不支持）时，ASR worker 在同一
+  worker 内回退 WASM q8，并把实际后端告诉 UI；课程不会因此失败。
+- 合成仍走 WASM：kokoro-js 的 WebGPU 需要 fp32 权重，另开一轮再评估。
+
 ## 已知风险
 
 - Blob worker 依赖 Obsidian WebView 的 CSP；桌面已用 headless Chrome 验证

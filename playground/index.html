@@ -118,6 +118,7 @@
               </div>
               <div class="el-actions">
                 <button class="el-btn el-btn--ghost">← 课程库</button>
+                <button class="el-btn el-btn--ghost">编辑</button>
                 <button class="el-btn">▶ 播放整课</button>
               </div>
             </header>
@@ -160,6 +161,53 @@
         </section>
 
         <section class="pg-section">
+          <h2 class="pg-title">Edit lesson · sources and regeneration</h2>
+          <div class="el-page">
+            <header class="el-topbar">
+              <div>
+                <h1 class="el-title">编辑课程</h1>
+                <p class="el-subtitle">替换或移除音频、修改文稿后重新生成；只改句子用「逐句编辑」。</p>
+              </div>
+              <div class="el-actions">
+                <button class="el-btn el-btn--ghost">逐句编辑</button>
+                <button class="el-btn el-btn--ghost">← 课程内容</button>
+              </div>
+            </header>
+            <form class="el-card el-create">
+              <label class="el-field">
+                <span class="el-field__label">课程标题（可选）</span>
+                <input class="el-input" value="The Quiet City" />
+              </label>
+              <label class="el-field">
+                <span class="el-field__label">英文文稿（可选）</span>
+                <textarea class="el-textarea" rows="6">The city wakes slowly.
+A train hums under the river.
+The streets are still wet.</textarea>
+              </label>
+              <p class="el-hint">文稿已按当前句子拼接；修改后点下面的按钮重新生成。</p>
+              <div class="el-field">
+                <label class="el-field__label" for="pg-edit-audio">替换音频（可选）</label>
+                <div class="el-file">
+                  <span class="el-file__name">当前音频</span>
+                  <span class="el-file__meta">05:12</span>
+                  <button type="button" class="el-btn el-btn--ghost">移除</button>
+                </div>
+                <input id="pg-edit-audio" class="el-input el-input--file" type="file" />
+              </div>
+              <ul class="el-hintlist">
+                <li>只有文稿：模型判断单人还是多人，再用 Kokoro 合成语音。</li>
+                <li>只有音频：Whisper 识别后，模型整理句子并翻译。</li>
+                <li>音频和文稿都有：以文稿为准，模型把句子对齐到音频时间戳。</li>
+              </ul>
+              <div class="el-actions">
+                <button type="button" class="el-btn el-btn--primary">重新对齐并确认</button>
+                <button type="button" class="el-btn el-btn--ghost">取消</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="pg-section">
           <h2 class="pg-title">Create lesson</h2>
           <form class="el-card el-create">
             <label class="el-field">
@@ -195,12 +243,15 @@
         <section class="pg-section">
           <h2 class="pg-title">Processing</h2>
           <div class="el-card el-process" aria-live="polite">
-            <p class="el-process__stage">合成语音</p>
+            <p class="el-process__stage">合成语音 <span class="el-process__elapsed">· 已用 1:24</span></p>
             <p class="el-process__message">正在合成第 4 / 12 句…</p>
             <div class="el-progressbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="33">
               <div class="el-progressbar__fill" style="width: 33%"></div>
             </div>
-            <p class="el-hint">首次使用需要下载语音模型，识别和合成可能需要几分钟；请保持此页面打开。</p>
+            <p class="el-hint">首次使用需要下载语音模型；Medium / Large 在 CPU 上处理长音频可能要数十分钟。请保持页面打开，或取消后换小模型。</p>
+            <div class="el-process__actions">
+              <button type="button" class="el-btn el-btn--ghost">取消处理</button>
+            </div>
           </div>
         </section>
 
@@ -211,6 +262,7 @@
             <input class="el-input" value="The Quiet City" />
           </label>
           <p class="el-meta">说话人：Narrator（af_heart）</p>
+          <p class="el-hint">每句下方是它的时间轴：拖动两端把手微调，点击波形移动最近端点，方向键也可调整。</p>
           <ol class="el-list el-review__list">
             <li class="el-card el-review__sentence">
               <div class="el-review__head">
@@ -220,7 +272,6 @@
               <div class="el-review__actions-row">
                 <button type="button" class="el-play el-play--small" aria-pressed="false">▶ 播放</button>
                 <span class="el-review__range">0.20–2.45 秒</span>
-                <button type="button" class="el-btn el-btn--ghost" aria-expanded="true">收起调整</button>
               </div>
               <div class="el-trim">
                 <div class="el-trim__plot" role="group" aria-label="第 1 句时间范围">
@@ -229,9 +280,6 @@
                   <div class="el-trim__handle el-trim__handle--end" style="left: 62%" role="slider" tabindex="0" aria-label="第 1 句终点" aria-valuemin="0.25" aria-valuemax="5.1" aria-valuenow="2.45" aria-valuetext="2.45 秒"><span class="el-trim__grip"></span></div>
                   <div class="el-trim__playhead" style="display: none"></div>
                 </div>
-              </div>
-              <div class="el-trim__meta">
-                <span class="el-trim__hint">拖动两端微调；点击波形移动最近端点；方向键也可调整</span>
               </div>
               <details class="el-trim__precise">
                 <summary>精确值（秒）</summary>
@@ -257,8 +305,22 @@
               <div class="el-review__actions-row">
                 <button type="button" class="el-play el-play--small" aria-pressed="false">▶ 播放</button>
                 <span class="el-review__range">2.80–5.10 秒</span>
-                <button type="button" class="el-btn el-btn--ghost" aria-expanded="false">调整时间</button>
               </div>
+              <div class="el-trim">
+                <div class="el-trim__plot" role="group" aria-label="第 2 句时间范围">
+                  <canvas class="el-trim__canvas pg-wave" width="600" height="64" data-select-start="30" data-select-end="64" aria-hidden="true"></canvas>
+                  <div class="el-trim__handle el-trim__handle--start" style="left: 30%" role="slider" tabindex="0" aria-label="第 2 句起点" aria-valuemin="0" aria-valuemax="5.05" aria-valuenow="2.8" aria-valuetext="2.80 秒"><span class="el-trim__grip"></span></div>
+                  <div class="el-trim__handle el-trim__handle--end" style="left: 64%" role="slider" tabindex="0" aria-label="第 2 句终点" aria-valuemin="2.85" aria-valuemax="5.1" aria-valuenow="5.1" aria-valuetext="5.10 秒"><span class="el-trim__grip"></span></div>
+                  <div class="el-trim__playhead" style="display: none"></div>
+                </div>
+              </div>
+              <details class="el-trim__precise">
+                <summary>精确值（秒）</summary>
+                <div class="el-time-row">
+                  <label class="el-time"><span class="el-time__label">起点</span><input class="el-input el-time__input" value="2.80" inputmode="decimal" /><span class="el-time__unit">秒</span></label>
+                  <label class="el-time"><span class="el-time__label">终点</span><input class="el-input el-time__input" value="5.10" inputmode="decimal" /><span class="el-time__unit">秒</span></label>
+                </div>
+              </details>
               <label class="el-field">
                 <span class="el-field__label">英文</span>
                 <textarea class="el-textarea" rows="2">A train hums under the river.</textarea>

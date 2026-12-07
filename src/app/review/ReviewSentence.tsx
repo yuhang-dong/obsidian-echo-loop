@@ -11,11 +11,9 @@ interface Props {
   duration: number
   waveform: Waveform
   playing: boolean
-  active: boolean
   getPlayhead: () => number
   onChange: (patch: Partial<Sentence>) => void
   onPlay: () => void
-  onToggleActive: () => void
 }
 
 export function ReviewSentence({
@@ -24,11 +22,9 @@ export function ReviewSentence({
   duration,
   waveform,
   playing,
-  active,
   getPlayhead,
   onChange,
   onPlay,
-  onToggleActive,
 }: Props) {
   const valid = isTimeValid(sentence, duration)
   const badge =
@@ -59,47 +55,35 @@ export function ReviewSentence({
         <span className="el-review__range">
           {sentence.start.toFixed(2)}–{sentence.end.toFixed(2)} 秒
         </span>
-        <button
-          type="button"
-          className="el-btn el-btn--ghost"
-          aria-expanded={active}
-          onClick={onToggleActive}
-        >
-          {active ? '收起调整' : '调整时间'}
-        </button>
       </div>
 
-      {active && (
-        <>
-          <WaveformTrim
-            index={index}
-            waveform={waveform}
-            duration={duration}
-            start={sentence.start}
-            end={sentence.end}
-            playing={playing}
-            getPlayhead={getPlayhead}
-            onChange={onChange}
+      <WaveformTrim
+        index={index}
+        waveform={waveform}
+        duration={duration}
+        start={sentence.start}
+        end={sentence.end}
+        playing={playing}
+        getPlayhead={getPlayhead}
+        onChange={onChange}
+      />
+      <details className="el-trim__precise">
+        <summary>精确值（秒）</summary>
+        <div className="el-time-row">
+          <TimeField
+            label="起点"
+            value={sentence.start}
+            max={duration}
+            onCommit={(value) => onChange({ start: value })}
           />
-          <details className="el-trim__precise">
-            <summary>精确值（秒）</summary>
-            <div className="el-time-row">
-              <TimeField
-                label="起点"
-                value={sentence.start}
-                max={duration}
-                onCommit={(value) => onChange({ start: value })}
-              />
-              <TimeField
-                label="终点"
-                value={sentence.end}
-                max={duration}
-                onCommit={(value) => onChange({ end: value })}
-              />
-            </div>
-          </details>
-        </>
-      )}
+          <TimeField
+            label="终点"
+            value={sentence.end}
+            max={duration}
+            onCommit={(value) => onChange({ end: value })}
+          />
+        </div>
+      </details>
 
       <label className="el-field">
         <span className="el-field__label">英文</span>

@@ -30,10 +30,12 @@ export function ReviewIntro({ draft, title, saving, onTitleChange }: Props) {
       )}
 
       {draft.source !== 'text' && (
-        <p className="el-hint">
-          时间戳已在 Whisper 边界 ±1 秒内按波形尝试微调；拖动波形可继续修正。
-        </p>
+        <p className="el-hint">时间戳已在 Whisper 边界 ±1 秒内按波形尝试微调。</p>
       )}
+
+      <p className="el-hint">
+        每句下方是它的时间轴：拖动两端把手微调，点击波形移动最近端点，方向键也可调整。
+      </p>
 
       {draft.generated && (
         <p className="el-hint">

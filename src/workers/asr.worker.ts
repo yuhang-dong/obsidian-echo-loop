@@ -1,6 +1,7 @@
 import { preferWebBackend } from './backend'
 import { groupWords } from '../core/asr/segments'
 import type { TimedChunk } from '../core/asr/segments'
+import type { AsrBackend } from '../types'
 import { refineSegments } from '../core/asr/refine'
 import type { AsrRequest, AsrResponse, SpeechProgress } from './protocol'
 
@@ -19,6 +20,7 @@ const scope = self as unknown as {
 let runtime: Transformers | null = null
 let pipe: AsrPipe | null = null
 let loadedModel = ''
+let loadedDevice: AsrBackend = 'wasm'
 let englishOnly = true
 
 function post(message: AsrResponse): void {
@@ -27,6 +29,21 @@ function post(message: AsrResponse): void {
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
+}
+
+interface GpuLike {
+  requestAdapter(): Promise<unknown | null>
+}
+
+/** Probe before downloading fp16 weights; a worker may not get an adapter. */
+async function webGpuAvailable(): Promise<boolean> {
+  const gpu = (navigator as unknown as { gpu?: GpuLike }).gpu
+  if (gpu === undefined) return false
+  try {
+    return (await gpu.requestAdapter()) !== null
+  } catch {
+    return false
+  }
 }
 
 /** `.en` checkpoints refuse `language` and `task`; multilingual ones require them. */
@@ -49,8 +66,8 @@ async function transformers(): Promise<Transformers> {
 }
 
 async function load(request: Extract<AsrRequest, { type: 'load' }>): Promise<void> {
-  if (pipe !== null && loadedModel === request.model) {
-    post({ type: 'ready', id: request.id, model: request.model })
+  if (pipe !== null && loadedModel === request.model && loadedDevice === request.device) {
+    post({ type: 'ready', id: request.id, model: request.model, backend: loadedDevice })
     return
   }
 
@@ -61,16 +78,31 @@ async function load(request: Extract<AsrRequest, { type: 'load' }>): Promise<voi
     post({ type: 'progress', id: request.id, info: info as SpeechProgress })
   }
 
-  const created = await pipeline('automatic-speech-recognition', request.model, {
-    device: 'wasm',
-    dtype: 'q8',
-    progress_callback: progress,
-  })
+  const wantsWebGpu = request.device === 'webgpu'
+  let backend: AsrBackend = wantsWebGpu && (await webGpuAvailable()) ? 'webgpu' : 'wasm'
+  let created
+  try {
+    created = await pipeline('automatic-speech-recognition', request.model, {
+      device: backend,
+      dtype: backend === 'webgpu' ? 'fp16' : 'q8',
+      progress_callback: progress,
+    })
+  } catch (failure) {
+    if (backend !== 'webgpu') throw failure
+    // An unsupported WebGPU kernel must not lose the lesson; retry WASM.
+    created = await pipeline('automatic-speech-recognition', request.model, {
+      device: 'wasm',
+      dtype: 'q8',
+      progress_callback: progress,
+    })
+    backend = 'wasm'
+  }
 
   pipe = created as unknown as AsrPipe
   loadedModel = request.model
+  loadedDevice = backend
   englishOnly = isEnglishOnly(request.model)
-  post({ type: 'ready', id: request.id, model: request.model })
+  post({ type: 'ready', id: request.id, model: request.model, backend })
 }
 
 async function transcribe(request: Extract<AsrRequest, { type: 'transcribe' }>): Promise<void> {

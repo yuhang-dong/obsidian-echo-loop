@@ -6,6 +6,8 @@ import { Library } from './Library'
 import { Practice } from './Practice'
 import { CreateLesson } from './create/CreateLesson'
 import type { DraftLesson } from './create/types'
+import { EditDraft } from './edit/EditDraft'
+import { EditLesson } from './edit/EditLesson'
 import { LessonDetail } from './lesson/LessonDetail'
 import { ReviewLesson } from './review/ReviewLesson'
 
@@ -17,9 +19,11 @@ interface Props {
 
 type Page =
   | { name: 'library' }
-  | { name: 'lesson'; lesson: Lesson; justSaved?: boolean }
+  | { name: 'lesson'; lesson: Lesson; saved?: 'created' | 'updated' }
   | { name: 'create' }
-  | { name: 'review'; draft: DraftLesson }
+  | { name: 'edit'; lesson: Lesson }
+  | { name: 'editDraft'; lesson: Lesson }
+  | { name: 'review'; draft: DraftLesson; existing?: Lesson }
   | { name: 'practice'; lesson: Lesson }
 
 export function App({ store, getConfig, getApiKey }: Props) {
@@ -59,9 +63,31 @@ export function App({ store, getConfig, getApiKey }: Props) {
         <LessonDetail
           store={store}
           lesson={page.lesson}
-          justSaved={page.justSaved}
+          saved={page.saved}
           onBack={() => setPage({ name: 'library' })}
+          onEdit={() => setPage({ name: 'edit', lesson: page.lesson })}
           onStart={() => setPage({ name: 'practice', lesson: page.lesson })}
+        />
+      )}
+
+      {page.name === 'edit' && (
+        <EditLesson
+          lesson={page.lesson}
+          store={store}
+          getConfig={getConfig}
+          getApiKey={getApiKey}
+          onPrepared={(draft) => setPage({ name: 'review', draft, existing: page.lesson })}
+          onEditContent={() => setPage({ name: 'editDraft', lesson: page.lesson })}
+          onCancel={() => setPage({ name: 'lesson', lesson: page.lesson })}
+        />
+      )}
+
+      {page.name === 'editDraft' && (
+        <EditDraft
+          store={store}
+          lesson={page.lesson}
+          onReady={(draft) => setPage({ name: 'review', draft, existing: page.lesson })}
+          onCancel={() => setPage({ name: 'lesson', lesson: page.lesson })}
         />
       )}
 
@@ -78,12 +104,23 @@ export function App({ store, getConfig, getApiKey }: Props) {
         <ReviewLesson
           draft={page.draft}
           store={store}
-          onCancel={() => setPage({ name: 'library' })}
+          existing={page.existing}
+          onCancel={() =>
+            setPage(
+              page.existing === undefined
+                ? { name: 'library' }
+                : { name: 'lesson', lesson: page.existing },
+            )
+          }
           onSaved={async (lesson) => {
             // The lesson is already written; a failed list refresh must not
             // bounce the user back to the review page.
             await refresh().catch(() => undefined)
-            setPage({ name: 'lesson', lesson, justSaved: true })
+            setPage({
+              name: 'lesson',
+              lesson,
+              saved: page.existing === undefined ? 'created' : 'updated',
+            })
           }}
         />
       )}

@@ -17,7 +17,7 @@
 .el-trim {
   display: flex;
   align-items: center;
-  margin: 2px 0 4px;
+  margin: 2px 0 8px;
 }
 
 .el-trim__plot {
@@ -102,20 +102,6 @@
   display: none;
 }
 
-.el-trim__meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 12px;
-  margin: 2px 0 10px;
-  color: var(--text-muted);
-  font-size: 0.78em;
-}
-
-.el-trim__hint {
-  text-align: right;
-}
-
 .el-trim__precise {
   margin: 0 0 10px;
 }
@@ -142,9 +128,5 @@
 @media (max-width: 600px) {
   .el-trim__plot {
     height: 56px;
-  }
-
-  .el-trim__hint {
-    text-align: left;
   }
 }

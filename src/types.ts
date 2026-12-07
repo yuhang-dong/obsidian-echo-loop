@@ -54,11 +54,15 @@ export type DiffOp =
 
 import { DEFAULT_ASR_MODEL, DEFAULT_TTS_VOICE } from './core/models/catalog'
 
+/** WASM runs everywhere; WebGPU needs an adapter and downloads fp16 weights. */
+export type AsrBackend = 'wasm' | 'webgpu'
+
 /** Non-secret settings only. The API key lives in the OS keychain. */
 export interface Config {
   baseUrl: string
   model: string
   asrModel: string
+  asrBackend: AsrBackend
   ttsVoice: string
 }
 
@@ -71,5 +75,6 @@ export const DEFAULT_CONFIG: Config = {
   baseUrl: 'https://api.deepseek.com',
   model: 'deepseek-chat',
   asrModel: DEFAULT_ASR_MODEL,
+  asrBackend: 'wasm',
   ttsVoice: DEFAULT_TTS_VOICE,
 }

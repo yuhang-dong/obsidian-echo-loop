@@ -15,11 +15,14 @@ import { isTimeValid } from './timeValid'
 interface Props {
   draft: DraftLesson
   store: Store
+  /** Present when the confirmation page is editing an already saved lesson. */
+  existing?: Lesson
   onSaved: (lesson: Lesson) => Promise<void> | void
   onCancel: () => void
 }
 
-export function ReviewLesson({ draft, store, onSaved, onCancel }: Props) {
+export function ReviewLesson({ draft, store, existing, onSaved, onCancel }: Props) {
+  const isEditing = existing !== undefined
   const [title, setTitle] = useState(draft.title)
   const [sentences, setSentences] = useState<Sentence[]>(() =>
     draft.sentences.map((sentence) => ({ ...sentence })),
@@ -28,7 +31,6 @@ export function ReviewLesson({ draft, store, onSaved, onCancel }: Props) {
   const savingRef = useRef(false)
   const [error, setError] = useState('')
   const [playing, setPlaying] = useState<number | null>(null)
-  const [editing, setEditing] = useState<number | null>(0)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const url = useObjectUrl(draft.audio)
@@ -94,6 +96,7 @@ export function ReviewLesson({ draft, store, onSaved, onCancel }: Props) {
         draft,
         title,
         sentences: clean.sentences,
+        existing,
       })
       await onSaved(lesson)
     } catch (failure) {
@@ -108,7 +111,7 @@ export function ReviewLesson({ draft, store, onSaved, onCancel }: Props) {
     <div className="el-page el-review">
       <header className="el-topbar">
         <div>
-          <h1 className="el-title">确认课程</h1>
+          <h1 className="el-title">{isEditing ? '编辑课程' : '确认课程'}</h1>
           <p className="el-subtitle">
             {sentences.length} 句 · {timecode(draft.duration)} · {sourceLabel(draft.source)}
           </p>
@@ -120,13 +123,18 @@ export function ReviewLesson({ draft, store, onSaved, onCancel }: Props) {
               setConfirmDiscard(true)
             }}
           >
-            ← 课程库
+            {isEditing ? '← 课程内容' : '← 课程库'}
           </button>
         </div>
       </header>
 
       {confirmDiscard && (
         <DiscardConfirm
+          message={
+            isEditing
+              ? '放弃后，这次修改不会保存。'
+              : '放弃后，音频和所有修改都不会保存。'
+          }
           onContinue={() => setConfirmDiscard(false)}
           onDiscard={onCancel}
         />
@@ -154,20 +162,20 @@ export function ReviewLesson({ draft, store, onSaved, onCancel }: Props) {
             duration={draft.duration}
             waveform={draft.waveform}
             playing={playing === index}
-            active={editing === index}
             getPlayhead={() => audioRef.current?.currentTime ?? 0}
             onChange={(patch) => update(index, patch)}
             onPlay={() => play(index)}
-            onToggleActive={() => setEditing(editing === index ? null : index)}
           />
         ))}
       </ol>
 
       <div className="el-review__actions">
         <button className="el-btn el-btn--primary" disabled={saving} onClick={() => void save()}>
-          {saving ? '保存中…' : '保存课程'}
+          {saving ? '保存中…' : isEditing ? '保存修改' : '保存课程'}
         </button>
-        <span className="el-meta">保存后可在课程库逐句练习。</span>
+        <span className="el-meta">
+          {isEditing ? '保存后回到课程内容。' : '保存后可在课程库逐句练习。'}
+        </span>
       </div>
 
       {url !== '' && (

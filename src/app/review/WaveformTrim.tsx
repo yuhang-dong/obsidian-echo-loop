@@ -6,6 +6,7 @@ import { TrimHandle } from './TrimHandle'
 import { drawWaveform } from './waveformCanvas'
 import { usePlayhead } from './usePlayhead'
 import { useTrimInteraction } from './useTrimInteraction'
+import { useNearViewport } from './useNearViewport'
 import { MIN_GAP, clamp, computeWaveformView } from './waveformView'
 import type { TrimHandleKind, WaveformView } from './waveformView'
 
@@ -45,6 +46,8 @@ export function WaveformTrim({
   const drawRef = useRef<() => void>(() => undefined)
   const [view, setView] = useState<WaveformView>(() => computeWaveformView(start, end, total))
   const viewRef = useRef(view)
+  // Every sentence keeps its waveform; only the ones near the viewport paint.
+  const painting = useNearViewport(plotRef)
 
   const timeToPercent = (time: number): number => {
     const span = Math.max(0.0001, view.end - view.start)
@@ -100,6 +103,7 @@ export function WaveformTrim({
   }, [start, end, total, dragging])
 
   useEffect(() => {
+    if (!painting) return
     const canvas = canvasRef.current
     if (canvas === null) return
     const render = (): void => {
@@ -107,9 +111,10 @@ export function WaveformTrim({
     }
     drawRef.current = render
     render()
-  }, [waveform, view, start, end])
+  }, [painting, waveform, view, start, end])
 
   useEffect(() => {
+    if (!painting) return
     const canvas = canvasRef.current
     if (canvas === null) return
     const render = (): void => drawRef.current()
@@ -135,7 +140,7 @@ export function WaveformTrim({
       sizeObserver?.disconnect()
       themeObserver?.disconnect()
     }
-  }, [])
+  }, [painting])
 
   usePlayhead(playheadRef, playing, view, getPlayhead)
 
@@ -178,9 +183,6 @@ export function WaveformTrim({
           />
           <div ref={playheadRef} className="el-trim__playhead" aria-hidden="true" />
         </div>
-      </div>
-      <div className="el-trim__meta">
-        <span className="el-trim__hint">拖动两端微调；点击波形移动最近端点；方向键也可调整</span>
       </div>
     </>
   )

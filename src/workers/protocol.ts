@@ -1,4 +1,5 @@
 import type { AsrSegment } from '../core/asr/types'
+import type { AsrBackend } from '../types'
 
 /** A Transformers.js progress event, forwarded verbatim. */
 export interface SpeechProgress {
@@ -11,13 +12,13 @@ export interface SpeechProgress {
 }
 
 export type AsrRequest =
-  | { type: 'load'; id: number; model: string }
+  | { type: 'load'; id: number; model: string; device: AsrBackend }
   | { type: 'transcribe'; id: number; audio: Float32Array; duration: number }
   | { type: 'dispose'; id: number }
 
 export type AsrResponse =
   | { type: 'progress'; id: number; info: SpeechProgress }
-  | { type: 'ready'; id: number; model: string }
+  | { type: 'ready'; id: number; model: string; backend: AsrBackend }
   | { type: 'result'; id: number; text: string; segments: AsrSegment[]; duration: number }
   | { type: 'error'; id: number; message: string }
 
