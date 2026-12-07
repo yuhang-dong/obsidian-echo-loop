@@ -88,7 +88,7 @@ export function renderTts(containerEl: HTMLElement, plugin: EnglishLearningPlugi
     const requested = currentBackend()
     ui.download?.setDisabled(true).setButtonText('下载中…')
     ui.cancel?.setDisabled(false)
-    if (ui.cancel) ui.cancel.buttonEl.style.display = ''
+    ui.cancel?.buttonEl.classList.remove('el-hidden')
     ui.remove?.setDisabled(true)
     ui.backend?.setDisabled(true)
     ui.voice?.setDisabled(true)
@@ -119,7 +119,7 @@ export function renderTts(containerEl: HTMLElement, plugin: EnglishLearningPlugi
       downloading = false
       controller = null
       ui.download?.setDisabled(false).setButtonText('下载')
-      if (ui.cancel) ui.cancel.buttonEl.style.display = 'none'
+      ui.cancel?.buttonEl.classList.add('el-hidden')
       ui.backend?.setDisabled(false)
       ui.voice?.setDisabled(false)
       ui.remove?.setDisabled(false)
@@ -152,14 +152,13 @@ export function renderTts(containerEl: HTMLElement, plugin: EnglishLearningPlugi
   modelSetting.addButton((button) => {
     ui.cancel = button
     button.setButtonText('取消').setDisabled(true)
-    button.buttonEl.style.display = 'none'
+    button.buttonEl.classList.add('el-hidden')
     button.onClick(() => controller?.abort())
   })
 
   modelSetting.addButton((button) => {
     ui.remove = button
-    if (typeof button.setDestructive === 'function') button.setDestructive()
-    else button.setWarning()
+    button.buttonEl.classList.add('mod-warning')
     button
       .setButtonText('删除缓存')
       .onClick(() => {

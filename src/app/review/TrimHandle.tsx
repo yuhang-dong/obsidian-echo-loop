@@ -9,7 +9,7 @@ interface Props {
   max: number
   left: number
   active: boolean
-  handleRef: React.RefObject<HTMLDivElement | null>
+  handleRef: React.RefObject<HTMLDivElement>
   onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => void
 }
 

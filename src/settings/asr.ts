@@ -68,7 +68,7 @@ export function renderAsr(containerEl: HTMLElement, plugin: EnglishLearningPlugi
     controller = new AbortController()
     ui.download?.setDisabled(true).setButtonText('下载中…')
     ui.cancel?.setDisabled(false)
-    if (ui.cancel) ui.cancel.buttonEl.style.display = ''
+    ui.cancel?.buttonEl.classList.remove('el-hidden')
     ui.remove?.setDisabled(true)
     ui.dropdown?.setDisabled(true)
     ui.backend?.setDisabled(true)
@@ -100,7 +100,7 @@ export function renderAsr(containerEl: HTMLElement, plugin: EnglishLearningPlugi
       downloading = false
       controller = null
       ui.download?.setDisabled(false).setButtonText('下载')
-      if (ui.cancel) ui.cancel.buttonEl.style.display = 'none'
+      ui.cancel?.buttonEl.classList.add('el-hidden')
       ui.dropdown?.setDisabled(false)
       ui.backend?.setDisabled(false)
       ui.remove?.setDisabled(false)
@@ -144,14 +144,13 @@ export function renderAsr(containerEl: HTMLElement, plugin: EnglishLearningPlugi
   setting.addButton((button) => {
     ui.cancel = button
     button.setButtonText('取消').setDisabled(true)
-    button.buttonEl.style.display = 'none'
+    button.buttonEl.classList.add('el-hidden')
     button.onClick(() => controller?.abort())
   })
 
   setting.addButton((button) => {
     ui.remove = button
-    if (typeof button.setDestructive === 'function') button.setDestructive()
-    else button.setWarning()
+    button.buttonEl.classList.add('mod-warning')
     button
       .setButtonText('删除缓存')
       .onClick(() => {

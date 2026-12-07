@@ -52,7 +52,7 @@ export default class EnglishLearningPlugin extends Plugin {
 
     this.addCommand({
       id: 'open-app',
-      name: 'Open Echo Loop',
+      name: 'Open',
       icon: ICON_ID,
       callback: () => {
         void this.openApp()
@@ -108,9 +108,5 @@ export default class EnglishLearningPlugin extends Plugin {
     const leaf = existing ?? workspace.getLeaf(true)
     await leaf.setViewState({ type: VIEW_TYPE, active: true })
     await workspace.revealLeaf(leaf)
-  }
-
-  onunload(): void {
-    this.app.workspace.detachLeavesOfType(VIEW_TYPE)
   }
 }

@@ -158,3 +158,8 @@
     justify-content: flex-start;
   }
 }
+
+/* Settings-only hide helper; Obsidian's control styles outrank a bare class. */
+.setting-item .setting-item-control .el-hidden {
+  display: none;
+}

@@ -2,16 +2,17 @@ import { useRef, useState } from 'react'
 import type {
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
+  MutableRefObject,
   RefObject,
 } from 'react'
 import { COARSE_STEP, FINE_STEP, MIN_GAP } from './waveformView'
 import type { TrimHandleKind, WaveformView } from './waveformView'
 
 interface Options {
-  plotRef: RefObject<HTMLDivElement | null>
-  startHandleRef: RefObject<HTMLDivElement | null>
-  endHandleRef: RefObject<HTMLDivElement | null>
-  viewRef: RefObject<WaveformView>
+  plotRef: RefObject<HTMLDivElement>
+  startHandleRef: RefObject<HTMLDivElement>
+  endHandleRef: RefObject<HTMLDivElement>
+  viewRef: MutableRefObject<WaveformView>
   view: WaveformView
   start: number
   end: number

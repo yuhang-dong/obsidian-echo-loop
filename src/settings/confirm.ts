@@ -3,8 +3,7 @@ import type { App } from 'obsidian'
 import type { ButtonComponent } from 'obsidian'
 
 function markDestructive(button: ButtonComponent): void {
-  if (typeof button.setDestructive === 'function') button.setDestructive()
-  else button.setWarning()
+  button.buttonEl.classList.add('mod-warning')
 }
 
 /** A destructive confirmation that stacks above the settings modal. */

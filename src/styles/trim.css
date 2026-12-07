@@ -96,10 +96,15 @@
   z-index: 0;
   top: 0;
   bottom: 0;
+  left: var(--el-playhead-left, 0%);
   width: 1px;
   background: var(--text-normal);
   pointer-events: none;
   display: none;
+}
+
+.el-trim__playhead.is-visible {
+  display: block;
 }
 
 .el-trim__precise {

@@ -1,5 +1,5 @@
 interface GpuLike {
-  requestAdapter(): Promise<unknown | null>
+  requestAdapter(): Promise<unknown>
 }
 
 /**

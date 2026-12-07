@@ -5,7 +5,7 @@ import { VoiceInput } from './voice/VoiceInput'
 interface Props {
   value: string
   locked: boolean
-  inputRef: React.RefObject<HTMLTextAreaElement | null>
+  inputRef: React.RefObject<HTMLTextAreaElement>
   index: number
   getConfig: () => Config
   onChange: (value: string) => void

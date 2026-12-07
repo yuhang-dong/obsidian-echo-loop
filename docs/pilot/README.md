@@ -39,7 +39,7 @@ Pilot 阶段的目的是验证三件事：**能不能独立建出一节课、练
 5. 打开 设置 → 第三方插件（Community plugins）→ 关闭安全模式 → 启用
    **Echo Loop**。
 6. 左侧 ribbon 出现气泡图标；点击打开应用，或使用命令
-   `Open Echo Loop`。
+   命令面板里的 `Echo Loop: Open`。
 
 **升级到新的 Pilot 版**：用新包里的三个文件覆盖旧文件，重启 Obsidian（或关闭再
 启用插件）。`EnglishLearning/` 里的课程、练习记录、API key 和模型缓存都不受影响。
