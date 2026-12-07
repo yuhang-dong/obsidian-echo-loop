@@ -1,9 +1,14 @@
-# English Learning (Obsidian runtime)
+# Echo Loop (Obsidian runtime)
 
 An own app that borrows Obsidian's shell: Obsidian supplies the Mac/iPad/iPhone
 runtime, the WebView and vault sync; everything inside the leaf — navigation,
 library, creation, review, practice, settings — is ours. This is not a
 note-taking plugin and does not follow Obsidian's note conventions on purpose.
+
+> **Rename note:** the plugin is now `echo-loop` / Echo Loop. The vault
+> data folder stays `EnglishLearning/` and the keychain entry keeps its old id,
+> so courses and API keys survive. Remove the old
+> `.obsidian/plugins/english-learning/` folder after installing the new one.
 
 ## What works
 
@@ -49,7 +54,7 @@ note-taking plugin and does not follow Obsidian's note conventions on purpose.
   so a device with existing lessons gets a different explanation instead of
   being treated as a new user. Settings → About adds a copyable diagnostic
   snapshot (version, platform, connection, cache state) with no key or vault path.
-- Settings → English Learning: API key / Base URL / Model with a connection
+- Settings → Echo Loop: API key / Base URL / Model with a connection
   test; Whisper model selection (Tiny through Large v3 Turbo), a WASM or WebGPU
   backend, and model download; Kokoro voice selection, a WASM or WebGPU backend,
   and model download. Models are cached per device, never written to the vault.
@@ -70,7 +75,8 @@ EnglishLearning/
 
 Generated audio is stored as WAV because the app has no MP3 encoder dependency;
 the browser can play it directly and the timings are exact. Uploaded recordings
-keep their original format.
+keep their original format. The folder name predates the Echo Loop rename and
+is kept so existing vaults do not have to migrate.
 
 Practice progress is still file state, so two devices practising the same lesson
 concurrently can overwrite each other; the pilot documents this rather than
@@ -115,23 +121,42 @@ The tester guide is [docs/pilot/README.md](docs/pilot/README.md).
 
 ```bash
 npm install
-npm run release          # check + build → .release/english-learning-<version>.zip
+npm run release          # check + build → .release/echo-loop-<version>.zip
 ```
 
 The zip contains `manifest.json`, `main.js`, `styles.css` and `PILOT-README.md`.
 Extract the three plugin files into:
 
 ```
-<vault>/.obsidian/plugins/english-learning/
+<vault>/.obsidian/plugins/echo-loop/
 ```
 
-The folder name must be `english-learning` (it matches `manifest.json`'s id).
+The folder name must be `echo-loop` (it matches `manifest.json`'s id).
 Reload Obsidian (or toggle the plugin off/on) and click the speech-bubble ribbon
 icon. The manifest requires Obsidian 1.7.2+ (`workspace.revealLeaf`); the OS
 keychain path activates on 1.11.4+ and older builds fall back to per-device
 webview storage. To build without packaging, `npm run build` emits `main.js` and
 `styles.css`; `npm run release` is the only supported pilot artifact because it
 also checks the version pair, the manifest flags and the absence of a source map.
+
+## Release (GitHub Actions)
+
+The plugin lives at `yuhang-dong/obsidian-echo-loop`. Pushing a tag that
+matches `manifest.json` runs `.github/workflows/release.yml`: it repeats the
+check and production build, validates the package, attests `main.js` and
+`styles.css`, and opens a **draft** GitHub release with the three plugin files
+and the pilot zip. `npm run release` remains the local/offline equivalent.
+
+```bash
+git tag 0.5.0
+git push origin 0.5.0
+```
+
+For later versions, `npm version patch` (or `minor`/`major`) bumps
+`package.json`, `manifest.json`, `versions.json` and the pilot guide version
+together; the tag must equal the manifest version, optionally prefixed with `v`.
+Publish the draft only after
+[docs/pilot/release-checklist.md](docs/pilot/release-checklist.md) passes.
 
 ## Develop
 
@@ -151,7 +176,7 @@ clamps windows to 500px on macOS, so the page is mounted in an iframe of exactly
 `--width`; the screenshot width may exceed it when `--width` is below 500.
 
 With `VAULT` set, every successful build is copied to
-`<vault>/.obsidian/plugins/english-learning/` and an empty `.hotreload` marker is
+`<vault>/.obsidian/plugins/echo-loop/` and an empty `.hotreload` marker is
 written. Install [pjeby/hot-reload](https://github.com/pjeby/hot-reload) in that
 vault and saves take effect without reloading Obsidian. `scripts/deploy.sh`
 writes the same marker; pass `--no-hotreload` to skip it.
@@ -195,6 +220,10 @@ src/platform/speech/           ASR/TTS worker clients and cache helpers
 src/platform/audio/decode.ts   decode to 16 kHz mono PCM
 src/workers/                   embedded Whisper/Kokoro workers
 src/settings/                  Obsidian settings pane, including About diagnostics
-src/styles/                    tokens, base, layout, components, courses, create, review, trim, lesson
+src/styles/                    tokens, base, layout, components, setup, courses, create, review, trim, lesson
 docs/pilot/                    tester guide and release checklist
+.github/workflows/             CI checks and tag-triggered draft releases
+scripts/release.mjs            local pilot zip + version/manifest validation
+version-bump.mjs               npm version → manifest + versions + pilot guide
+versions.json                  plugin version → minAppVersion
 ```

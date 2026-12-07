@@ -1,9 +1,18 @@
 {
-  "name": "obsidian-english-learning",
+  "name": "obsidian-echo-loop",
   "version": "0.5.0",
   "private": true,
   "type": "module",
-  "description": "Audio-first English practice inside an Obsidian vault",
+  "description": "Build audio-first lessons from a script or recording, then practice them in an echo-and-repeat loop.",
+  "author": "yuhang-dong",
+  "homepage": "https://github.com/yuhang-dong/obsidian-echo-loop#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yuhang-dong/obsidian-echo-loop.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yuhang-dong/obsidian-echo-loop/issues"
+  },
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "node esbuild.config.mjs production",
@@ -12,7 +21,8 @@
     "test:logic": "node scripts/test-logic.mjs",
     "check": "npm run typecheck && npm run check:size && npm run test:logic",
     "preview": "node scripts/preview.mjs",
-    "release": "npm run check && npm run build && node scripts/release.mjs"
+    "release": "npm run check && npm run build && node scripts/release.mjs",
+    "version": "node version-bump.mjs && git add manifest.json versions.json docs/pilot/README.md"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",

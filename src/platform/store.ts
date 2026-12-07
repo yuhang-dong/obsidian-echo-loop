@@ -6,12 +6,17 @@ import { DEFAULT_CONFIG } from '../types'
 import { parseAttempt } from '../core/practice/attempts'
 import { parsePracticeState, recordCompletion } from '../core/practice/runs'
 
-/** Everything the app owns lives under one synced folder in the vault. */
+/**
+ * Everything the app owns lives under one synced folder in the vault. The
+ * folder keeps its pre-rename name so existing lessons are not orphaned; the
+ * plugin id and display name are independent of it.
+ */
 export const ROOT = 'EnglishLearning'
 const LESSONS = `${ROOT}/lessons`
 const PRACTICE = `${ROOT}/practice`
 const MEDIA = `${ROOT}/media`
 const CONFIG = `${ROOT}/config.json`
+/** Pre-rename local-storage key; it is per device and never synced. */
 const DEVICE_KEY = 'english-learning-device'
 
 export class Store {

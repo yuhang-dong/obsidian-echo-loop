@@ -34,8 +34,10 @@
 
 ### 界面
 
+- 插件改名为 **Echo Loop**，id 改为 `echo-loop`；课程数据仍在
+  `EnglishLearning/`，API key 沿用，已有课程不需要迁移。
 - 新的气泡 + 声波插件图标，用于 ribbon、标签页和命令。
-- Pilot 安装包：`npm run release` 产出 `.release/english-learning-0.5.0.zip`。
+- Pilot 安装包：`npm run release` 产出 `.release/echo-loop-0.5.0.zip`。
 
 ### 已知限制
 

@@ -1,10 +1,10 @@
-# English Learning · Pilot 试用指南
+# Echo Loop · Pilot 试用指南
 
 版本 **0.5.0** · 2026-12-07
 
-这是一个跑在 Obsidian 里的英语学习应用：用文稿或录音生成课程，逐句确认时间轴，
-然后做听写。它不是 Markdown 笔记插件，课程数据单独放在 vault 的
-`EnglishLearning/` 文件夹里。
+这是一个跑在 Obsidian 里的音频优先学习应用：当前内容是英语，用文稿或录音生成
+课程，逐句确认时间轴，然后做听写。它不是 Markdown 笔记插件，课程数据单独放在
+vault 的 `EnglishLearning/` 文件夹里。
 
 Pilot 阶段的目的是验证三件事：**能不能独立建出一节课、练习能不能从上次的位置
 继续、出问题时能不能自己恢复**。功能和存储格式仍可能调整。
@@ -24,25 +24,30 @@ Pilot 阶段的目的是验证三件事：**能不能独立建出一节课、练
 
 ## 2. 安装
 
-1. 解压 `english-learning-0.5.0.zip`，得到 `manifest.json`、`main.js`、
+1. 解压 `echo-loop-0.5.0.zip`，得到 `manifest.json`、`main.js`、
    `styles.css`（以及一份本指南）。
 2. 在 vault 里创建文件夹：
 
    ```
-   <你的 vault>/.obsidian/plugins/english-learning/
+   <你的 vault>/.obsidian/plugins/echo-loop/
    ```
 
-   文件夹名必须是 `english-learning`。macOS Finder 里按 `Cmd + Shift + .`
+   文件夹名必须是 `echo-loop`。macOS Finder 里按 `Cmd + Shift + .`
    显示隐藏的 `.obsidian`。
 3. 把 `manifest.json`、`main.js`、`styles.css` 放进该文件夹。
 4. 重启 Obsidian，或关闭再打开 vault。
 5. 打开 设置 → 第三方插件（Community plugins）→ 关闭安全模式 → 启用
-   **English Learning**。
+   **Echo Loop**。
 6. 左侧 ribbon 出现气泡图标；点击打开应用，或使用命令
-   `Open English Learning`。
+   `Open Echo Loop`。
 
 **升级到新的 Pilot 版**：用新包里的三个文件覆盖旧文件，重启 Obsidian（或关闭再
 启用插件）。`EnglishLearning/` 里的课程、练习记录、API key 和模型缓存都不受影响。
+
+**从旧 id `english-learning` 升级**：新 id 是 `echo-loop`，要装到新的
+`.obsidian/plugins/echo-loop/`，删除旧的 `.obsidian/plugins/english-learning/`，
+再重启并启用 **Echo Loop**。课程数据仍在 `EnglishLearning/`，API key 也沿用，
+不需要重新导入。
 
 **iPad / iPhone**：Obsidian 移动端读取的是同一个 vault。推荐在 Mac 上把文件放进
 iCloud vault，等同步完成后再在移动端打开；iOS「文件」App 默认不显示 `.obsidian`
@@ -51,7 +56,7 @@ iCloud vault，等同步完成后再在移动端打开；iOS「文件」App 默�
 
 ## 3. 首次设置（约 3 分钟）
 
-打开 设置 → English Learning：
+打开 设置 → Echo Loop：
 
 1. **API key**：粘贴 key。它存进系统钥匙串，不写进 vault、不随同步走；
    每台设备各填一次。旧版 Obsidian 没有钥匙串 API 时会退到本机 webview 存储，
@@ -125,12 +130,15 @@ EnglishLearning/
   practice/<id>.runs.json      断点游标与完成次数
 ```
 
+目录名沿用改名前的 `EnglishLearning`，这样已有课程不需要迁移；它和插件 id
+`echo-loop` 是两回事。
+
 - **备份**：复制整个 `EnglishLearning/` 文件夹即可。课程本身不依赖插件缓存。
 - **换设备**：vault 同步会带上课程和练习记录；API key 和模型缓存不会同步，
   需要在新设备各设置/下载一次。
 - **重置练习**：删除 `practice/<id>.jsonl` 和 `<id>.runs.json`。
 - **彻底清除**：删除 `EnglishLearning/` 文件夹，并在设置里清空 API key。
-- **卸载**：删除 `.obsidian/plugins/english-learning/`，课程数据不会自动删除。
+- **卸载**：删除 `.obsidian/plugins/echo-loop/`，课程数据不会自动删除。
 
 ## 8. 常见问题
 
@@ -147,7 +155,7 @@ EnglishLearning/
 
 遇到问题时请尽量附上：
 
-1. 版本（设置 → English Learning → 关于）、Obsidian 版本、设备与系统。
+1. 版本（设置 → Echo Loop → 关于）、Obsidian 版本、设备与系统。
 2. 复现步骤：从哪个页面、点了什么、期望什么、实际什么。
 3. 截图或录屏；如果是报错，附上开发者控制台的红色错误
    （桌面版 `Cmd + Opt + I` → Console）。

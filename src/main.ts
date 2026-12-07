@@ -46,13 +46,13 @@ export default class EnglishLearningPlugin extends Plugin {
     this.registerView(VIEW_TYPE, (leaf) => new AppView(leaf, host))
     this.addSettingTab(new EnglishLearningSettingsTab(this.app, this))
 
-    this.addRibbonIcon(ICON_ID, 'English Learning', () => {
+    this.addRibbonIcon(ICON_ID, 'Echo Loop', () => {
       void this.openApp()
     })
 
     this.addCommand({
       id: 'open-app',
-      name: 'Open English Learning',
+      name: 'Open Echo Loop',
       icon: ICON_ID,
       callback: () => {
         void this.openApp()
@@ -89,13 +89,13 @@ export default class EnglishLearningPlugin extends Plugin {
     return this.secrets.available()
   }
 
-  /** Open Settings → English Learning; the app's setup hint links here. */
+  /** Open Settings → Echo Loop; the app's setup hint links here. */
   private openSettings(): void {
     const host = this.app as unknown as {
       setting?: { open: () => void; openTabById: (id: string) => void }
     }
     if (host.setting === undefined) {
-      new Notice('打开 Obsidian 设置 → English Learning')
+      new Notice('打开 Obsidian 设置 → Echo Loop')
       return
     }
     host.setting.open()

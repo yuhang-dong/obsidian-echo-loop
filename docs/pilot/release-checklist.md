@@ -10,10 +10,11 @@ npm run build        # main.js + styles.css（production，无 source map）
 npm run release      # check + build + 打包 + 校验版本/文件/sha256
 ```
 
-- [ ] `package.json` 与 `manifest.json` 版本一致（`release.mjs` 会拦截不一致）。
-- [ ] `manifest.json`：`id = english-learning`、`isDesktopOnly = false`、
+- [ ] `package.json` / `manifest.json` / `package-lock.json` / `versions.json`
+      版本一致（`release.mjs` 会拦截不一致）。
+- [ ] `manifest.json`：`id = echo-loop`、`isDesktopOnly = false`、
       `minAppVersion = 1.7.2`（`workspace.revealLeaf` 的最低版本）。
-- [ ] `.release/english-learning-<version>.zip` 根目录只有
+- [ ] `.release/echo-loop-<version>.zip` 根目录只有
       `manifest.json`、`main.js`、`styles.css`、`PILOT-README.md`。
 - [ ] `main.js` 不含 `sourceMappingURL=`；`styles.css` 非空。
 - [ ] 记录 zip 的 sha256（`.release/SHA256SUMS.txt`）。
@@ -24,6 +25,8 @@ npm run release      # check + build + 打包 + 校验版本/文件/sha256
       插件能加载，ribbon/命令/标签页图标正常。
 - [ ] **已有 vault 升级**：保留 `EnglishLearning/`，替换三个文件后课程、练习记录、
       断点仍在。
+- [ ] **旧 id 迁移**：删除 `.obsidian/plugins/english-learning/`，安装到
+      `echo-loop/`；课程、API key、断点都还在。
 - [ ] **关闭再启用**插件不报错；关闭标签页后 React root 释放，无重复视图。
 - [ ] 确认没有把 `.hotreload`、`.release/` 或开发文件带进安装目录。
 
@@ -68,3 +71,14 @@ npm run release      # check + build + 打包 + 校验版本/文件/sha256
 - [ ] 保留上一个通过验收的 zip 和对应 commit，出问题可以回滚。
 - [ ] 明确告知：先备份 vault；Pilot 删课不可撤销；多设备无冲突合并。
 - [ ] 记录试用者设备（macOS / iPad / iPhone）和反馈入口。
+
+## 8. GitHub Release
+
+- [ ] GitHub 仓库 `yuhang-dong/obsidian-echo-loop` 已创建，`origin`
+      指向它，`main` 已推送。
+- [ ] `versions.json` 有当前版本的 `minAppVersion` 映射；`npm version` 会同时更新
+      `package.json`、`manifest.json`、`versions.json`。
+- [ ] tag 与 manifest 一致（`0.5.0` 或 `v0.5.0`），推送后 Release workflow 通过。
+- [ ] 草稿 release 含 `main.js`、`manifest.json`、`styles.css` 和 pilot zip；
+      从草稿下载三个文件，在干净 vault 再装一次。
+- [ ] 确认无误后再 publish；保留上一版 release 用于回滚。

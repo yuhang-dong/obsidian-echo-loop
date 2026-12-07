@@ -79,7 +79,7 @@ export function EditLesson({
     if (busyRef.current || !canSubmit) return
     const apiKey = getApiKey().trim()
     if (apiKey === '') {
-      setError('先在 Obsidian 设置 → English Learning 里填 API key：重新生成需要模型和语音模型')
+      setError('先在 Obsidian 设置 → Echo Loop 里填 API key：重新生成需要模型和语音模型')
       return
     }
 

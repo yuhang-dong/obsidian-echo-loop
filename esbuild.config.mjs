@@ -5,7 +5,8 @@ import process from 'node:process'
 
 const production = process.argv[2] === 'production'
 const vault = process.env.VAULT
-const target = vault === undefined ? null : path.join(vault, '.obsidian/plugins/english-learning')
+const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'))
+const target = vault === undefined ? null : path.join(vault, '.obsidian/plugins', manifest.id)
 const FILES = ['manifest.json', 'main.js', 'styles.css']
 
 /**

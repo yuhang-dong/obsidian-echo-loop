@@ -1,5 +1,6 @@
 import type { App } from 'obsidian'
 
+/** Pre-rename ids: changing them would orphan keys already stored on devices. */
 const SECRET_ID = 'english-learning-api-key'
 const FALLBACK_KEY = 'english-learning-api-key'
 

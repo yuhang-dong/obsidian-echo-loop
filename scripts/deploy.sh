@@ -32,6 +32,8 @@ done
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+ID="$(node -p "require('./manifest.json').id")"
+NAME="$(node -p "require('./manifest.json').name")"
 
 if [ ! -d "$DEST" ]; then
   echo "error: destination does not exist: $DEST" >&2
@@ -46,7 +48,7 @@ fi
 if [ "$MODE" = "flat" ]; then
   TARGET="$DEST"
 else
-  TARGET="$DEST/.obsidian/plugins/english-learning"
+  TARGET="$DEST/.obsidian/plugins/$ID"
 fi
 
 mkdir -p "$TARGET"
@@ -66,12 +68,12 @@ if [ "$MODE" = "flat" ]; then
   cat <<EOF
 
 Flat copy: these files are not loadable from here. To load them in Obsidian,
-move them to <vault>/.obsidian/plugins/english-learning/ (or rerun without --flat).
+move them to <vault>/.obsidian/plugins/$ID/ (or rerun without --flat).
 EOF
 else
   cat <<EOF
 
 Next: open "$DEST" as a vault in Obsidian → Settings → Community plugins →
-turn off Restricted mode → enable "English Learning".
+turn off Restricted mode → enable "$NAME".
 EOF
 fi

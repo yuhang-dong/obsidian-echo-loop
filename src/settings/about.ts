@@ -32,7 +32,7 @@ export async function buildDiagnostics(plugin: EnglishLearningPlugin): Promise<s
     isModelCached(TTS_MODEL, ttsVariant(config.ttsBackend)),
   ])
   return [
-    `English Learning ${plugin.manifest.version} (Pilot)`,
+    `Echo Loop ${plugin.manifest.version} (Pilot)`,
     `平台: ${platformLabel()}`,
     `WebGPU API: ${'gpu' in navigator ? '有' : '无'}`,
     `连接: ${config.baseUrl} · ${config.model}`,

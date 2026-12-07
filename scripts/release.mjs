@@ -38,6 +38,7 @@ function atLeast(version, floor) {
 const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 const manifest = JSON.parse(readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'))
 const lock = JSON.parse(readFileSync(path.join(ROOT, 'package-lock.json'), 'utf8'))
+const versions = JSON.parse(readFileSync(path.join(ROOT, 'versions.json'), 'utf8'))
 
 if (pkg.version !== manifest.version) {
   fail(`package.json (${pkg.version}) and manifest.json (${manifest.version}) disagree`)
@@ -45,7 +46,13 @@ if (pkg.version !== manifest.version) {
 if (lock.version !== manifest.version || lock.packages?.['']?.version !== manifest.version) {
   fail('package-lock.json version is out of sync; run npm install --package-lock-only')
 }
-if (manifest.id !== 'english-learning') fail(`unexpected plugin id: ${manifest.id}`)
+if (versions[manifest.version] !== manifest.minAppVersion) {
+  fail(`versions.json has no ${manifest.version} -> ${manifest.minAppVersion} entry`)
+}
+if (!/^[a-z][a-z0-9-]*$/.test(manifest.id)) fail(`invalid plugin id: ${manifest.id}`)
+if (manifest.id.includes('obsidian') || manifest.id.endsWith('plugin')) {
+  fail(`plugin id violates Obsidian rules: ${manifest.id}`)
+}
 if (manifest.isDesktopOnly !== false) fail('isDesktopOnly must stay false for mobile')
 if (typeof manifest.minAppVersion !== 'string' || manifest.minAppVersion === '') {
   fail('manifest.minAppVersion is missing')
@@ -61,12 +68,16 @@ for (const file of FILES) {
   }
 }
 if (!existsSync(path.join(ROOT, GUIDE))) fail(`${GUIDE} is missing`)
+const guide = readFileSync(path.join(ROOT, GUIDE), 'utf8')
+if (!guide.includes(`版本 **${manifest.version}**`)) {
+  fail(`${GUIDE} does not name version ${manifest.version}`)
+}
 
 const bundle = readFileSync(path.join(ROOT, 'main.js'), 'utf8')
 if (bundle.includes('sourceMappingURL=')) fail('main.js has a source map; package a production build')
 
 const releaseRoot = path.join(ROOT, '.release')
-const folder = `english-learning-${manifest.version}`
+const folder = `${manifest.id}-${manifest.version}`
 const stage = path.join(releaseRoot, folder)
 const zip = path.join(releaseRoot, `${folder}.zip`)
 
@@ -88,8 +99,9 @@ const sha256 = createHash('sha256').update(readFileSync(zip)).digest('hex')
 writeFileSync(path.join(releaseRoot, 'SHA256SUMS.txt'), `${sha256}  ${folder}.zip\n`)
 
 const mb = (statSync(zip).size / 1024 / 1024).toFixed(1)
-console.log(`\nPilot build ready: ${manifest.version}`)
+console.log(`Pilot build ready: ${manifest.version}`)
 console.log(`  zip     .release/${folder}.zip (${mb} MB)`)
 console.log(`  guide   .release/PILOT-README.md`)
 console.log(`  sha256  ${sha256}`)
-console.log(`\nInstall: unzip into <vault>/.obsidian/plugins/english-learning/`)
+console.log(`  tag     ${manifest.version} (or v${manifest.version})`)
+console.log(`\nInstall: unzip into <vault>/.obsidian/plugins/${manifest.id}/`)

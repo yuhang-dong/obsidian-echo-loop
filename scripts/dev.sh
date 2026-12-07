@@ -16,5 +16,6 @@ if [ ! -d "$VAULT" ]; then
   exit 1
 fi
 
-echo "watching → $VAULT/.obsidian/plugins/english-learning"
+ID="$(node -p "require('./manifest.json').id")"
+echo "watching → $VAULT/.obsidian/plugins/$ID"
 VAULT="$VAULT" node esbuild.config.mjs

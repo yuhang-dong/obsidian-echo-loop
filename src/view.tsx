@@ -9,6 +9,7 @@ import type { Config } from './types'
 import type { Store } from './platform/store'
 import { ICON_ID } from './icon'
 
+/** Kept from the pre-rename build so open workspace leaves keep restoring. */
 export const VIEW_TYPE = 'english-learning-app'
 
 export interface AppHost {
@@ -37,7 +38,7 @@ export class AppView extends ItemView {
   }
 
   getDisplayText(): string {
-    return 'English Learning'
+    return 'Echo Loop'
   }
 
   getIcon(): string {

@@ -1,9 +1,10 @@
 {
-  "id": "english-learning",
-  "name": "English Learning",
+  "id": "echo-loop",
+  "name": "Echo Loop",
   "version": "0.5.0",
   "minAppVersion": "1.7.2",
-  "description": "A sentence-level English practice app with AI course creation, running inside Obsidian.",
-  "author": "local",
+  "description": "Build audio-first lessons from a script or recording, then practice them in an echo-and-repeat loop.",
+  "author": "yuhang-dong",
+  "authorUrl": "https://github.com/yuhang-dong",
   "isDesktopOnly": false
 }

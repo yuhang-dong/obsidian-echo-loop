@@ -1,4 +1,4 @@
-export const ICON_ID = 'english-learning'
+export const ICON_ID = 'echo-loop'
 
 /**
  * Custom mark: a speech bubble with three sound bars. The bubble is spoken

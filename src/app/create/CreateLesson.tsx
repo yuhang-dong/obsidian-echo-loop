@@ -48,7 +48,7 @@ export function CreateLesson({
     }
     const apiKey = getApiKey().trim()
     if (apiKey === '') {
-      setError('先在 Obsidian 设置 → English Learning 里填 API key：建课需要模型切句和翻译')
+      setError('先在 Obsidian 设置 → Echo Loop 里填 API key：建课需要模型切句和翻译')
       return
     }
 
