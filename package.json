@@ -1,6 +1,6 @@
 {
   "name": "obsidian-echo-loop",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "Build audio-first lessons from a script or recording, then practice them in an echo-and-repeat loop.",

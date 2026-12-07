@@ -39,8 +39,9 @@ note-taking plugin and does not follow Obsidian's note conventions on purpose.
   re-align, or re-synthesize depending on what remains. A sentence-only editor
   reuses the confirmation page to fix sentences, translations and timestamps
   without regenerating audio.
-- **Dictation, one sentence at a time**: Chinese prompt (or audio range), type the
-  sentence, word-level diff and accuracy.
+- **Dictation, one sentence at a time**: Chinese prompt (or audio range), type
+  the sentence or speak it; a local Whisper pass fills the same editable answer
+  box, then word-level diff and accuracy.
 - **Resume a practice.** The next sentence is saved per practice kind, so the
   detail row offers "继续" at exactly that sentence. Editing the English text
   invalidates a stale cursor instead of resuming into different content. Every
@@ -95,6 +96,10 @@ Whisper and Kokoro are downloaded from Hugging Face into the webview's Cache
 Storage when first used (the settings page can pre-download them). They are
 per-device and never enter the vault.
 
+Voice answers are recorded in memory only, transcribed by the local Whisper
+model, and discarded. Neither the recording nor its temporary file is written to
+the vault or sent to a server.
+
 ## Limits (first version)
 
 - Audio up to 30 minutes, 120 MB.
@@ -112,6 +117,9 @@ per-device and never enter the vault.
   Whisper's boundary; drag the waveform to adjust it manually.
 - Practice runs and counters are plain vault files. Two devices practising the
   same lesson concurrently can lose one side's progress; there is no merge.
+- Voice answers are capped at 30 seconds and depend on local Whisper accuracy;
+  the transcript stays editable before checking. Webviews without
+  `MediaRecorder` fall back to typing.
 - Deleting a lesson removes its JSON, media, attempts and run file immediately.
 
 ## Install (Pilot, manual)
@@ -148,8 +156,8 @@ check and production build, validates the package, attests `main.js` and
 and the pilot zip. `npm run release` remains the local/offline equivalent.
 
 ```bash
-git tag 0.5.0
-git push origin 0.5.0
+git tag 0.6.0
+git push origin 0.6.0
 ```
 
 For later versions, `npm version patch` (or `minor`/`major`) bumps
@@ -205,6 +213,7 @@ src/app/Library.tsx            course library page
 src/app/library/               course table and per-row delete confirmation
 src/app/create/                source form, processing progress, orchestration
 src/app/setup/                 missing-key setup card and API-key subscription
+src/app/practice/voice/        microphone capture, local Whisper input, state hook
 src/app/lesson/                study page and read-only lesson rows
 src/app/edit/                  source editing and reloading a lesson for review
 src/app/review/                confirmation list, timestamp fields, save
@@ -216,7 +225,7 @@ src/platform/secrets.ts         keychain / per-device key storage
 src/core/diff.ts               token-level diff and accuracy
 src/core/split.ts              deterministic sentence split
 src/platform/llm.ts            requestUrl + JSON-mode chat
-src/platform/speech/           ASR/TTS worker clients and cache helpers
+src/platform/speech/           ASR/TTS worker clients, dictation transcriber, cache helpers
 src/platform/audio/decode.ts   decode to 16 kHz mono PCM
 src/workers/                   embedded Whisper/Kokoro workers
 src/settings/                  Obsidian settings pane, including About diagnostics

@@ -379,10 +379,96 @@ The streets are still wet.</textarea>
               <span class="el-field__label">输入你听到的句子</span>
               <textarea class="el-textarea el-answer" rows="3" placeholder="忽略大小写和标点"></textarea>
             </label>
+            <div class="el-voice">
+              <div class="el-voice__idle">
+                <button type="button" class="el-btn el-btn--ghost el-voice__trigger">
+                  <svg class="el-voice__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor" stroke="none"></rect>
+                    <path d="M5 10a7 7 0 0 0 14 0"></path>
+                    <path d="M12 19v3"></path>
+                  </svg>
+                  语音输入
+                </button>
+                <span class="el-voice__privacy" title="录音只在本机用 Whisper 转写，不会上传">本机转写</span>
+              </div>
+            </div>
             <p class="el-hint">Enter 检查，Shift + Enter 换行；忽略大小写和标点。</p>
             <div class="el-actions">
               <button class="el-btn el-btn--primary">检查</button>
               <button class="el-btn el-btn--ghost">看答案</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Practice · voice recording and transcription</h2>
+          <div class="el-card el-practice">
+            <div class="el-voice">
+              <div class="el-voice__panel el-voice__panel--recording">
+                <div class="el-voice__head">
+                  <span class="el-voice__live" aria-hidden="true"></span>
+                  <span class="el-voice__title" role="status">正在听…</span>
+                  <span class="el-voice__timer" aria-hidden="true">0:03 / 0:30</span>
+                  <button type="button" class="el-btn el-voice__stop">
+                    <svg class="el-voice__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <rect x="7" y="7" width="10" height="10" rx="2"></rect>
+                    </svg>
+                    停止
+                  </button>
+                </div>
+                <div class="el-voice__levels" aria-hidden="true">
+                  <span class="el-voice__level" style="height: 9px"></span>
+                  <span class="el-voice__level" style="height: 18px"></span>
+                  <span class="el-voice__level" style="height: 24px"></span>
+                  <span class="el-voice__level" style="height: 16px"></span>
+                  <span class="el-voice__level" style="height: 21px"></span>
+                  <span class="el-voice__level" style="height: 12px"></span>
+                  <span class="el-voice__level" style="height: 6px"></span>
+                </div>
+                <p class="el-voice__foot">只在本机转写，不会上传</p>
+              </div>
+            </div>
+          </div>
+          <div class="el-card el-practice">
+            <div class="el-voice">
+              <div class="el-voice__panel">
+                <div class="el-voice__head">
+                  <span class="el-voice__spinner" aria-hidden="true"></span>
+                  <span class="el-voice__title" role="status">正在加载 Whisper 模型…</span>
+                  <button type="button" class="el-btn el-btn--ghost">取消</button>
+                </div>
+                <div class="el-voice__bar" role="progressbar" aria-label="Whisper 模型下载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42">
+                  <span style="width: 42%"></span>
+                </div>
+                <p class="el-voice__foot">首次使用，正在下载模型 42%</p>
+              </div>
+            </div>
+          </div>
+          <div class="el-card el-practice">
+            <div class="el-voice">
+              <div class="el-voice__done" role="status">
+                <svg class="el-voice__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5"></path>
+                </svg>
+                <span>已填入，可修改后检查</span>
+                <button type="button" class="el-btn el-btn--ghost">重新录音</button>
+              </div>
+            </div>
+          </div>
+          <div class="el-card el-practice">
+            <div class="el-voice">
+              <div class="el-voice__panel el-voice__panel--error" role="alert">
+                <div class="el-voice__head">
+                  <svg class="el-voice__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 8v4"></path>
+                    <path d="M12 16h.01"></path>
+                  </svg>
+                  <span class="el-voice__title">语音输入没有完成</span>
+                  <button type="button" class="el-btn">重试</button>
+                </div>
+                <p class="el-voice__error">麦克风权限被拒绝。请在系统设置里允许 Obsidian 使用麦克风，或继续用键盘输入。</p>
+              </div>
             </div>
           </div>
         </section>

@@ -4,11 +4,12 @@ import type { Attempt, DiffOp } from '../../types'
 import { diff } from '../../core/diff'
 import { PracticeLayout } from './PracticeLayout'
 import { DictationResult } from './DictationResult'
+import { DictationAnswer } from './DictationAnswer'
 import { usePracticeRun } from './usePracticeRun'
 import type { PracticeRunnerProps } from './types'
 
 /** Dictation: hear one sentence (or read its Chinese), type it, check. */
-export function DictationRunner({ lesson, store, practice, resume, onBack }: PracticeRunnerProps) {
+export function DictationRunner({ lesson, store, getConfig, practice, resume, onBack }: PracticeRunnerProps) {
   const startAt = Math.max(0, Math.min(resume?.cursor ?? 0, lesson.sentences.length - 1))
   const [index, setIndex] = useState(startAt)
   const [input, setInput] = useState('')
@@ -136,27 +137,17 @@ export function DictationRunner({ lesson, store, practice, resume, onBack }: Pra
           <p className="el-prompt">{sentence.zh !== '' ? sentence.zh : '（本句没有中文提示）'}</p>
         )}
 
-        <label className="el-field">
-          <span className="el-field__label">输入你听到的句子</span>
-          <textarea
-            ref={inputRef}
-            className="el-textarea el-answer"
-            rows={3}
-            placeholder="忽略大小写和标点"
-            value={input}
-            disabled={locked}
-            onChange={(event) => setInput(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-                event.preventDefault()
-                if (!locked) void check()
-              }
-            }}
-          />
-        </label>
-        <p className="el-hint">
-          {locked ? '已提交，点击下面的按钮继续。' : 'Enter 检查，Shift + Enter 换行；忽略大小写和标点。'}
-        </p>
+        <DictationAnswer
+          value={input}
+          locked={locked}
+          inputRef={inputRef}
+          index={index}
+          getConfig={getConfig}
+          onChange={setInput}
+          onCheck={() => void check()}
+          onTranscript={setInput}
+          onRecordStart={() => audioRef.current?.pause()}
+        />
 
         <div className="el-actions">
           {locked ? (

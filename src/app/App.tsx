@@ -151,6 +151,7 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
       {page.name === 'practice' && (
         <PracticePage
           store={store}
+          getConfig={getConfig}
           lesson={page.lesson}
           kind={page.kind}
           resume={page.resume}
