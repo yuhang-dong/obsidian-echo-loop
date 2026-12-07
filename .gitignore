@@ -5,4 +5,5 @@ main.css
 styles.css
 .tmp/
 .preview/
+.release/
 .DS_Store

@@ -43,6 +43,12 @@ note-taking plugin and does not follow Obsidian's note conventions on purpose.
   the "完成" button just returns, so leaving after the last answer still counts.
 - Attempts are appended to a per-lesson JSONL file with their practice kind and
   run id; the detail page derives each mode's progress from that log.
+- **Set up once, without hunting.** When this device has no API key, the library
+  replaces its empty state with a setup card and the create form repeats a short
+  version; both open this plugin's settings tab directly. The key does not sync,
+  so a device with existing lessons gets a different explanation instead of
+  being treated as a new user. Settings → About adds a copyable diagnostic
+  snapshot (version, platform, connection, cache state) with no key or vault path.
 - Settings → English Learning: API key / Base URL / Model with a connection
   test; Whisper model selection (Tiny through Large v3 Turbo), a WASM or WebGPU
   backend, and model download; Kokoro voice selection, a WASM or WebGPU backend,
@@ -59,11 +65,16 @@ EnglishLearning/
   lessons/<id>.json           lesson truth: sentences + timings
   media/<id>.<ext>            uploaded MP3 or synthesized WAV
   practice/<id>.jsonl         append-only attempts
+  practice/<id>.runs.json     resume cursor + completed full passes
 ```
 
 Generated audio is stored as WAV because the app has no MP3 encoder dependency;
 the browser can play it directly and the timings are exact. Uploaded recordings
 keep their original format.
+
+Practice progress is still file state, so two devices practising the same lesson
+concurrently can overwrite each other; the pilot documents this rather than
+pretending to merge.
 
 **The API key never enters the vault.** It goes to Obsidian's `SecretStorage`
 (OS keychain: macOS Keychain, Windows Credential Manager, libsecret) when the
@@ -81,9 +92,9 @@ per-device and never enter the vault.
 ## Limits (first version)
 
 - Audio up to 30 minutes, 120 MB.
-- Transcript up to 12,000 characters.
-- One lesson holds up to 120 script sentences or 250 ASR segments; longer input
-  is rejected with a message instead of being silently truncated.
+- Transcript up to 12,000 characters; one lesson holds up to 120 script
+  sentences or 250 ASR segments; longer input is rejected with a message instead
+  of being silently truncated.
 - Editing a sentence on a Kokoro-generated lesson updates the subtitle and
   practice text, but does not re-synthesize the audio. Uploaded-audio lessons
   are unaffected because the recording is the source.
@@ -93,22 +104,34 @@ per-device and never enter the vault.
 - Waveform refinement only moves a boundary when there is a local silence↔speech
   transition within ±1 s. Continuous speech, music, or heavy noise keeps
   Whisper's boundary; drag the waveform to adjust it manually.
+- Practice runs and counters are plain vault files. Two devices practising the
+  same lesson concurrently can lose one side's progress; there is no merge.
+- Deleting a lesson removes its JSON, media, attempts and run file immediately.
 
-## Install (manual, no community store)
+## Install (Pilot, manual)
+
+Pilot builds are packaged locally; there is no community-store listing yet.
+The tester guide is [docs/pilot/README.md](docs/pilot/README.md).
 
 ```bash
 npm install
-npm run build            # emits main.js and styles.css
+npm run release          # check + build → .release/english-learning-<version>.zip
 ```
 
-Copy `manifest.json`, `main.js`, `styles.css` into:
+The zip contains `manifest.json`, `main.js`, `styles.css` and `PILOT-README.md`.
+Extract the three plugin files into:
 
 ```
 <vault>/.obsidian/plugins/english-learning/
 ```
 
 The folder name must be `english-learning` (it matches `manifest.json`'s id).
-Reload Obsidian (or toggle the plugin off/on) and click the book ribbon icon.
+Reload Obsidian (or toggle the plugin off/on) and click the speech-bubble ribbon
+icon. The manifest requires Obsidian 1.7.2+ (`workspace.revealLeaf`); the OS
+keychain path activates on 1.11.4+ and older builds fall back to per-device
+webview storage. To build without packaging, `npm run build` emits `main.js` and
+`styles.css`; `npm run release` is the only supported pilot artifact because it
+also checks the version pair, the manifest flags and the absence of a source map.
 
 ## Develop
 
@@ -117,6 +140,7 @@ Reload Obsidian (or toggle the plugin off/on) and click the book ribbon icon.
 VAULT="/path/to/vault" ./scripts/dev.sh       # another vault
 npm run dev                                   # build only, no vault copy
 npm run check                                 # typecheck + size guard + logic tests
+npm run release                               # check + production build + pilot zip
 npm run preview                               # playground → .preview/preview-light.png
 npm run preview -- --theme dark --width 390   # dark, 390px CSS viewport
 ```
@@ -142,7 +166,8 @@ writes the same marker; pass `--no-hotreload` to skip it.
 
 - Re-synthesizing Kokoro audio after the user edits a sentence.
 - MP3 encoding for generated lessons (WAV today).
-- Sync-conflict behaviour and a first-run screen.
+- Sync-conflict behaviour and a full first-run wizard; the pilot only adds a
+  missing-key setup card with a settings shortcut.
 - Splitting a very long upload in one flow instead of asking the user to split it.
 
 ## Layout
@@ -154,6 +179,7 @@ src/app/App.tsx                library + create + review + practice routing
 src/app/Library.tsx            course library page
 src/app/library/               course table and per-row delete confirmation
 src/app/create/                source form, processing progress, orchestration
+src/app/setup/                 missing-key setup card and API-key subscription
 src/app/lesson/                study page and read-only lesson rows
 src/app/edit/                  source editing and reloading a lesson for review
 src/app/review/                confirmation list, timestamp fields, save
@@ -168,6 +194,7 @@ src/platform/llm.ts            requestUrl + JSON-mode chat
 src/platform/speech/           ASR/TTS worker clients and cache helpers
 src/platform/audio/decode.ts   decode to 16 kHz mono PCM
 src/workers/                   embedded Whisper/Kokoro workers
-src/settings/                  Obsidian settings pane
+src/settings/                  Obsidian settings pane, including About diagnostics
 src/styles/                    tokens, base, layout, components, courses, create, review, trim, lesson
+docs/pilot/                    tester guide and release checklist
 ```
