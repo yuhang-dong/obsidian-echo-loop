@@ -18,6 +18,7 @@ import process from 'node:process'
 const ROOT = process.cwd()
 const FILES = ['manifest.json', 'main.js', 'styles.css']
 const GUIDE = 'docs/pilot/README.md'
+const LICENSE = 'LICENSE'
 const MIN_APP_VERSION = [1, 7, 2] // workspace.revealLeaf
 
 function fail(message) {
@@ -67,6 +68,7 @@ for (const file of FILES) {
     fail(`${file} is missing or empty; run npm run build first`)
   }
 }
+if (!existsSync(path.join(ROOT, LICENSE))) fail(`${LICENSE} is missing`)
 if (!existsSync(path.join(ROOT, GUIDE))) fail(`${GUIDE} is missing`)
 const guide = readFileSync(path.join(ROOT, GUIDE), 'utf8')
 if (!guide.includes(`版本 **${manifest.version}**`)) {
@@ -85,10 +87,11 @@ rmSync(stage, { recursive: true, force: true })
 rmSync(zip, { force: true })
 mkdirSync(stage, { recursive: true })
 for (const file of FILES) copyFileSync(path.join(ROOT, file), path.join(stage, file))
+copyFileSync(path.join(ROOT, LICENSE), path.join(stage, LICENSE))
 copyFileSync(path.join(ROOT, GUIDE), path.join(stage, 'PILOT-README.md'))
 
 try {
-  execFileSync('zip', ['-q', '-X', zip, ...FILES, 'PILOT-README.md'], { cwd: stage })
+  execFileSync('zip', ['-q', '-X', zip, ...FILES, LICENSE, 'PILOT-README.md'], { cwd: stage })
 } catch (error) {
   fail(`zip failed: ${error instanceof Error ? error.message : String(error)}`)
 }

@@ -124,7 +124,7 @@ npm install
 npm run release          # check + build → .release/echo-loop-<version>.zip
 ```
 
-The zip contains `manifest.json`, `main.js`, `styles.css` and `PILOT-README.md`.
+The zip contains `manifest.json`, `main.js`, `styles.css`, `LICENSE` and `PILOT-README.md`.
 Extract the three plugin files into:
 
 ```

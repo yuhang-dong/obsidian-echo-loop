@@ -25,7 +25,7 @@ Pilot 阶段的目的是验证三件事：**能不能独立建出一节课、练
 ## 2. 安装
 
 1. 解压 `echo-loop-0.5.0.zip`，得到 `manifest.json`、`main.js`、
-   `styles.css`（以及一份本指南）。
+   `styles.css`（以及 `LICENSE` 和一份本指南）。
 2. 在 vault 里创建文件夹：
 
    ```
