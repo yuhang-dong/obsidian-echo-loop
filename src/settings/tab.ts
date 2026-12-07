@@ -4,6 +4,7 @@ import type EnglishLearningPlugin from '../main'
 import { renderConnection } from './connection'
 import { renderAsr } from './asr'
 import { renderTts } from './tts'
+import { renderAbout } from './about'
 
 export class EnglishLearningSettingsTab extends PluginSettingTab {
   constructor(
@@ -19,5 +20,6 @@ export class EnglishLearningSettingsTab extends PluginSettingTab {
     renderConnection(containerEl, this.plugin)
     renderAsr(containerEl, this.plugin)
     renderTts(containerEl, this.plugin)
+    renderAbout(containerEl, this.plugin)
   }
 }

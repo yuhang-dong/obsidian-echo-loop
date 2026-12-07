@@ -10,11 +10,14 @@ import { EditDraft } from './edit/EditDraft'
 import { EditLesson } from './edit/EditLesson'
 import { LessonDetail } from './lesson/LessonDetail'
 import { ReviewLesson } from './review/ReviewLesson'
+import { useHasApiKey } from './setup/useHasApiKey'
 
 interface Props {
   store: Store
   getConfig: () => Config
   getApiKey: () => string
+  subscribeApiKey: (listener: () => void) => () => void
+  openSettings: () => void
 }
 
 type Page =
@@ -26,15 +29,20 @@ type Page =
   | { name: 'review'; draft: DraftLesson; existing?: Lesson }
   | { name: 'practice'; lesson: Lesson; kind: PracticeKind; resume?: PracticeRun }
 
-export function App({ store, getConfig, getApiKey }: Props) {
+export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings }: Props) {
   const [page, setPage] = useState<Page>({ name: 'library' })
   const [lessons, setLessons] = useState<Lesson[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const hasApiKey = useHasApiKey(getApiKey, subscribeApiKey)
 
   const refresh = useCallback(async () => {
     setLoading(true)
+    setLoadError('')
     try {
       setLessons(await store.listLessons())
+    } catch (failure) {
+      setLoadError(failure instanceof Error ? failure.message : String(failure))
     } finally {
       setLoading(false)
     }
@@ -50,6 +58,12 @@ export function App({ store, getConfig, getApiKey }: Props) {
         <Library
           lessons={lessons}
           loading={loading}
+          error={loadError}
+          hasApiKey={hasApiKey}
+          onOpenSettings={openSettings}
+          onRetry={() => {
+            void refresh()
+          }}
           onOpen={(lesson) => setPage({ name: 'lesson', lesson })}
           onCreate={() => setPage({ name: 'create' })}
           onDelete={async (lesson) => {
@@ -102,6 +116,8 @@ export function App({ store, getConfig, getApiKey }: Props) {
         <CreateLesson
           getConfig={getConfig}
           getApiKey={getApiKey}
+          hasApiKey={hasApiKey}
+          onOpenSettings={openSettings}
           onPrepared={(draft) => setPage({ name: 'review', draft })}
           onCancel={() => setPage({ name: 'library' })}
         />

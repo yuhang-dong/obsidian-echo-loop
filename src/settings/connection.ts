@@ -7,6 +7,14 @@ export function renderConnection(containerEl: HTMLElement, plugin: EnglishLearni
   heading(containerEl, '连接')
 
   const keyStatus = statusLine(containerEl)
+  let latestKey = plugin.getApiKey()
+  let keyTimer: number | undefined
+  /** Save on a short debounce, but let "测试连接" flush a just-pasted key. */
+  const saveKey = (): void => {
+    window.clearTimeout(keyTimer)
+    plugin.setApiKey(latestKey)
+    keyStatus.setText('已保存到本机')
+  }
   new Setting(containerEl)
     .setName('API key')
     .setDesc(
@@ -17,15 +25,12 @@ export function renderConnection(containerEl: HTMLElement, plugin: EnglishLearni
     .addText((text) => {
       text.inputEl.type = 'password'
       text.setPlaceholder('sk-…')
-      text.setValue(plugin.getApiKey())
-      let timer: number | undefined
+      text.setValue(latestKey)
       text.onChange((value) => {
-        window.clearTimeout(timer)
+        latestKey = value
+        window.clearTimeout(keyTimer)
         keyStatus.setText('保存中…')
-        timer = window.setTimeout(() => {
-          plugin.setApiKey(value)
-          keyStatus.setText('已保存到本机')
-        }, 500)
+        keyTimer = window.setTimeout(saveKey, 500)
       })
     })
 
@@ -62,7 +67,8 @@ export function renderConnection(containerEl: HTMLElement, plugin: EnglishLearni
       testStatus.setText('测试中…')
       const started = Date.now()
       try {
-        const chat = makeChat(plugin.getApiKey(), plugin.getConfig())
+        saveKey()
+        const chat = makeChat(latestKey, plugin.getConfig())
         const result = await chat<{ ok?: boolean }>(
           [
             { role: 'system', content: 'Return only JSON: {"ok":true}' },

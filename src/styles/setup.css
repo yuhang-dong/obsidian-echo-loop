@@ -1,0 +1,44 @@
+/* Setup prerequisite: a first-run hint, not an error and not a wizard. */
+.el-setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid var(--interactive-accent);
+  border-radius: var(--el-radius);
+  background: var(--background-secondary);
+}
+
+.el-setup__body {
+  flex: 1 1 320px;
+}
+
+.el-setup__title {
+  margin: 0 0 4px;
+  font-size: 0.95em;
+}
+
+.el-setup__text {
+  margin: 0;
+  color: var(--text-normal);
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+
+.el-setup .el-btn {
+  flex: none;
+}
+
+@media (max-width: 600px) {
+  .el-setup {
+    align-items: stretch;
+  }
+
+  .el-setup .el-btn {
+    width: 100%;
+  }
+}

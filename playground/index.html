@@ -51,6 +51,27 @@
         </section>
 
         <section class="pg-section">
+          <h2 class="pg-title">Setup notice · missing API key</h2>
+          <section class="el-setup" aria-labelledby="pg-setup-title">
+            <div class="el-setup__body">
+              <h2 class="el-setup__title" id="pg-setup-title">先连接一个模型</h2>
+              <p class="el-setup__text">
+                新建课程需要 API key 做切句和翻译。Whisper 和 Kokoro 模型会在首次使用时自动下载（约&nbsp;170MB），只存本机。
+              </p>
+            </div>
+            <button type="button" class="el-btn el-btn--primary">打开设置</button>
+          </section>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Load error</h2>
+          <div class="el-empty" role="alert">
+            <p>课程列表加载失败：EACCES: permission denied, listing EnglishLearning/lessons</p>
+            <button type="button" class="el-btn">重试</button>
+          </div>
+        </section>
+
+        <section class="pg-section">
           <h2 class="pg-title">Library</h2>
           <table class="el-courses" role="table">
             <caption class="el-sr-only">课程列表：课程名称、句数、时长、创建时间和删除操作。</caption>

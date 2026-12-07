@@ -1,4 +1,4 @@
-import { addIcon, Plugin } from 'obsidian'
+import { addIcon, Notice, Plugin } from 'obsidian'
 import './styles/index.css'
 import { Store } from './platform/store'
 import { Secrets } from './platform/secrets'
@@ -13,6 +13,7 @@ export default class EnglishLearningPlugin extends Plugin {
   private store!: Store
   private secrets!: Secrets
   private config: Config = { ...DEFAULT_CONFIG }
+  private readonly apiKeyListeners = new Set<() => void>()
 
   async onload(): Promise<void> {
     addIcon(ICON_ID, ICON_SVG)
@@ -38,6 +39,8 @@ export default class EnglishLearningPlugin extends Plugin {
       store: this.store,
       getConfig: () => this.config,
       getApiKey: () => this.secrets.get(),
+      onApiKeyChange: (listener) => this.onApiKeyChange(listener),
+      openSettings: () => this.openSettings(),
     }
 
     this.registerView(VIEW_TYPE, (leaf) => new AppView(leaf, host))
@@ -72,10 +75,31 @@ export default class EnglishLearningPlugin extends Plugin {
 
   setApiKey(value: string): void {
     this.secrets.set(value)
+    for (const listener of this.apiKeyListeners) listener()
+  }
+
+  onApiKeyChange(listener: () => void): () => void {
+    this.apiKeyListeners.add(listener)
+    return () => {
+      this.apiKeyListeners.delete(listener)
+    }
   }
 
   keychainAvailable(): boolean {
     return this.secrets.available()
+  }
+
+  /** Open Settings → English Learning; the app's setup hint links here. */
+  private openSettings(): void {
+    const host = this.app as unknown as {
+      setting?: { open: () => void; openTabById: (id: string) => void }
+    }
+    if (host.setting === undefined) {
+      new Notice('打开 Obsidian 设置 → English Learning')
+      return
+    }
+    host.setting.open()
+    host.setting.openTabById(this.manifest.id)
   }
 
   async openApp(): Promise<void> {
@@ -83,7 +107,7 @@ export default class EnglishLearningPlugin extends Plugin {
     const existing = workspace.getLeavesOfType(VIEW_TYPE)[0]
     const leaf = existing ?? workspace.getLeaf(true)
     await leaf.setViewState({ type: VIEW_TYPE, active: true })
-    workspace.revealLeaf(leaf)
+    await workspace.revealLeaf(leaf)
   }
 
   onunload(): void {

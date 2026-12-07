@@ -5,17 +5,27 @@ import { makeChat } from '../../platform/llm'
 import { AudioFileField } from './AudioFileField'
 import { SourceForm } from './SourceForm'
 import { ProcessingView } from './ProcessingView'
+import { SetupNotice } from '../setup/SetupNotice'
 import { prepareDraft } from './prepare'
 import type { CreateProgress, DraftLesson } from './types'
 
 interface Props {
   getConfig: () => Config
   getApiKey: () => string
+  hasApiKey: boolean
+  onOpenSettings: () => void
   onPrepared: (draft: DraftLesson) => void
   onCancel: () => void
 }
 
-export function CreateLesson({ getConfig, getApiKey, onPrepared, onCancel }: Props) {
+export function CreateLesson({
+  getConfig,
+  getApiKey,
+  hasApiKey,
+  onOpenSettings,
+  onPrepared,
+  onCancel,
+}: Props) {
   const [title, setTitle] = useState('')
   const [text, setText] = useState('')
   const [file, setFile] = useState<File | null>(null)
@@ -104,6 +114,10 @@ export function CreateLesson({ getConfig, getApiKey, onPrepared, onCancel }: Pro
           </div>
         )}
       </header>
+
+      {!busy && !hasApiKey && (
+        <SetupNotice variant="create" hasLessons={false} onOpenSettings={onOpenSettings} />
+      )}
 
       <p className="el-hint" role="status">
         {notice}
