@@ -15,6 +15,16 @@ not follow Obsidian's note conventions on purpose.
 - Practice one sentence at a time: Chinese prompt (or audio range, once a lesson
   has timings), type the sentence, word-level diff and accuracy.
 - Attempts are appended to a per-lesson JSONL file.
+- Settings → English Learning: API key / Base URL / Model with a connection
+  test; Whisper model download and selection (Tiny through Large v3 Turbo, all
+  listed with size warnings); Kokoro voice selection and model download. Models
+  are cached per device, never written to the vault.
+
+## Model caches
+
+Whisper and Kokoro are downloaded from Hugging Face into the webview's Cache
+Storage when you press “下载” in settings (first real use will reuse the same
+cache). They are per-device and never enter the vault.
 
 ## Data (inside the vault, so it syncs)
 
