@@ -118,8 +118,25 @@
   min-width: 0;
 }
 
+.el-practices__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .el-practices__name {
   font-weight: 600;
+}
+
+.el-practices__count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+  font-size: 0.72em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .el-practices__summary {

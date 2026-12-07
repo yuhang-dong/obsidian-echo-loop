@@ -29,7 +29,7 @@ export function LessonDetail({ store, lesson, saved, onBack, onEdit, onStart }: 
   const audioUrl = hasAudio && audioPath !== undefined ? store.resourceUrl(audioPath) : ''
   const [playing, setPlaying] = useState<Playing>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
-  const { summaries, runs, failed } = usePracticeProgress(store, lesson)
+  const { summaries, state, failed } = usePracticeProgress(store, lesson)
 
   useEffect(() => {
     return () => {
@@ -121,7 +121,7 @@ export function LessonDetail({ store, lesson, saved, onBack, onEdit, onStart }: 
       <PracticeList
         lesson={lesson}
         summaries={summaries}
-        runs={runs}
+        state={state}
         failed={failed}
         onStart={onStart}
       />

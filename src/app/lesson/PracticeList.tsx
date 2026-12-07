@@ -1,5 +1,5 @@
 import * as React from 'react'
-import type { Lesson, PracticeKind, PracticeRun, PracticeRuns } from '../../types'
+import type { Lesson, PracticeKind, PracticeRun, PracticeState } from '../../types'
 import { practiceOptions } from '../../core/practice/catalog'
 import type { PracticeProgress } from '../../core/practice/progress'
 import { resumableRun } from '../../core/practice/runs'
@@ -7,7 +7,7 @@ import { resumableRun } from '../../core/practice/runs'
 interface Props {
   lesson: Lesson
   summaries: PracticeProgress[] | null
-  runs: PracticeRuns | null
+  state: PracticeState | null
   failed: boolean
   onStart: (kind: PracticeKind, resume: PracticeRun | null) => void
 }
@@ -27,11 +27,11 @@ function statusText(summary: PracticeProgress | undefined): string {
  * so the learner knows what to add (audio, translation) instead of wondering
  * why the option disappeared.
  */
-export function PracticeList({ lesson, summaries, runs, failed, onStart }: Props) {
+export function PracticeList({ lesson, summaries, state, failed, onStart }: Props) {
   const options = practiceOptions(lesson)
   const primaryKind = options.find((option) => option.blockedReason === null)?.definition.kind
   // Starting before runs load could overwrite a resume point with a new run.
-  const loading = runs === null && !failed
+  const loading = state === null && !failed
 
   return (
     <section className="el-practices" aria-labelledby="el-practices-title">
@@ -44,7 +44,8 @@ export function PracticeList({ lesson, summaries, runs, failed, onStart }: Props
           const summary = summaries?.find((item) => item.kind === definition.kind)
           const disabled = blockedReason !== null
           const practiced = summary !== undefined && summary.attempted > 0
-          const resume = runs === null ? null : resumableRun(runs, definition.kind, lesson.sentences)
+          const resume = state === null ? null : resumableRun(state.runs, definition.kind, lesson.sentences)
+          const completed = state?.completed[definition.kind] ?? 0
           const action = resume !== null ? '继续' : practiced ? '再练一次' : '开始'
           const label =
             resume !== null
@@ -63,7 +64,17 @@ export function PracticeList({ lesson, summaries, runs, failed, onStart }: Props
               className={`el-card el-practices__item${disabled ? ' is-disabled' : ''}`}
             >
               <div className="el-practices__text">
-                <span className="el-practices__name">{definition.label}</span>
+                <span className="el-practices__head">
+                  <span className="el-practices__name">{definition.label}</span>
+                  {completed > 0 && (
+                    <span
+                      className="el-practices__count"
+                      title="从头到尾完整练习的次数"
+                    >
+                      完成 {completed} 次
+                    </span>
+                  )}
+                </span>
                 <span className="el-practices__summary">{definition.summary}</span>
                 {status !== null && <span className="el-practices__status">{status}</span>}
               </div>

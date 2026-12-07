@@ -146,7 +146,7 @@ const RUNNERS: Record<PracticeKind, ComponentType<PracticeRunnerProps>> = {
 - 正文和评分归运行器；共用提交记录入口（`store.appendAttempt`）。
 - 结束回到详情页，并刷新进度。
 
-### 7. 断点续练（2026-12-07 补充）
+### 7. 断点续练与完成次数（2026-12-07 补充）
 
 ```ts
 interface PracticeRun {
@@ -159,7 +159,10 @@ interface PracticeRun {
   updatedAt: string
   completedAt?: string
 }
-type PracticeRuns = Partial<Record<PracticeKind, PracticeRun>>
+type PracticeState = {
+  runs: Partial<Record<PracticeKind, PracticeRun>>
+  completed: Partial<Record<PracticeKind, number>>
+}
 ```
 
 - 每个 `(lesson, kind)` 只保留最近一次 run，存
@@ -169,7 +172,13 @@ type PracticeRuns = Partial<Record<PracticeKind, PracticeRun>>
   一致时才显示「继续」和「进行中 · 第 9/12 句」。否则按 attempts 显示
   「再练一次」或「开始」。
 - 编辑英文会让指纹不匹配，旧 cursor 自动失效；只改翻译或时间戳不影响续练。
-- 完成时写 `completedAt`，cursor 置为句数；下一次开始覆盖成新的 run。
+- 检查/看答案推进到最后一句时写 `completedAt`，cursor 置为句数，并把
+  `completed[kind]` 加 1；「完成」按钮只负责返回，所以答完最后一句就离开
+  也会计次。下一次开始覆盖成新 run，但完成次数保留。
+- 一次 = 从头到尾练完最后一句；中途离开不计次，续练后练完算一次。
+  同一次 finish 重复执行不会重复计数。
+- 详情页在练习名旁显示「完成 N 次」；旧格式（run map）解析时，已完成的
+  run 记为 1 次。
 - 写入按队列串行，慢 vault 不会让旧 cursor 覆盖新的；写入失败只影响续练，
   练习本身继续。
 - attempt 增加可选 `runId`，为以后按轮次统计留出字段。
@@ -229,6 +238,8 @@ type PracticeRuns = Partial<Record<PracticeKind, PracticeRun>>
 - 课程库标题改为「英语练习」，保存提示改为「再选择练习」。
 - 断点续练：`PracticeRun` + 句子文本指纹 + 串行写入；详情页显示「继续」，
   完成写 `completedAt`，attempt 带 `runId`。
+- 完成次数：`PracticeState.completed` 按练习类型计数，详情页显示「完成 N 次」；
+  旧 run 文件迁移时已完成记 1 次。
 
 ## 风险与取舍
 

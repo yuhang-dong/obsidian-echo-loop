@@ -7,7 +7,7 @@ export interface PracticeRunControl {
   runId: string
   /** A run write failed; practice continues, but resume may be stale. */
   failed: boolean
-  /** Save "next sentence to present" after a sentence is checked or revealed. */
+  /** Save the next cursor; reaching the last sentence also completes the pass. */
   advance: (cursor: number) => void
   /** Flush then mark the run completed. */
   finish: () => Promise<void>
@@ -56,8 +56,25 @@ export function usePracticeRun(input: {
   }
 
   const advance = (cursor: number): void => {
-    const clamped = Math.min(Math.max(cursor, 0), lesson.sentences.length)
-    persist({ ...run.current, cursor: clamped, updatedAt: new Date().toISOString() })
+    const total = lesson.sentences.length
+    const clamped = Math.min(Math.max(cursor, 0), total)
+    const now = new Date().toISOString()
+    if (clamped >= total) {
+      // Reaching the last sentence completes the pass; the 完成 button only
+      // returns to the lesson. Counting here also covers leaving right away.
+      const completed: PracticeRun = {
+        ...run.current,
+        cursor: total,
+        updatedAt: now,
+        completedAt: now,
+      }
+      run.current = completed
+      queue.current = queue.current
+        .then(() => store.completePracticeRun(completed))
+        .catch(() => setFailed(true))
+      return
+    }
+    persist({ ...run.current, cursor: clamped, updatedAt: now })
   }
 
   const flush = async (): Promise<void> => {
@@ -75,7 +92,7 @@ export function usePracticeRun(input: {
     }
     run.current = completed
     try {
-      await store.savePracticeRun(completed)
+      await store.completePracticeRun(completed)
     } catch {
       setFailed(true)
     }

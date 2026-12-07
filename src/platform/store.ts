@@ -1,10 +1,10 @@
 import type { App } from 'obsidian'
 import { normalizePath } from 'obsidian'
-import type { Attempt, Config, Lesson, PracticeRun, PracticeRuns } from '../types'
+import type { Attempt, Config, Lesson, PracticeRun, PracticeState } from '../types'
 import type { StoredConfig } from '../types'
 import { DEFAULT_CONFIG } from '../types'
 import { parseAttempt } from '../core/practice/attempts'
-import { parsePracticeRuns } from '../core/practice/runs'
+import { parsePracticeState, recordCompletion } from '../core/practice/runs'
 
 /** Everything the app owns lives under one synced folder in the vault. */
 export const ROOT = 'EnglishLearning'
@@ -122,23 +122,34 @@ export class Store {
     return attempts
   }
 
-  async loadPracticeRuns(lessonId: string): Promise<PracticeRuns> {
+  async loadPracticeState(lessonId: string): Promise<PracticeState> {
     const path = normalizePath(`${PRACTICE}/${lessonId}.runs.json`)
-    if (!(await this.adapter.exists(path))) return {}
+    if (!(await this.adapter.exists(path))) return { runs: {}, completed: {} }
     try {
-      return parsePracticeRuns(JSON.parse(await this.adapter.read(path)) as unknown)
+      return parsePracticeState(JSON.parse(await this.adapter.read(path)) as unknown)
     } catch {
       // A half-synced run file must not block practice.
-      return {}
+      return { runs: {}, completed: {} }
     }
   }
 
   async savePracticeRun(run: PracticeRun): Promise<void> {
     await this.ensureDirs()
-    const runs = await this.loadPracticeRuns(run.lessonId)
-    runs[run.kind] = run
-    const path = normalizePath(`${PRACTICE}/${run.lessonId}.runs.json`)
-    await this.adapter.write(path, JSON.stringify(runs, null, 2))
+    const state = await this.loadPracticeState(run.lessonId)
+    state.runs[run.kind] = run
+    await this.writePracticeState(run.lessonId, state)
+  }
+
+  /** Marks a run completed and counts it once, even when finish retries. */
+  async completePracticeRun(run: PracticeRun): Promise<void> {
+    await this.ensureDirs()
+    const state = await this.loadPracticeState(run.lessonId)
+    await this.writePracticeState(run.lessonId, recordCompletion(state, run))
+  }
+
+  private async writePracticeState(lessonId: string, state: PracticeState): Promise<void> {
+    const path = normalizePath(`${PRACTICE}/${lessonId}.runs.json`)
+    await this.adapter.write(path, JSON.stringify(state, null, 2))
   }
 
   /** `app://…` URL the audio element can play, including on mobile. */

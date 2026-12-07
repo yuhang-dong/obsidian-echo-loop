@@ -1,4 +1,4 @@
-import type { PracticeKind, PracticeRun, PracticeRuns, Sentence } from '../../types'
+import type { PracticeKind, PracticeRun, PracticeRuns, PracticeState, Sentence } from '../../types'
 
 /**
  * FNV-1a over the sentence text only. Timings and translations can change
@@ -54,13 +54,59 @@ function parseRun(value: unknown, kind: PracticeKind): PracticeRun | null {
   return run
 }
 
-/** Missing or corrupt files degrade to "no runs", never to a failed detail page. */
-export function parsePracticeRuns(value: unknown): PracticeRuns {
+function parseRuns(value: unknown): PracticeRuns {
   if (!isRecord(value)) return {}
   const runs: PracticeRuns = {}
   const dictation = parseRun(value.dictation, 'dictation')
   if (dictation !== null) runs.dictation = dictation
   return runs
+}
+
+function parseCompleted(value: unknown): PracticeState['completed'] {
+  if (!isRecord(value)) return {}
+  const completed: PracticeState['completed'] = {}
+  const count = value.dictation
+  if (typeof count === 'number' && Number.isInteger(count) && count >= 0) {
+    completed.dictation = count
+  }
+  return completed
+}
+
+/**
+ * Missing or corrupt files degrade to "no practice state", never to a failed
+ * detail page. 0.4.x wrote the run map directly; that format is read as one
+ * completed pass when the stored run was completed.
+ */
+export function parsePracticeState(value: unknown): PracticeState {
+  if (!isRecord(value)) return { runs: {}, completed: {} }
+
+  if (isRecord(value.runs)) {
+    const runs = parseRuns(value.runs)
+    const completed = parseCompleted(value.completed)
+    if (completed.dictation === undefined && runs.dictation?.completedAt !== undefined) {
+      completed.dictation = 1
+    }
+    return { runs, completed }
+  }
+
+  const runs = parseRuns(value)
+  const completed: PracticeState['completed'] = {}
+  if (runs.dictation?.completedAt !== undefined) completed.dictation = 1
+  return { runs, completed }
+}
+
+/**
+ * Stores a finished run and counts the pass once. Repeating the same run id
+ * (a retried finish) must not inflate the total.
+ */
+export function recordCompletion(state: PracticeState, run: PracticeRun): PracticeState {
+  const previous = state.runs[run.kind]
+  const alreadyCounted = previous?.id === run.id && previous.completedAt !== undefined
+  const runs: PracticeRuns = { ...state.runs }
+  runs[run.kind] = run
+  const completed: PracticeState['completed'] = { ...state.completed }
+  if (!alreadyCounted) completed[run.kind] = (state.completed[run.kind] ?? 0) + 1
+  return { runs, completed }
 }
 
 /**

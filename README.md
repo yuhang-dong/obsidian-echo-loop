@@ -38,7 +38,9 @@ note-taking plugin and does not follow Obsidian's note conventions on purpose.
   sentence, word-level diff and accuracy.
 - **Resume a practice.** The next sentence is saved per practice kind, so the
   detail row offers "继续" at exactly that sentence. Editing the English text
-  invalidates a stale cursor instead of resuming into different content.
+  invalidates a stale cursor instead of resuming into different content. Every
+  full pass through the last sentence increments the row's "完成 N 次" count;
+  the "完成" button just returns, so leaving after the last answer still counts.
 - Attempts are appended to a per-lesson JSONL file with their practice kind and
   run id; the detail page derives each mode's progress from that log.
 - Settings → English Learning: API key / Base URL / Model with a connection

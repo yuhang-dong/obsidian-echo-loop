@@ -78,6 +78,12 @@ export interface PracticeRun {
 /** Latest run per practice kind; at most one unfinished run per kind. */
 export type PracticeRuns = Partial<Record<PracticeKind, PracticeRun>>
 
+/** Persisted practice state: the resumable run and completed full passes. */
+export interface PracticeState {
+  runs: PracticeRuns
+  completed: Partial<Record<PracticeKind, number>>
+}
+
 export type DiffOp =
   | { type: 'equal'; text: string }
   | { type: 'missing'; text: string }

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import type { PracticeRun, Sentence } from '../../types'
-import { parsePracticeRuns, resumableRun, scriptSignature } from './runs'
+import { parsePracticeState, recordCompletion, resumableRun, scriptSignature } from './runs'
 
 const sentences: Sentence[] = [
   { en: 'The city wakes slowly.', zh: '城市慢慢醒来。', start: 0, end: 2 },
@@ -16,6 +16,12 @@ const run: PracticeRun = {
   cursor: 1,
   startedAt: '2026-12-07T10:00:00.000Z',
   updatedAt: '2026-12-07T10:01:00.000Z',
+}
+
+const completedRun: PracticeRun = {
+  ...run,
+  cursor: sentences.length,
+  completedAt: '2026-12-07T10:02:00.000Z',
 }
 
 test('the signature ignores timings and translations', () => {
@@ -38,20 +44,52 @@ test('editing, reordering or adding sentences changes the signature', () => {
   assert.notEqual(scriptSignature([...sentences, { en: 'New', zh: '', start: 4, end: 5 }]), base)
 })
 
-test('reads a valid run and drops malformed fields', () => {
-  const runs = parsePracticeRuns({ dictation: run })
-  assert.equal(runs.dictation?.cursor, 1)
-
-  assert.deepEqual(parsePracticeRuns(null), {})
-  assert.equal(parsePracticeRuns({ dictation: { ...run, cursor: -1 } }).dictation, undefined)
-  assert.equal(parsePracticeRuns({ dictation: { ...run, kind: 'shadowing' } }).dictation, undefined)
-  assert.equal(parsePracticeRuns({ dictation: { ...run, script: '' } }).dictation, undefined)
-  assert.equal(parsePracticeRuns({ shadowing: run }).dictation, undefined)
+test('reads the current state format', () => {
+  const state = parsePracticeState({
+    runs: { dictation: run },
+    completed: { dictation: 3 },
+  })
+  assert.equal(state.runs.dictation?.cursor, 1)
+  assert.equal(state.completed.dictation, 3)
 })
 
-test('keeps completedAt only when present', () => {
-  const completed = { ...run, completedAt: '2026-12-07T10:02:00.000Z' }
-  assert.equal(parsePracticeRuns({ dictation: completed }).dictation?.completedAt, completed.completedAt)
+test('reads the earlier run-map format and infers one completed pass', () => {
+  const active = parsePracticeState({ dictation: run })
+  assert.equal(active.runs.dictation?.cursor, 1)
+  assert.equal(active.completed.dictation, undefined)
+
+  const completed = parsePracticeState({ dictation: completedRun })
+  assert.equal(completed.runs.dictation?.completedAt, completedRun.completedAt)
+  assert.equal(completed.completed.dictation, 1)
+})
+
+test('infers a completed pass when a completed run has no count yet', () => {
+  const state = parsePracticeState({ runs: { dictation: completedRun }, completed: {} })
+  assert.equal(state.completed.dictation, 1)
+})
+
+test('drops malformed fields instead of failing the detail page', () => {
+  assert.deepEqual(parsePracticeState(null), { runs: {}, completed: {} })
+  assert.equal(
+    parsePracticeState({ runs: { dictation: { ...run, cursor: -1 } } }).runs.dictation,
+    undefined,
+  )
+  assert.equal(
+    parsePracticeState({ runs: { dictation: { ...run, kind: 'shadowing' } } }).runs.dictation,
+    undefined,
+  )
+  assert.equal(
+    parsePracticeState({ runs: { shadowing: run } }).runs.dictation,
+    undefined,
+  )
+  assert.equal(
+    parsePracticeState({ runs: {}, completed: { dictation: -1 } }).completed.dictation,
+    undefined,
+  )
+  assert.equal(
+    parsePracticeState({ runs: {}, completed: { dictation: 1.5 } }).completed.dictation,
+    undefined,
+  )
 })
 
 test('resumes an unfinished run against the same script', () => {
@@ -59,14 +97,7 @@ test('resumes an unfinished run against the same script', () => {
 })
 
 test('does not resume a completed, stale or out-of-range run', () => {
-  assert.equal(
-    resumableRun(
-      { dictation: { ...run, completedAt: '2026-12-07T10:02:00.000Z' } },
-      'dictation',
-      sentences,
-    ),
-    null,
-  )
+  assert.equal(resumableRun({ dictation: completedRun }, 'dictation', sentences), null)
   assert.equal(
     resumableRun(
       { dictation: { ...run, script: scriptSignature([sentences[0]]) } },
@@ -77,4 +108,32 @@ test('does not resume a completed, stale or out-of-range run', () => {
   )
   assert.equal(resumableRun({ dictation: { ...run, cursor: 2 } }, 'dictation', sentences), null)
   assert.equal(resumableRun({}, 'dictation', sentences), null)
+})
+
+test('counts the first completion and ignores a repeated finish for the same run', () => {
+  const state = parsePracticeState({ runs: { dictation: run }, completed: { dictation: 2 } })
+  const once = recordCompletion(state, completedRun)
+  assert.equal(once.completed.dictation, 3)
+  assert.equal(once.runs.dictation?.completedAt, completedRun.completedAt)
+
+  const twice = recordCompletion(once, completedRun)
+  assert.equal(twice.completed.dictation, 3)
+})
+
+test('counts a different run after the previous pass', () => {
+  const state = parsePracticeState({
+    runs: { dictation: completedRun },
+    completed: { dictation: 1 },
+  })
+  const nextRun: PracticeRun = {
+    ...run,
+    id: 'run-2',
+    startedAt: '2026-12-07T11:00:00.000Z',
+  }
+  const nextCompleted: PracticeRun = {
+    ...nextRun,
+    cursor: sentences.length,
+    completedAt: '2026-12-07T11:10:00.000Z',
+  }
+  assert.equal(recordCompletion(state, nextCompleted).completed.dictation, 2)
 })
