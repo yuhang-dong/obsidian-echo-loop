@@ -1,6 +1,6 @@
 # Echo Loop · Pilot 试用指南
 
-版本 **0.6.0** · 2026-12-07
+版本 **0.6.1** · 2026-12-07
 
 这是一个跑在 Obsidian 里的音频优先学习应用：当前内容是英语，用文稿或录音生成
 课程，逐句确认时间轴，然后做听写。它不是 Markdown 笔记插件，课程数据单独放在
@@ -24,7 +24,7 @@ Pilot 阶段的目的是验证三件事：**能不能独立建出一节课、练
 
 ## 2. 安装
 
-1. 解压 `echo-loop-0.6.0.zip`，得到 `manifest.json`、`main.js`、
+1. 解压 `echo-loop-0.6.1.zip`，得到 `manifest.json`、`main.js`、
    `styles.css`（以及 `LICENSE` 和一份本指南）。
 2. 在 vault 里创建文件夹：
 

@@ -156,8 +156,8 @@ check and production build, validates the package, attests `main.js` and
 and the pilot zip. `npm run release` remains the local/offline equivalent.
 
 ```bash
-git tag 0.6.0
-git push origin 0.6.0
+git tag 0.6.1
+git push origin 0.6.1
 ```
 
 For later versions, `npm version patch` (or `minor`/`major`) bumps
