@@ -4,6 +4,7 @@ import type { AsrSegment } from '../asr/types'
 import { fallbackTitle } from '../id'
 import { MAX_ASR_SEGMENTS, MAX_TEXT_SENTENCES } from './limits'
 import { alignByTokens, fillMissingTimings, similarity, tokenize } from './tokenAlign'
+import { alignSentencesToWords } from './wordAlign'
 import type { Timing } from './tokenAlign'
 
 interface RawAlignPlan {
@@ -97,10 +98,16 @@ export async function alignTranscript(
 
   const zhs: string[] = []
   const timings: Array<Timing | null> = []
+  // Deterministic reference for every sentence. Word timestamps are preferred
+  // because a grouped segment can contain the next sentence's first word.
+  const words = input.segments.flatMap((segment) => segment.words ?? [])
+  const wordTimings = words.length > 0 ? alignSentencesToWords(docs, words) : null
+  const segmentTimings = alignByTokens(docs, input.segments)
+  const tokenTimings = wordTimings ?? segmentTimings
   let lastSegmentIndex = -1
 
   for (let index = 0; index < docs.length; index += 1) {
-    const item = byIndex.get(index) ?? items[index]
+    const item = byIndex.get(index)
     zhs.push(read(item?.zh, 4000))
 
     const ids = Array.isArray(item?.asrIds) ? item.asrIds : []
@@ -116,8 +123,14 @@ export async function alignTranscript(
     chosen.sort((left, right) => left.index - right.index)
 
     const text = chosen.map((segment) => segment.text).join(' ')
+    const consecutive = chosen.every(
+      (segment, offset) => offset === 0 || segment.index === chosen[offset - 1].index + 1,
+    )
     const accepted =
-      chosen.length > 0 && similarity(tokenize(docs[index]), tokenize(text)) >= 0.05
+      chosen.length > 0 &&
+      chosen.length <= 3 &&
+      consecutive &&
+      similarity(tokenize(docs[index]), tokenize(text)) >= 0.12
     if (!accepted) {
       timings.push(null)
       continue
@@ -126,10 +139,17 @@ export async function alignTranscript(
     timings.push({ start: chosen[0].start, end: chosen[chosen.length - 1].end })
   }
 
-  const filled =
-    timings.every((timing) => timing === null)
-      ? fillMissingTimings(alignByTokens(docs, input.segments), input.duration)
-      : fillMissingTimings(timings, input.duration)
+  const merged = timings.map((timing, index) => {
+    const reference = tokenTimings[index]
+    if (wordTimings !== null) return reference ?? segmentTimings[index] ?? timing
+    if (timing === null) return reference
+    if (reference === null) return timing
+    const drifted =
+      Math.abs(timing.start - reference.start) > 1.5 ||
+      Math.abs(timing.end - reference.end) > 1.5
+    return drifted ? reference : timing
+  })
+  const filled = fillMissingTimings(merged, input.duration)
 
   return {
     title:

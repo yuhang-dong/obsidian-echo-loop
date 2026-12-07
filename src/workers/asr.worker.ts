@@ -143,6 +143,7 @@ async function transcribe(request: Extract<AsrRequest, { type: 'transcribe' }>):
     text: segment.text,
     start: segment.start,
     end: segment.end,
+    words: segment.words,
   }))
 
   post({

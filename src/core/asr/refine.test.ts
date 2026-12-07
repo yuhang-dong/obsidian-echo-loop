@@ -50,3 +50,21 @@ test('never returns an inverted segment', () => {
     assert.ok(item.end <= 2)
   }
 })
+
+test('refines word edges on the word side of the timeline', () => {
+  const pcm = sine(6, 1, 3)
+  const refined = refineSegments(
+    [
+      {
+        ...segment(0.9, 3.6),
+        words: [{ text: 'hello', start: 1.2, end: 3.4 }],
+      },
+    ],
+    pcm,
+    6,
+  )[0]
+  const word = refined.words?.[0]
+  assert.ok(word !== undefined)
+  assert.ok(word.start > 0.85 && word.start < 1.1, `word start ${word.start}`)
+  assert.ok(word.end > 2.9 && word.end < 3.2, `word end ${word.end}`)
+})

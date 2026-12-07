@@ -6,7 +6,7 @@
  * hysteresis. Only silence↔speech transitions within ±1 s of a Whisper boundary
  * are used, so continuous speech is never stretched to the whole recording.
  */
-import type { AsrSegment } from './types'
+import type { AsrSegment, AsrWord } from './types'
 
 export interface RefineOptions {
   sampleRate?: number
@@ -118,8 +118,53 @@ function nearest(values: readonly number[], target: number, limit: number): numb
   return best
 }
 
+/**
+ * Word ends often sit in a pause, so the nearest transition can belong to the
+ * next word. Search only the word's own side of the timeline.
+ */
+function nearestWithin(
+  values: readonly number[],
+  target: number,
+  min: number,
+  max: number,
+): number | null {
+  let best: number | null = null
+  let distance = Number.POSITIVE_INFINITY
+  for (const value of values) {
+    if (value < min || value > max) continue
+    const next = Math.abs(value - target)
+    if (next < distance) {
+      best = value
+      distance = next
+    }
+  }
+  return best
+}
+
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value))
+}
+
+/** Words use a tighter window so a word never jumps over its neighbour. */
+const WORD_SEARCH = 0.5
+
+function refineWord(
+  word: AsrWord,
+  starts: readonly number[],
+  ends: readonly number[],
+  duration: number,
+): AsrWord {
+  const startHit = nearestWithin(
+    starts,
+    word.start,
+    word.start - WORD_SEARCH,
+    word.start + 0.15,
+  )
+  const endHit = nearestWithin(ends, word.end, word.end - WORD_SEARCH, word.end + 0.15)
+  const start = clamp(startHit === null ? word.start : startHit - START_PAD, 0, duration)
+  const end = clamp(endHit === null ? word.end : endHit + END_PAD, 0, duration)
+  if (end - start < MIN_SPEECH) return word
+  return { ...word, start, end }
 }
 
 export function refineSegments(
@@ -149,6 +194,7 @@ export function refineSegments(
     const start = clamp(startHit === null ? segment.start : startHit - START_PAD, 0, duration)
     const end = clamp(endHit === null ? segment.end : endHit + END_PAD, 0, duration)
     if (end - start < MIN_SEGMENT) return { ...segment }
-    return { ...segment, start, end }
+    const words = segment.words?.map((word) => refineWord(word, starts, ends, duration))
+    return { ...segment, start, end, ...(words === undefined ? {} : { words }) }
   })
 }
