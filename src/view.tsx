@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { App } from './app/App'
 import type { Config } from './types'
-import type { Store } from './core/store'
+import type { Store } from './platform/store'
 
 export const VIEW_TYPE = 'english-learning-app'
 

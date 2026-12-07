@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { useState, useEffect, useRef } from 'react'
 import type { Lesson, DiffOp } from '../types'
-import type { Store } from '../core/store'
+import type { Store } from '../platform/store'
 import { diff } from '../core/diff'
 
 interface Props {
@@ -85,7 +85,7 @@ export function Practice({ store, lesson, onBack }: Props) {
     <div className="el-page">
       <header className="el-topbar">
         <button className="el-btn el-btn--ghost" onClick={onBack}>
-          ← 课程库
+          ← 课程内容
         </button>
         <div className="el-progress">
           第 {index + 1} / {lesson.sentences.length} 句

@@ -1,0 +1,105 @@
+/* Create flow: source picker and long-running preparation */
+.el-app .el-create {
+  display: flex;
+  flex-direction: column;
+}
+
+.el-app .el-input--file {
+  padding: 7px 10px;
+  cursor: pointer;
+}
+
+.el-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--el-radius-sm);
+  background: var(--background-primary);
+}
+
+.el-file__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9em;
+}
+
+.el-file__meta {
+  color: var(--text-muted);
+  font-size: 0.8em;
+}
+
+.el-hintlist {
+  margin: 4px 0 14px;
+  padding-left: 18px;
+  color: var(--text-muted);
+  font-size: 0.82em;
+  line-height: 1.6;
+}
+
+.el-process {
+  max-width: 520px;
+  margin: 32px auto;
+  text-align: center;
+}
+
+.el-process__stage {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8em;
+  letter-spacing: 0.04em;
+}
+
+.el-process__message {
+  margin: 8px 0 16px;
+  font-size: 1.05em;
+  line-height: 1.5;
+}
+
+.el-progressbar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--background-modifier-border);
+}
+
+.el-progressbar__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--interactive-accent);
+  transition: width 0.2s ease;
+}
+
+.el-progressbar__fill.is-indeterminate {
+  width: 35%;
+  animation: el-progress-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes el-progress-slide {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(320%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-progressbar__fill.is-indeterminate {
+    width: 100%;
+    opacity: 0.55;
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .el-process {
+    margin: 20px 0;
+  }
+}

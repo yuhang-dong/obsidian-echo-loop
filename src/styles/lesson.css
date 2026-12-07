@@ -1,0 +1,105 @@
+/* Lesson detail: recognize the material before the recall/dictation step. */
+.el-lesson-detail {
+  padding-bottom: 84px;
+}
+
+.el-saved {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--interactive-accent);
+  border-radius: var(--el-radius-sm);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+}
+
+.el-study__guide {
+  margin-bottom: 16px;
+}
+
+.el-study__guide-title {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.el-study__steps {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text-muted);
+  font-size: 0.86em;
+  line-height: 1.7;
+}
+
+.el-study__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+
+.el-app .el-study__row {
+  margin-bottom: 0;
+}
+
+.el-study__row.is-playing {
+  border-color: var(--interactive-accent);
+}
+
+.el-study__row.is-playing .el-study__index {
+  color: var(--interactive-accent);
+}
+
+.el-study__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 6px;
+}
+
+.el-study__index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+  font-size: 0.78em;
+  font-variant-numeric: tabular-nums;
+}
+
+.el-study__en {
+  margin: 0;
+  font-size: 1.05em;
+  line-height: 1.55;
+}
+
+.el-study__zh {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 0.92em;
+  line-height: 1.55;
+}
+
+.el-lesson-detail__actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+}
+
+@media (max-width: 600px) {
+  .el-lesson-detail {
+    padding-bottom: 72px;
+  }
+
+  .el-study__head {
+    gap: 6px 8px;
+  }
+}

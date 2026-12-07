@@ -1,44 +1,150 @@
 import { preferWebBackend } from './backend'
+import { groupWords } from '../core/asr/segments'
+import type { TimedChunk } from '../core/asr/segments'
+import { refineSegments } from '../core/asr/refine'
+import type { AsrRequest, AsrResponse, SpeechProgress } from './protocol'
 
+// Must run before transformers.js resolves its backend.
 preferWebBackend()
 
-interface LoadMessage {
-  id: number
-  action: 'load'
-  model: string
-}
+type AsrOutput = { text?: unknown; chunks?: unknown }
+type AsrPipe = (audio: Float32Array, options: Record<string, unknown>) => Promise<AsrOutput>
+type Transformers = typeof import('@huggingface/transformers')
 
 const scope = self as unknown as {
-  postMessage: (message: unknown) => void
-  addEventListener: (type: 'message', listener: (event: MessageEvent<LoadMessage>) => void) => void
+  postMessage: (message: AsrResponse) => void
+  addEventListener: (type: 'message', listener: (event: MessageEvent<AsrRequest>) => void) => void
 }
 
-function post(message: unknown): void {
+let runtime: Transformers | null = null
+let pipe: AsrPipe | null = null
+let loadedModel = ''
+let englishOnly = true
+
+function post(message: AsrResponse): void {
   scope.postMessage(message)
 }
 
-void (async () => {
-  // Dynamic import: the backend guard must run before transformers resolves.
-  const { env, pipeline } = await import('@huggingface/transformers')
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
 
+/** `.en` checkpoints refuse `language` and `task`; multilingual ones require them. */
+function isEnglishOnly(model: string): boolean {
+  return /\.en(?:[._-]|$)/i.test(model)
+}
+
+async function transformers(): Promise<Transformers> {
+  if (runtime === null) runtime = await import('@huggingface/transformers')
+  const { env } = runtime
   env.allowLocalModels = false
   env.useBrowserCache = true
-  const wasm = (env.backends.onnx as { wasm?: { numThreads?: number } }).wasm
-  if (wasm) wasm.numThreads = 1
+  const wasm = (env.backends.onnx as { wasm?: { numThreads?: number; proxy?: boolean } }).wasm
+  if (wasm !== undefined) {
+    // Obsidian's webview is not cross-origin isolated, so SharedArrayBuffer is absent.
+    wasm.numThreads = 1
+    wasm.proxy = false
+  }
+  return runtime
+}
 
-  scope.addEventListener('message', async (event) => {
-    const { id, model } = event.data
-    try {
-      await pipeline('automatic-speech-recognition', model, {
-        device: 'wasm',
-        dtype: 'q8',
-        progress_callback: (update: unknown) => post({ id, type: 'progress', update }),
-      })
-      post({ id, type: 'ready' })
-    } catch (error) {
-      post({ id, type: 'error', message: error instanceof Error ? error.message : String(error) })
-    }
+async function load(request: Extract<AsrRequest, { type: 'load' }>): Promise<void> {
+  if (pipe !== null && loadedModel === request.model) {
+    post({ type: 'ready', id: request.id, model: request.model })
+    return
+  }
+
+  const { pipeline } = await transformers()
+  pipe = null
+  loadedModel = ''
+  const progress = (info: unknown): void => {
+    post({ type: 'progress', id: request.id, info: info as SpeechProgress })
+  }
+
+  const created = await pipeline('automatic-speech-recognition', request.model, {
+    device: 'wasm',
+    dtype: 'q8',
+    progress_callback: progress,
   })
-})()
+
+  pipe = created as unknown as AsrPipe
+  loadedModel = request.model
+  englishOnly = isEnglishOnly(request.model)
+  post({ type: 'ready', id: request.id, model: request.model })
+}
+
+async function transcribe(request: Extract<AsrRequest, { type: 'transcribe' }>): Promise<void> {
+  if (pipe === null) throw new Error('语音模型尚未加载')
+
+  const options: Record<string, unknown> = {
+    return_timestamps: 'word',
+    chunk_length_s: 30,
+    stride_length_s: 5,
+  }
+  if (!englishOnly) {
+    options.language = 'en'
+    options.task = 'transcribe'
+  }
+
+  const output = await pipe(request.audio, options)
+  const text = typeof output.text === 'string' ? output.text.trim() : ''
+  const chunks = Array.isArray(output.chunks) ? (output.chunks as TimedChunk[]) : []
+  const grouped = groupWords(chunks, request.duration)
+
+  if (grouped.length === 0 && text !== '') {
+    grouped.push({
+      id: 'seg-0',
+      index: 0,
+      text,
+      start: 0,
+      end: Math.max(0, request.duration),
+    })
+  }
+  if (grouped.length === 0) throw new Error('这段音频里没有识别到语音')
+
+  // Snap approximate Whisper boundaries to local waveform transitions before
+  // the LLM sees them, so every downstream timestamp is already tightened.
+  const refined = refineSegments(grouped, request.audio, request.duration)
+  const segments = refined.map((segment) => ({
+    id: segment.id,
+    index: segment.index,
+    text: segment.text,
+    start: segment.start,
+    end: segment.end,
+  }))
+
+  post({
+    type: 'result',
+    id: request.id,
+    text,
+    segments,
+    duration: request.duration,
+  })
+}
+
+async function handle(request: AsrRequest): Promise<void> {
+  switch (request.type) {
+    case 'load':
+      await load(request)
+      return
+    case 'transcribe':
+      await transcribe(request)
+      return
+    case 'dispose':
+      pipe = null
+      loadedModel = ''
+      return
+  }
+}
+
+let queue: Promise<void> = Promise.resolve()
+scope.addEventListener('message', (event) => {
+  const request = event.data
+  queue = queue
+    .then(() => handle(request))
+    .catch((error: unknown) => {
+      post({ type: 'error', id: request.id, message: errorMessage(error) })
+    })
+})
 
 export {}

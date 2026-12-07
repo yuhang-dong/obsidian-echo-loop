@@ -2,29 +2,39 @@
 
 An own app that borrows Obsidian's shell: Obsidian supplies the Mac/iPad/iPhone
 runtime, the WebView and vault sync; everything inside the leaf — navigation,
-library, practice, settings — is ours. This is not a note-taking plugin and does
-not follow Obsidian's note conventions on purpose.
+library, creation, review, practice, settings — is ours. This is not a
+note-taking plugin and does not follow Obsidian's note conventions on purpose.
 
-## What works in M1
+## What works
 
-- One full-screen leaf: library → practice. Settings live in Obsidian's own
-  settings pane (Settings → English Learning), not in the app.
-- Create a lesson from a pasted transcript. The model splits it into short
-  sentences and adds Simplified Chinese, so a text lesson needs an API key
-  (audio-only lessons will not, once M2 lands).
-- Practice one sentence at a time: Chinese prompt (or audio range, once a lesson
-  has timings), type the sentence, word-level diff and accuracy.
+- **Create a lesson from a script, an MP3, or both.**
+  - Script only: the LLM detects one speaker or a dialogue, splits and translates
+    the script, picks Kokoro voices, and the app synthesizes one lesson track
+    with exact per-sentence timings.
+  - MP3 only: Whisper produces word-level timestamps, the app groups them into
+    sentences, then snaps each boundary to the nearest speech onset/offset within
+    ±1 s using short-time RMS energy and zero-crossing rate; the LLM cleans and
+    translates each one.
+  - MP3 + script: Whisper still supplies the timestamps (already waveform-refined),
+    but the script is the authority. The LLM aligns each script sentence to
+    timestamped ASR segments; a deterministic token-alignment fallback fills
+    anything the model cannot match.
+- **Confirm on a waveform, not a form.** Every sentence shows its range and a
+  range-play button; "调整时间" opens a waveform with one second of context on
+  each side. Drag the two handles, tap the waveform to move the nearest edge, or
+  use arrow keys. Precise numeric fields stay in a disclosure as the non-drag
+  fallback. Only the open sentence renders a canvas, so long lessons stay fast.
+- **Study before dictation.** Opening a saved lesson lands on a read-only lesson
+  detail: full English, Chinese, per-sentence range play, and whole-lesson play.
+  A sticky "开始听写" button starts the dictation only when the learner is ready,
+  and the practice page returns to this detail instead of jumping to the library.
+- **Practice one sentence at a time**: Chinese prompt (or audio range), type the
+  sentence, word-level diff and accuracy.
 - Attempts are appended to a per-lesson JSONL file.
 - Settings → English Learning: API key / Base URL / Model with a connection
-  test; Whisper model download and selection (Tiny through Large v3 Turbo, all
-  listed with size warnings); Kokoro voice selection and model download. Models
-  are cached per device, never written to the vault.
-
-## Model caches
-
-Whisper and Kokoro are downloaded from Hugging Face into the webview's Cache
-Storage when you press “下载” in settings (first real use will reuse the same
-cache). They are per-device and never enter the vault.
+  test; Whisper model download and selection (Tiny through Large v3 Turbo);
+  Kokoro voice selection and model download. Models are cached per device, never
+  written to the vault.
 
 ## Data (inside the vault, so it syncs)
 
@@ -32,9 +42,13 @@ cache). They are per-device and never enter the vault.
 EnglishLearning/
   config.json                 base URL + model only — safe to sync
   lessons/<id>.json           lesson truth: sentences + timings
-  media/<id>.<ext>            audio attachments (M2)
+  media/<id>.<ext>            uploaded MP3 or synthesized WAV
   practice/<id>.jsonl         append-only attempts
 ```
+
+Generated audio is stored as WAV because the app has no MP3 encoder dependency;
+the browser can play it directly and the timings are exact. Uploaded recordings
+keep their original format.
 
 **The API key never enters the vault.** It goes to Obsidian's `SecretStorage`
 (OS keychain: macOS Keychain, Windows Credential Manager, libsecret) when the
@@ -42,6 +56,28 @@ build provides it (Obsidian 1.11.4+), otherwise to per-device webview
 `localStorage` — in both cases outside the vault. The trade-off is that the key
 does not sync: enter it once per device. 0.1.0 wrote the key into
 `config.json`; on load it is moved to the keychain and erased from the file.
+
+## Model caches
+
+Whisper and Kokoro are downloaded from Hugging Face into the webview's Cache
+Storage when first used (the settings page can pre-download them). They are
+per-device and never enter the vault.
+
+## Limits (first version)
+
+- Audio up to 30 minutes, 120 MB.
+- Transcript up to 12,000 characters.
+- One lesson holds up to 120 script sentences or 250 ASR segments; longer input
+  is rejected with a message instead of being silently truncated.
+- Editing a sentence on a Kokoro-generated lesson updates the subtitle and
+  practice text, but does not re-synthesize the audio. Uploaded-audio lessons
+  are unaffected because the recording is the source.
+- MP3 + script sentences that are not present in the recording receive
+  interpolated timings so they remain playable; the review page lets the user
+  correct them.
+- Waveform refinement only moves a boundary when there is a local silence↔speech
+  transition within ±1 s. Continuous speech, music, or heavy noise keeps
+  Whisper's boundary; drag the waveform to adjust it manually.
 
 ## Install (manual, no community store)
 
@@ -65,6 +101,7 @@ Reload Obsidian (or toggle the plugin off/on) and click the book ribbon icon.
 ./scripts/dev.sh                              # watch + copy into the default vault
 VAULT="/path/to/vault" ./scripts/dev.sh       # another vault
 npm run dev                                   # build only, no vault copy
+npm run check                                 # typecheck + size guard + logic tests
 npm run preview                               # playground → .preview/preview-light.png
 npm run preview -- --theme dark --width 390   # dark, 390px CSS viewport
 ```
@@ -73,7 +110,6 @@ npm run preview -- --theme dark --width 390   # dark, 390px CSS viewport
 copy of Obsidian's `button:not(.clickable-icon)` preflight. Chrome headless
 clamps windows to 500px on macOS, so the page is mounted in an iframe of exactly
 `--width`; the screenshot width may exceed it when `--width` is below 500.
-```
 
 With `VAULT` set, every successful build is copied to
 `<vault>/.obsidian/plugins/english-learning/` and an empty `.hotreload` marker is
@@ -89,23 +125,31 @@ writes the same marker; pass `--no-hotreload` to skip it.
 
 ## Deliberately missing (next)
 
-- M2: pick an mp3 in the vault → transcribe (transformers.js Whisper worker) →
-  lesson with timings → range playback.
-- M3: LLM proofread / mistake analysis / review sheet; TTS clips on desktop.
-- M4: sync-conflict behaviour and a first-run screen.
+- Re-synthesizing Kokoro audio after the user edits a sentence.
+- MP3 encoding for generated lessons (WAV today).
+- Sync-conflict behaviour and a first-run screen.
+- Splitting a very long upload in one flow instead of asking the user to split it.
 
 ## Layout
 
 ```
-src/main.ts          plugin entry: view, ribbon, settings tab
-src/view.tsx         ItemView that mounts the React app
-src/app/App.tsx      library + practice
-src/core/store.ts    vault JSON / JSONL storage
-src/core/secrets.ts  keychain / per-device key storage
-src/core/diff.ts     token-level diff and accuracy
-src/core/split.ts    offline sentence split
-src/core/lesson.ts   lesson creation (LLM or offline)
-src/core/llm.ts      requestUrl + JSON-mode chat
-src/settings.ts      Obsidian settings pane
-src/styles/          tokens, base, layout, components (BEM, bundled to styles.css)
+src/main.ts                    plugin entry: view, ribbon, settings tab
+src/view.tsx                   ItemView that mounts the React app
+src/app/App.tsx                library + create + review + practice routing
+src/app/create/                source form, processing progress, orchestration
+src/app/lesson/                study page and read-only lesson rows
+src/app/review/                confirmation list, timestamp fields, save
+src/core/create/               LLM plans, normalization, deterministic alignment
+src/core/asr/                  Whisper word grouping
+src/core/audio/                WAV encoding, TTS clip mixing, extensions
+src/platform/store.ts           vault JSON / JSONL / media storage
+src/platform/secrets.ts         keychain / per-device key storage
+src/core/diff.ts               token-level diff and accuracy
+src/core/split.ts              deterministic sentence split
+src/platform/llm.ts            requestUrl + JSON-mode chat
+src/platform/speech/           ASR/TTS worker clients and cache helpers
+src/platform/audio/decode.ts   decode to 16 kHz mono PCM
+src/workers/                   embedded Whisper/Kokoro workers
+src/settings/                  Obsidian settings pane
+src/styles/                    tokens, base, layout, components, create, review, trim, lesson
 ```

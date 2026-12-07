@@ -6,6 +6,17 @@ export interface Sentence {
   /** Seconds from the start of the audio; 0 when the lesson has no audio. */
   start: number
   end: number
+  /** Speaker label when the lesson was generated from a dialogue script. */
+  speaker?: string
+  /** Kokoro voice id used for this sentence, when the audio was synthesized. */
+  voice?: string
+  /** Text actually sent to Kokoro; expands numbers and drops stage directions. */
+  ttsText?: string
+}
+
+export interface Speaker {
+  name: string
+  voice: string
 }
 
 export interface Lesson {
@@ -16,7 +27,13 @@ export interface Lesson {
   /** Seconds; 0 when unknown. */
   duration: number
   createdAt: string
-  source: 'text' | 'audio'
+  /**
+   * `text` was synthesized from a script, `audio` was transcribed, and
+   * `mixed` used a script aligned to an uploaded recording.
+   */
+  source: 'text' | 'audio' | 'mixed'
+  /** Only present when the audio was synthesized from a dialogue script. */
+  speakers?: Speaker[]
   sentences: Sentence[]
 }
 

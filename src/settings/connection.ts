@@ -1,6 +1,6 @@
 import { Setting } from 'obsidian'
 import type EnglishLearningPlugin from '../main'
-import { chatJson } from '../core/llm'
+import { makeChat } from '../platform/llm'
 import { heading, statusLine } from './ui'
 
 export function renderConnection(containerEl: HTMLElement, plugin: EnglishLearningPlugin): void {
@@ -62,9 +62,8 @@ export function renderConnection(containerEl: HTMLElement, plugin: EnglishLearni
       testStatus.setText('测试中…')
       const started = Date.now()
       try {
-        const result = await chatJson<{ ok?: boolean }>(
-          plugin.getApiKey(),
-          plugin.getConfig(),
+        const chat = makeChat(plugin.getApiKey(), plugin.getConfig())
+        const result = await chat<{ ok?: boolean }>(
           [
             { role: 'system', content: 'Return only JSON: {"ok":true}' },
             { role: 'user', content: 'ping' },

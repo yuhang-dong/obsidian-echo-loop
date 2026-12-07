@@ -45,7 +45,7 @@
         <section class="pg-section">
           <h2 class="pg-title">Empty state</h2>
           <div class="el-empty">
-            <p>还没有课程。粘贴一段英文稿就能开始。</p>
+            <p>还没有课程。粘贴文稿或上传 MP3 就能开始。</p>
             <button class="el-btn el-btn--primary">新建第一课</button>
           </div>
         </section>
@@ -66,12 +66,179 @@
                 <span class="el-meta">8 句 · 2026/12/6</span>
               </div>
               <div class="el-confirm" role="group" aria-label="确认删除">
-                <span class="el-confirm__text">课程和练习记录都会删除</span>
+                <span class="el-confirm__text">课程、音频和练习记录都会删除</span>
                 <button class="el-btn el-btn--ghost">取消</button>
                 <button class="el-btn el-btn--danger">删除</button>
               </div>
             </li>
           </ul>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Lesson detail · study before dictation</h2>
+          <div class="el-lesson-detail">
+            <header class="el-topbar">
+              <div>
+                <h1 class="el-title">The Quiet City</h1>
+                <p class="el-subtitle">12 句 · 05:12 · Kokoro 合成</p>
+              </div>
+              <div class="el-actions">
+                <button class="el-btn el-btn--ghost">← 课程库</button>
+                <button class="el-btn">▶ 播放整课</button>
+              </div>
+            </header>
+            <p class="el-saved" role="status">课程已保存。先熟悉内容，再开始听写。</p>
+            <section class="el-card el-study__guide">
+              <p class="el-study__guide-title">先熟悉，再听写</p>
+              <ol class="el-study__steps">
+                <li>点每句的播放按钮，听一遍并看中文。</li>
+                <li>准备好后点「开始听写」：英文会隐藏，只给中文或音频。</li>
+                <li>提交后查看正确率和差异，再进入下一句。</li>
+              </ol>
+            </section>
+            <ol class="el-list el-study__list">
+              <li class="el-card el-study__row is-playing">
+                <div class="el-study__head">
+                  <span class="el-study__index">1</span>
+                  <button class="el-play el-play--small" aria-pressed="true">暂停</button>
+                  <span class="el-meta">0.20–2.45 秒</span>
+                  <span class="el-badge">Narrator · af_heart</span>
+                </div>
+                <p class="el-study__en">The city wakes slowly.</p>
+                <p class="el-study__zh">城市慢慢醒来。</p>
+              </li>
+              <li class="el-card el-study__row">
+                <div class="el-study__head">
+                  <span class="el-study__index">2</span>
+                  <button class="el-play el-play--small" aria-pressed="false">▶ 播放</button>
+                  <span class="el-meta">2.80–5.10 秒</span>
+                  <span class="el-badge">Narrator · af_heart</span>
+                </div>
+                <p class="el-study__en">A train hums under the river.</p>
+                <p class="el-study__zh">一列火车在河下低鸣。</p>
+              </li>
+            </ol>
+            <div class="el-lesson-detail__actions">
+              <button class="el-btn el-btn--primary">开始听写</button>
+              <span class="el-meta">共 12 句；提交后会显示正确率和差异。</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Create lesson</h2>
+          <form class="el-card el-create">
+            <label class="el-field">
+              <span class="el-field__label">课程标题（可选）</span>
+              <input class="el-input" placeholder="留空时由模型根据内容起名" value="The Quiet City" />
+            </label>
+            <label class="el-field">
+              <span class="el-field__label">英文文稿（可选）</span>
+              <textarea class="el-textarea" rows="5">The city wakes slowly. A train hums under the river.</textarea>
+            </label>
+            <div class="el-field">
+              <label class="el-field__label" for="pg-audio">音频 MP3（可选）</label>
+              <input id="pg-audio" class="el-input el-input--file" type="file" />
+              <div class="el-file">
+                <span class="el-file__name">quiet-city.mp3</span>
+                <span class="el-file__meta">3.4 MB</span>
+                <button type="button" class="el-btn el-btn--ghost">移除</button>
+              </div>
+            </div>
+            <ul class="el-hintlist">
+              <li>只有文稿：模型判断单人还是多人，再用 Kokoro 合成语音。</li>
+              <li>只有音频：Whisper 识别后，模型整理句子并翻译。</li>
+              <li>音频和文稿都有：以文稿为准，模型把句子对齐到音频时间戳。</li>
+            </ul>
+            <p class="el-error" role="alert">示例错误：还没有配置 API key。</p>
+            <div class="el-actions">
+              <button type="button" class="el-btn el-btn--primary">开始准备课程</button>
+              <button type="button" class="el-btn el-btn--ghost">取消</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Processing</h2>
+          <div class="el-card el-process" aria-live="polite">
+            <p class="el-process__stage">合成语音</p>
+            <p class="el-process__message">正在合成第 4 / 12 句…</p>
+            <div class="el-progressbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="33">
+              <div class="el-progressbar__fill" style="width: 33%"></div>
+            </div>
+            <p class="el-hint">首次使用需要下载语音模型，识别和合成可能需要几分钟；请保持此页面打开。</p>
+          </div>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Review</h2>
+          <label class="el-field el-review__title">
+            <span class="el-field__label">课程标题</span>
+            <input class="el-input" value="The Quiet City" />
+          </label>
+          <p class="el-meta">说话人：Narrator（af_heart）</p>
+          <ol class="el-list el-review__list">
+            <li class="el-card el-review__sentence">
+              <div class="el-review__head">
+                <span class="el-review__index">第 1 句</span>
+                <span class="el-badge">Narrator · af_heart</span>
+              </div>
+              <div class="el-review__actions-row">
+                <button type="button" class="el-play el-play--small" aria-pressed="false">▶ 播放</button>
+                <span class="el-review__range">0.20–2.45 秒</span>
+                <button type="button" class="el-btn el-btn--ghost" aria-expanded="true">收起调整</button>
+              </div>
+              <div class="el-trim">
+                <div class="el-trim__plot" role="group" aria-label="第 1 句时间范围">
+                  <canvas class="el-trim__canvas pg-wave" width="600" height="64" data-select-start="28" data-select-end="62" aria-hidden="true"></canvas>
+                  <div class="el-trim__handle el-trim__handle--start" style="left: 28%" role="slider" tabindex="0" aria-label="第 1 句起点" aria-valuemin="0" aria-valuemax="2.4" aria-valuenow="0.2" aria-valuetext="0.20 秒"><span class="el-trim__grip"></span></div>
+                  <div class="el-trim__handle el-trim__handle--end" style="left: 62%" role="slider" tabindex="0" aria-label="第 1 句终点" aria-valuemin="0.25" aria-valuemax="5.1" aria-valuenow="2.45" aria-valuetext="2.45 秒"><span class="el-trim__grip"></span></div>
+                  <div class="el-trim__playhead" style="display: none"></div>
+                </div>
+              </div>
+              <div class="el-trim__meta">
+                <span class="el-trim__hint">拖动两端微调；点击波形移动最近端点；方向键也可调整</span>
+              </div>
+              <details class="el-trim__precise">
+                <summary>精确值（秒）</summary>
+                <div class="el-time-row">
+                  <label class="el-time"><span class="el-time__label">起点</span><input class="el-input el-time__input" value="0.20" inputmode="decimal" /><span class="el-time__unit">秒</span></label>
+                  <label class="el-time"><span class="el-time__label">终点</span><input class="el-input el-time__input" value="2.45" inputmode="decimal" /><span class="el-time__unit">秒</span></label>
+                </div>
+              </details>
+              <label class="el-field">
+                <span class="el-field__label">英文</span>
+                <textarea class="el-textarea" rows="2">The city wakes slowly.</textarea>
+              </label>
+              <label class="el-field">
+                <span class="el-field__label">中文翻译</span>
+                <textarea class="el-textarea" rows="2">城市慢慢醒来。</textarea>
+              </label>
+            </li>
+            <li class="el-card el-review__sentence">
+              <div class="el-review__head">
+                <span class="el-review__index">第 2 句</span>
+                <span class="el-badge">Narrator · af_heart</span>
+              </div>
+              <div class="el-review__actions-row">
+                <button type="button" class="el-play el-play--small" aria-pressed="false">▶ 播放</button>
+                <span class="el-review__range">2.80–5.10 秒</span>
+                <button type="button" class="el-btn el-btn--ghost" aria-expanded="false">调整时间</button>
+              </div>
+              <label class="el-field">
+                <span class="el-field__label">英文</span>
+                <textarea class="el-textarea" rows="2">A train hums under the river.</textarea>
+              </label>
+              <label class="el-field">
+                <span class="el-field__label">中文翻译</span>
+                <textarea class="el-textarea" rows="2">一列火车在河下低鸣。</textarea>
+              </label>
+            </li>
+          </ol>
+          <div class="el-review__actions">
+            <button type="button" class="el-btn el-btn--primary">保存课程</button>
+            <span class="el-meta">保存后可在课程库逐句练习。</span>
+          </div>
         </section>
 
         <section class="pg-section">
@@ -120,5 +287,34 @@
         </section>
       </main>
     </div>
+    <script>
+      document.querySelectorAll('canvas.pg-wave').forEach((canvas) => {
+        const ctx = canvas.getContext('2d')
+        if (!ctx) return
+        const width = canvas.width
+        const height = canvas.height
+        const style = getComputedStyle(canvas)
+        const accent = style.getPropertyValue('--interactive-accent').trim() || '#7c3aed'
+        const muted = style.getPropertyValue('--text-muted').trim() || '#888888'
+        const border = style.getPropertyValue('--background-modifier-border').trim() || '#dddddd'
+        const start = Number(canvas.dataset.selectStart ?? '20') / 100
+        const end = Number(canvas.dataset.selectEnd ?? '80') / 100
+        ctx.fillStyle = accent
+        ctx.globalAlpha = 0.16
+        ctx.fillRect(width * start, 0, width * (end - start), height)
+        for (let x = 0; x < width; x += 1) {
+          const t = x / width
+          const envelope = Math.sin(t * Math.PI) ** 0.5
+          const amp = (0.25 + 0.75 * Math.abs(Math.sin(t * 53))) * envelope * height * 0.42
+          const selected = t >= start && t <= end
+          ctx.fillStyle = selected ? accent : muted
+          ctx.globalAlpha = selected ? 0.8 : 0.45
+          ctx.fillRect(x, height / 2 - amp, 1, amp * 2)
+        }
+        ctx.globalAlpha = 0.5
+        ctx.fillStyle = border
+        ctx.fillRect(0, height / 2, width, 1)
+      })
+    </script>
   </body>
 </html>

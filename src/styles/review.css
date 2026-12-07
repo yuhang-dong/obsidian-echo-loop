@@ -1,0 +1,106 @@
+/* Review: editable sentence list with range playback */
+.el-review__title {
+  margin-bottom: 10px;
+}
+
+.el-review__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 10px 0 20px;
+}
+
+.el-app .el-review__sentence {
+  margin-bottom: 0;
+}
+
+.el-review__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.el-review__index {
+  font-weight: 600;
+}
+
+.el-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+  font-size: 0.78em;
+}
+
+.el-time-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.el-time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 0.78em;
+}
+
+.el-app .el-time__input {
+  width: 72px;
+  padding: 4px 6px;
+  font-size: 0.9em;
+  text-align: right;
+}
+
+.el-time__unit {
+  white-space: nowrap;
+}
+
+.el-app .el-play--small {
+  padding: 6px 12px;
+  font-size: 0.85em;
+}
+
+.el-review .el-textarea {
+  font-size: 0.95em;
+}
+
+.el-review__sentence .el-field:last-of-type {
+  margin-bottom: 0;
+}
+
+.el-review__actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+}
+
+.el-audio {
+  display: none;
+}
+
+.el-confirm--block {
+  justify-content: flex-start;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 600px) {
+  .el-time-row {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .el-review__head {
+    gap: 8px;
+  }
+}

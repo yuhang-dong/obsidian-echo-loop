@@ -48,11 +48,29 @@ export class Store {
     )
   }
 
-  async deleteLesson(id: string): Promise<void> {
-    for (const path of [
-      `${LESSONS}/${id}.json`,
-      `${PRACTICE}/${id}.jsonl`,
-    ]) {
+  /** Write a lesson attachment and return its vault-relative path. */
+  async saveMedia(id: string, extension: string, data: ArrayBuffer): Promise<string> {
+    await this.ensureDirs()
+    const suffix = extension.replace(/[^a-z0-9]/gi, '').toLowerCase() || 'bin'
+    const path = normalizePath(`${MEDIA}/${id}.${suffix}`)
+    await this.adapter.writeBinary(path, data)
+    return path
+  }
+
+  async deleteMedia(path: string): Promise<void> {
+    if (!path.startsWith(`${MEDIA}/`)) return
+    if (await this.adapter.exists(path)) await this.adapter.remove(path)
+  }
+
+  async deleteLesson(lesson: Lesson): Promise<void> {
+    const paths = [
+      `${LESSONS}/${lesson.id}.json`,
+      `${PRACTICE}/${lesson.id}.jsonl`,
+    ]
+    if (lesson.audio !== undefined && lesson.audio.startsWith(`${MEDIA}/`)) {
+      paths.push(lesson.audio)
+    }
+    for (const path of paths) {
       if (await this.adapter.exists(path)) await this.adapter.remove(path)
     }
   }

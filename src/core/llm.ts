@@ -1,62 +1,19 @@
-import { requestUrl } from 'obsidian'
-import type { Config } from '../types'
-
-interface ChatMessage {
+export interface ChatMessage {
   role: 'system' | 'user' | 'assistant'
   content: string
 }
 
-interface ChatResponse {
-  choices?: Array<{ message?: { content?: string } }>
-  error?: { message?: string }
-}
-
-/**
- * One JSON-mode chat call against an OpenAI-compatible endpoint.
- * `requestUrl` goes through the app's native HTTP stack, so no CORS and no
- * mixed-content surprises on mobile.
- */
 export interface ChatOptions {
   maxTokens?: number
   /** Defaults to true; the connection test asks for a plain JSON answer. */
   json?: boolean
 }
 
-export async function chatJson<T>(
-  apiKey: string,
-  config: Config,
-  messages: ChatMessage[],
-  options: ChatOptions = {},
-): Promise<T> {
-  if (apiKey.trim() === '') {
-    throw new Error('还没有配置 API key：打开 Settings 填一个')
-  }
-
-  const response = await requestUrl({
-    url: `${config.baseUrl.replace(/\/$/, '')}/chat/completions`,
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey.trim()}`,
-    },
-    body: JSON.stringify({
-      model: config.model,
-      messages,
-      temperature: 0.2,
-      ...(options.maxTokens === undefined ? {} : { max_tokens: options.maxTokens }),
-      ...(options.json === false ? {} : { response_format: { type: 'json_object' } }),
-    }),
-    throw: false,
-  })
-
-  if (response.status < 200 || response.status >= 300) {
-    const detail = (response.json as ChatResponse | undefined)?.error?.message ?? ''
-    throw new Error(`模型请求失败（${response.status}）${detail}`)
-  }
-
-  const content = (response.json as ChatResponse).choices?.[0]?.message?.content ?? ''
-  return parseJson<T>(content)
-}
+/**
+ * A thin JSON chat function. The platform layer owns HTTP; core planning code
+ * receives this function so it stays free of Obsidian imports.
+ */
+export type ChatFn = <T>(messages: ChatMessage[], options?: ChatOptions) => Promise<T>
 
 /** Models sometimes wrap JSON in prose or a fenced block; take the object. */
 export function parseJson<T>(content: string): T {

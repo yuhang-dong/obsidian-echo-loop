@@ -149,9 +149,21 @@
 @media (pointer: coarse) {
   .el-btn,
   .el-play,
-  .el-app .el-lesson__main {
+  .el-app .el-lesson__main,
+  .el-app .el-input,
+  .el-app .el-textarea,
+  .el-app .el-time__input {
     min-height: 44px;
   }
+}
+
+/* Focus is visible for keyboard users on every interactive control. */
+.el-app .el-btn:focus-visible,
+.el-app .el-input:focus-visible,
+.el-app .el-textarea:focus-visible,
+.el-app .el-play:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
 }
 
 @media (max-width: 600px) {

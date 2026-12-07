@@ -1,9 +1,13 @@
 import * as React from 'react'
 import { useCallback, useEffect, useState } from 'react'
 import type { Config, Lesson } from '../types'
-import type { Store } from '../core/store'
+import type { Store } from '../platform/store'
 import { Library } from './Library'
 import { Practice } from './Practice'
+import { CreateLesson } from './create/CreateLesson'
+import type { DraftLesson } from './create/types'
+import { LessonDetail } from './lesson/LessonDetail'
+import { ReviewLesson } from './review/ReviewLesson'
 
 interface Props {
   store: Store
@@ -11,7 +15,12 @@ interface Props {
   getApiKey: () => string
 }
 
-type Page = { name: 'library' } | { name: 'practice'; lesson: Lesson }
+type Page =
+  | { name: 'library' }
+  | { name: 'lesson'; lesson: Lesson; justSaved?: boolean }
+  | { name: 'create' }
+  | { name: 'review'; draft: DraftLesson }
+  | { name: 'practice'; lesson: Lesson }
 
 export function App({ store, getConfig, getApiKey }: Props) {
   const [page, setPage] = useState<Page>({ name: 'library' })
@@ -33,30 +42,59 @@ export function App({ store, getConfig, getApiKey }: Props) {
 
   return (
     <div className="el-app">
-      {page.name === 'library' ? (
+      {page.name === 'library' && (
         <Library
           lessons={lessons}
           loading={loading}
-          getConfig={getConfig}
-          getApiKey={getApiKey}
-          onOpen={(lesson) => setPage({ name: 'practice', lesson })}
-          onCreated={async (lesson) => {
-            await store.saveLesson(lesson)
-            await refresh()
-            setPage({ name: 'practice', lesson })
-          }}
+          onOpen={(lesson) => setPage({ name: 'lesson', lesson })}
+          onCreate={() => setPage({ name: 'create' })}
           onDelete={async (lesson) => {
-            await store.deleteLesson(lesson.id)
+            await store.deleteLesson(lesson)
             await refresh()
           }}
         />
-      ) : (
+      )}
+
+      {page.name === 'lesson' && (
+        <LessonDetail
+          store={store}
+          lesson={page.lesson}
+          justSaved={page.justSaved}
+          onBack={() => setPage({ name: 'library' })}
+          onStart={() => setPage({ name: 'practice', lesson: page.lesson })}
+        />
+      )}
+
+      {page.name === 'create' && (
+        <CreateLesson
+          getConfig={getConfig}
+          getApiKey={getApiKey}
+          onPrepared={(draft) => setPage({ name: 'review', draft })}
+          onCancel={() => setPage({ name: 'library' })}
+        />
+      )}
+
+      {page.name === 'review' && (
+        <ReviewLesson
+          draft={page.draft}
+          store={store}
+          onCancel={() => setPage({ name: 'library' })}
+          onSaved={async (lesson) => {
+            // The lesson is already written; a failed list refresh must not
+            // bounce the user back to the review page.
+            await refresh().catch(() => undefined)
+            setPage({ name: 'lesson', lesson, justSaved: true })
+          }}
+        />
+      )}
+
+      {page.name === 'practice' && (
         <Practice
           store={store}
           lesson={page.lesson}
           onBack={() => {
-            void refresh()
-            setPage({ name: 'library' })
+            void refresh().catch(() => undefined)
+            setPage({ name: 'lesson', lesson: page.lesson })
           }}
         />
       )}

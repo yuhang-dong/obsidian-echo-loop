@@ -1,6 +1,6 @@
 {
   "name": "obsidian-english-learning",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Audio-first English practice inside an Obsidian vault",
@@ -9,7 +9,8 @@
     "build": "node esbuild.config.mjs production",
     "typecheck": "tsc --noEmit",
     "check:size": "node scripts/check-size.mjs",
-    "check": "npm run typecheck && npm run check:size",
+    "test:logic": "node scripts/test-logic.mjs",
+    "check": "npm run typecheck && npm run check:size && npm run test:logic",
     "preview": "node scripts/preview.mjs"
   },
   "dependencies": {
