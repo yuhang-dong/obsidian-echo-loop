@@ -1,4 +1,4 @@
-import { Plugin } from 'obsidian'
+import { addIcon, Plugin } from 'obsidian'
 import './styles/index.css'
 import { Store } from './platform/store'
 import { Secrets } from './platform/secrets'
@@ -7,6 +7,7 @@ import { EnglishLearningSettingsTab } from './settings/tab'
 import type { AppHost } from './view'
 import type { Config } from './types'
 import { DEFAULT_CONFIG } from './types'
+import { ICON_ID, ICON_SVG } from './icon'
 
 export default class EnglishLearningPlugin extends Plugin {
   private store!: Store
@@ -14,6 +15,7 @@ export default class EnglishLearningPlugin extends Plugin {
   private config: Config = { ...DEFAULT_CONFIG }
 
   async onload(): Promise<void> {
+    addIcon(ICON_ID, ICON_SVG)
     this.store = new Store(this.app)
     this.secrets = new Secrets(this.app)
 
@@ -41,13 +43,14 @@ export default class EnglishLearningPlugin extends Plugin {
     this.registerView(VIEW_TYPE, (leaf) => new AppView(leaf, host))
     this.addSettingTab(new EnglishLearningSettingsTab(this.app, this))
 
-    this.addRibbonIcon('book-open', 'English Learning', () => {
+    this.addRibbonIcon(ICON_ID, 'English Learning', () => {
       void this.openApp()
     })
 
     this.addCommand({
       id: 'open-app',
       name: 'Open English Learning',
+      icon: ICON_ID,
       callback: () => {
         void this.openApp()
       },

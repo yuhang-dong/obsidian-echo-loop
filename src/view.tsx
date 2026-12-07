@@ -6,6 +6,7 @@ import type { Root } from 'react-dom/client'
 import { App } from './app/App'
 import type { Config } from './types'
 import type { Store } from './platform/store'
+import { ICON_ID } from './icon'
 
 export const VIEW_TYPE = 'english-learning-app'
 
@@ -35,7 +36,7 @@ export class AppView extends ItemView {
   }
 
   getIcon(): string {
-    return 'book-open'
+    return ICON_ID
   }
 
   async onOpen(): Promise<void> {
