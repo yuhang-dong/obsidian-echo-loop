@@ -38,9 +38,11 @@ note-taking plugin and does not follow Obsidian's note conventions on purpose.
 - Attempts are appended to a per-lesson JSONL file.
 - Settings → English Learning: API key / Base URL / Model with a connection
   test; Whisper model selection (Tiny through Large v3 Turbo), a WASM or WebGPU
-  backend, and model download; Kokoro voice selection and model download. Models
-  are cached per device, never written to the vault. WebGPU uses fp16 weights and
-  falls back to WASM when the adapter or a kernel is unavailable.
+  backend, and model download; Kokoro voice selection, a WASM or WebGPU backend,
+  and model download. Models are cached per device, never written to the vault.
+  WebGPU ASR uses fp16 weights; WebGPU Kokoro uses fp32 and validates a probe
+  sentence before use. Both fall back to WASM when the adapter, a kernel, or the
+  probe fails.
 
 ## Data (inside the vault, so it syncs)
 

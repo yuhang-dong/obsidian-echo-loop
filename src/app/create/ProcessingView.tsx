@@ -44,6 +44,9 @@ export function ProcessingView({ progress, onCancel }: Props) {
         </span>
       </p>
       <p className="el-process__message">{progress.message}</p>
+      {progress.notice !== undefined && (
+        <p className="el-process__notice">{progress.notice}</p>
+      )}
       <div
         className="el-progressbar"
         role="progressbar"

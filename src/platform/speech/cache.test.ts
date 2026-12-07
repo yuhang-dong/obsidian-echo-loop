@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { isModelWeightUrl } from './cache'
+import { isModelWeightUrl, ttsVariant } from './cache'
 
 const model = 'onnx-community/whisper-small.en_timestamped'
 const base = `https://huggingface.co/${model}/resolve/main`
@@ -32,4 +32,33 @@ test('separates fp16 (WebGPU) and quantized (WASM) weights', () => {
   assert.equal(isModelWeightUrl(q8, model, 'quantized'), true)
   assert.equal(isModelWeightUrl(q8, model, 'fp16'), false)
   assert.equal(isModelWeightUrl(q8, model), true)
+})
+
+test('fp32 (Kokoro WebGPU) means the plain model weights, not a quantized copy', () => {
+  const fp32 = `${base}/onnx/model.onnx`
+  const fp16 = `${base}/onnx/model_fp16.onnx`
+  const q8 = `${base}/onnx/model_quantized.onnx`
+
+  assert.equal(isModelWeightUrl(fp32, model, 'fp32'), true)
+  assert.equal(isModelWeightUrl(fp16, model, 'fp32'), false)
+  assert.equal(isModelWeightUrl(q8, model, 'fp32'), false)
+  assert.equal(isModelWeightUrl(fp32, model, 'quantized'), false)
+})
+
+test('half-precision and integer variants never count as fp32', () => {
+  for (const suffix of ['fp16', 'q8f16', 'q4', 'q4f16', 'uint8', 'uint8f16']) {
+    const url = `${base}/onnx/model_${suffix}.onnx`
+    assert.equal(isModelWeightUrl(url, model, 'fp32'), false, suffix)
+  }
+})
+
+test('Whisper fp32 encoder weights are not mistaken for fp16 or q8', () => {
+  const encoder = `${base}/onnx/encoder_model.onnx`
+  assert.equal(isModelWeightUrl(encoder, model, 'fp32'), true)
+  assert.equal(isModelWeightUrl(encoder, model, 'fp16'), false)
+})
+
+test('maps each TTS backend to the weights it actually loads', () => {
+  assert.equal(ttsVariant('webgpu'), 'fp32')
+  assert.equal(ttsVariant('wasm'), 'quantized')
 })

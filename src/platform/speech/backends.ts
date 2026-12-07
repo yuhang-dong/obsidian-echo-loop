@@ -1,7 +1,7 @@
 /**
  * WebGPU capability probe for the settings page. Obsidian runs on Chromium, so
- * macOS can expose WebGPU (Metal) even though the current pipeline stays on
- * WASM; the probe answers "could we use it here?" without changing inference.
+ * macOS can expose WebGPU (Metal); the probe answers "could we use it here?"
+ * before a backend is chosen, without starting a model session.
  */
 interface GpuAdapterInfo {
   description?: string

@@ -17,6 +17,8 @@ export interface CreateProgress {
   percent?: number
   current?: number
   total?: number
+  /** A fallback that stays visible for the rest of the run, e.g. WebGPU → WASM. */
+  notice?: string
 }
 
 /** Everything the confirmation page needs before the lesson is written. */

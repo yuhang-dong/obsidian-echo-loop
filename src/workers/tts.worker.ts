@@ -1,4 +1,7 @@
 import { preferWebBackend } from './backend'
+import { webGpuAvailable } from './webgpu'
+import { isUsableSpeech } from '../core/audio/verify'
+import type { SpeechBackend } from '../types'
 import type { SpeechProgress, TtsRequest, TtsResponse } from './protocol'
 
 // Must run before transformers.js or kokoro-js resolves their backend.
@@ -8,16 +11,20 @@ type RawSpeech = { audio: Float32Array; sampling_rate: number }
 type Kokoro = {
   generate(text: string, options: { voice: string; speed: number }): Promise<RawSpeech>
 }
-type Transformers = typeof import('@huggingface/transformers')
+type Dtype = 'fp32' | 'q8'
+
+/** Long enough to prove the decoder works, short enough to stay cheap. */
+const PROBE_TEXT = 'Hello, this is a test.'
+const PROBE_VOICE = 'af_heart'
 
 const scope = self as unknown as {
   postMessage: (message: TtsResponse, transfer?: Transferable[]) => void
   addEventListener: (type: 'message', listener: (event: MessageEvent<TtsRequest>) => void) => void
 }
 
-let runtime: Transformers | null = null
 let tts: Kokoro | null = null
 let loadedModel = ''
+let loadedDevice: SpeechBackend = 'wasm'
 
 function post(message: TtsResponse, transfer?: Transferable[]): void {
   if (transfer === undefined) scope.postMessage(message)
@@ -28,38 +35,64 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-async function prepareRuntime(): Promise<Transformers> {
-  if (runtime === null) runtime = await import('@huggingface/transformers')
-  const { env } = runtime
-  env.allowLocalModels = false
-  env.useBrowserCache = true
-  const wasm = (env.backends.onnx as { wasm?: { numThreads?: number; proxy?: boolean } }).wasm
-  if (wasm !== undefined) {
-    wasm.numThreads = 1
-    wasm.proxy = false
+async function createKokoro(
+  model: string,
+  backend: SpeechBackend,
+  onProgress: (info: unknown) => void,
+): Promise<Kokoro> {
+  const dtype: Dtype = backend === 'webgpu' ? 'fp32' : 'q8'
+  const { KokoroTTS } = await import('kokoro-js')
+  const created = await KokoroTTS.from_pretrained(model, {
+    dtype,
+    device: backend,
+    progress_callback: onProgress,
+  })
+  return created as unknown as Kokoro
+}
+
+/**
+ * kokoro-js recommends fp32 for WebGPU: quantized weights are unsupported there
+ * and fp16 overflows to NaN. Even fp32 can load and still emit garbage, so a
+ * probe sentence has to come back finite and audible before it is trusted.
+ */
+async function openSession(
+  model: string,
+  device: SpeechBackend,
+  onProgress: (info: unknown) => void,
+): Promise<{ tts: Kokoro; backend: SpeechBackend }> {
+  const wanted: SpeechBackend = device === 'webgpu' && (await webGpuAvailable()) ? 'webgpu' : 'wasm'
+  if (wanted === 'wasm') {
+    return { tts: await createKokoro(model, 'wasm', onProgress), backend: 'wasm' }
   }
-  return runtime
+  try {
+    const created = await createKokoro(model, 'webgpu', onProgress)
+    const probe = await created.generate(PROBE_TEXT, { voice: PROBE_VOICE, speed: 1 })
+    if (!isUsableSpeech(probe.audio, probe.sampling_rate)) {
+      throw new Error('WebGPU 语音输出无效')
+    }
+    return { tts: created, backend: 'webgpu' }
+  } catch {
+    // A broken kernel must not lose the lesson; WASM q8 always works.
+    return { tts: await createKokoro(model, 'wasm', onProgress), backend: 'wasm' }
+  }
 }
 
 async function load(request: Extract<TtsRequest, { type: 'load' }>): Promise<void> {
-  if (tts !== null && loadedModel === request.model) {
-    post({ type: 'ready', id: request.id, model: request.model })
+  if (tts !== null && loadedModel === request.model && loadedDevice === request.device) {
+    post({ type: 'ready', id: request.id, model: request.model, backend: loadedDevice })
     return
   }
 
-  await prepareRuntime()
-  const { KokoroTTS } = await import('kokoro-js')
+  tts = null
+  loadedModel = ''
   const progress = (info: unknown): void => {
     post({ type: 'progress', id: request.id, info: info as SpeechProgress })
   }
-  const created = await KokoroTTS.from_pretrained(request.model, {
-    dtype: 'q8',
-    device: 'wasm',
-    progress_callback: progress,
-  })
-  tts = created as unknown as Kokoro
+  const session = await openSession(request.model, request.device, progress)
+  tts = session.tts
   loadedModel = request.model
-  post({ type: 'ready', id: request.id, model: request.model })
+  loadedDevice = session.backend
+  post({ type: 'ready', id: request.id, model: request.model, backend: session.backend })
 }
 
 async function synthesize(request: Extract<TtsRequest, { type: 'synthesize' }>): Promise<void> {

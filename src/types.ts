@@ -54,8 +54,15 @@ export type DiffOp =
 
 import { DEFAULT_ASR_MODEL, DEFAULT_TTS_VOICE } from './core/models/catalog'
 
-/** WASM runs everywhere; WebGPU needs an adapter and downloads fp16 weights. */
-export type AsrBackend = 'wasm' | 'webgpu'
+/**
+ * Inference backend shared by the Whisper and Kokoro workers. WASM runs
+ * everywhere; WebGPU needs an adapter and its own weights (Whisper fp16,
+ * Kokoro fp32).
+ */
+export type SpeechBackend = 'wasm' | 'webgpu'
+
+/** Narrower name for ASR call sites; it is the same union. */
+export type AsrBackend = SpeechBackend
 
 /** Non-secret settings only. The API key lives in the OS keychain. */
 export interface Config {
@@ -63,6 +70,7 @@ export interface Config {
   model: string
   asrModel: string
   asrBackend: AsrBackend
+  ttsBackend: SpeechBackend
   ttsVoice: string
 }
 
@@ -76,5 +84,6 @@ export const DEFAULT_CONFIG: Config = {
   model: 'deepseek-chat',
   asrModel: DEFAULT_ASR_MODEL,
   asrBackend: 'wasm',
+  ttsBackend: 'wasm',
   ttsVoice: DEFAULT_TTS_VOICE,
 }

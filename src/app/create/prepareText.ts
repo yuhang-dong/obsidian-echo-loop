@@ -6,8 +6,8 @@ import { encodeWav } from '../../core/audio/wav'
 import { computeWaveform } from '../../core/audio/waveform'
 import { TTS_MODEL } from '../../core/models/catalog'
 import { TtsClient } from '../../platform/speech/tts'
-import { isModelCached } from '../../platform/speech/cache'
-import type { DraftLesson, PrepareOptions } from './types'
+import { isModelCached, ttsVariant } from '../../platform/speech/cache'
+import type { CreateProgress, DraftLesson, PrepareOptions } from './types'
 import { abortError, throwIfAborted } from './prepareShared'
 
 export async function prepareFromText(request: PrepareOptions): Promise<DraftLesson> {
@@ -23,7 +23,8 @@ export async function prepareFromText(request: PrepareOptions): Promise<DraftLes
   })
   throwIfAborted(signal)
 
-  const cached = await isModelCached(TTS_MODEL)
+  const backend = request.config.ttsBackend
+  const cached = await isModelCached(TTS_MODEL, ttsVariant(backend))
   throwIfAborted(signal)
   report({
     stage: 'tts',
@@ -34,7 +35,7 @@ export async function prepareFromText(request: PrepareOptions): Promise<DraftLes
   const onAbort = (): void => tts.dispose(abortError())
   signal?.addEventListener('abort', onAbort, { once: true })
   try {
-    await tts.load(
+    const actual = await tts.load(
       TTS_MODEL,
       (info) => {
         // transformers reports progress while reading cached files too; only
@@ -48,13 +49,18 @@ export async function prepareFromText(request: PrepareOptions): Promise<DraftLes
         }
       },
       signal,
+      backend,
     )
     throwIfAborted(signal)
+    const fallback = actual !== backend
+    const reportTts = (progress: CreateProgress): void => {
+      report(fallback ? { ...progress, notice: 'WebGPU 不可用，已回退 WASM 合成' } : progress)
+    }
 
     const clips: Array<{ audio: Float32Array; sampleRate: number }> = []
     for (const [index, sentence] of plan.sentences.entries()) {
       throwIfAborted(signal)
-      report({
+      reportTts({
         stage: 'tts',
         message: `正在合成第 ${index + 1} / ${plan.sentences.length} 句…`,
         current: index + 1,
@@ -69,7 +75,7 @@ export async function prepareFromText(request: PrepareOptions): Promise<DraftLes
     if (clips.some((clip) => clip.sampleRate !== sampleRate)) {
       throw new Error('语音片段采样率不一致，无法拼接')
     }
-    report({ stage: 'mix', message: '正在拼接音频并计算时间戳…' })
+    reportTts({ stage: 'mix', message: '正在拼接音频并计算时间戳…' })
     const mixed = mixSpeech(clips.map((clip) => clip.audio), sampleRate)
     const waveform = computeWaveform(mixed.samples, mixed.duration)
     const sentences: Sentence[] = plan.sentences.map((sentence, index) => ({

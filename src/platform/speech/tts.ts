@@ -1,4 +1,5 @@
 import { TTS_MODEL } from '../../core/models/catalog'
+import type { SpeechBackend } from '../../types'
 import type { SpeechProgress, TtsRequest, TtsResponse } from '../../workers/protocol'
 
 export interface TtsAudio {
@@ -7,7 +8,7 @@ export interface TtsAudio {
 }
 
 type RequestInput =
-  | { type: 'load'; model: string }
+  | { type: 'load'; model: string; device: SpeechBackend }
   | { type: 'synthesize'; text: string; voice: string; speed: number }
 
 interface Pending {
@@ -55,7 +56,7 @@ export class TtsClient {
       return
     }
     if (message.type === 'ready') {
-      pending.resolve(undefined)
+      pending.resolve(message.backend)
       return
     }
     pending.resolve({ audio: message.audio, sampleRate: message.sampleRate } satisfies TtsAudio)
@@ -81,14 +82,15 @@ export class TtsClient {
     model: string,
     onProgress?: (info: SpeechProgress) => void,
     signal?: AbortSignal,
-  ): Promise<void> {
+    device: SpeechBackend = 'wasm',
+  ): Promise<SpeechBackend> {
     if (signal?.aborted === true) throw new DOMException('已取消', 'AbortError')
     const onAbort = (): void => {
       this.dispose(new DOMException('已取消', 'AbortError'))
     }
     signal?.addEventListener('abort', onAbort, { once: true })
     try {
-      await this.request<void>({ type: 'load', model }, onProgress)
+      return await this.request<SpeechBackend>({ type: 'load', model, device }, onProgress)
     } finally {
       signal?.removeEventListener('abort', onAbort)
     }
@@ -122,10 +124,11 @@ export class TtsClient {
 export async function warmupTts(
   onProgress?: (info: SpeechProgress) => void,
   signal?: AbortSignal,
-): Promise<void> {
+  device: SpeechBackend = 'wasm',
+): Promise<SpeechBackend> {
   const client = new TtsClient()
   try {
-    await client.load(TTS_MODEL, onProgress, signal)
+    return await client.load(TTS_MODEL, onProgress, signal, device)
   } finally {
     client.dispose()
   }

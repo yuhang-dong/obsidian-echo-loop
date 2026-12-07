@@ -130,6 +130,7 @@ export class Store {
         model: parsed.model ?? DEFAULT_CONFIG.model,
         asrModel: parsed.asrModel ?? DEFAULT_CONFIG.asrModel,
         asrBackend: parsed.asrBackend === 'webgpu' ? 'webgpu' : DEFAULT_CONFIG.asrBackend,
+        ttsBackend: parsed.ttsBackend === 'webgpu' ? 'webgpu' : DEFAULT_CONFIG.ttsBackend,
         ttsVoice: parsed.ttsVoice ?? DEFAULT_CONFIG.ttsVoice,
         apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : undefined,
       }
@@ -145,6 +146,7 @@ export class Store {
       model: config.model,
       asrModel: config.asrModel,
       asrBackend: config.asrBackend,
+      ttsBackend: config.ttsBackend,
       ttsVoice: config.ttsVoice,
     }
     await this.adapter.write(CONFIG, JSON.stringify(safe, null, 2))

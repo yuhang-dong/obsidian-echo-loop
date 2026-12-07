@@ -68,6 +68,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.el-process__notice {
+  margin: -8px 0 12px;
+  color: var(--text-warning, var(--text-muted));
+  font-size: 0.85em;
+}
+
 .el-process__actions {
   margin-top: 12px;
 }

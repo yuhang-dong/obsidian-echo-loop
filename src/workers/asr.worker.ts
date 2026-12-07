@@ -1,4 +1,5 @@
 import { preferWebBackend } from './backend'
+import { webGpuAvailable } from './webgpu'
 import { groupWords } from '../core/asr/segments'
 import type { TimedChunk } from '../core/asr/segments'
 import type { AsrBackend } from '../types'
@@ -29,21 +30,6 @@ function post(message: AsrResponse): void {
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
-}
-
-interface GpuLike {
-  requestAdapter(): Promise<unknown | null>
-}
-
-/** Probe before downloading fp16 weights; a worker may not get an adapter. */
-async function webGpuAvailable(): Promise<boolean> {
-  const gpu = (navigator as unknown as { gpu?: GpuLike }).gpu
-  if (gpu === undefined) return false
-  try {
-    return (await gpu.requestAdapter()) !== null
-  } catch {
-    return false
-  }
 }
 
 /** `.en` checkpoints refuse `language` and `task`; multilingual ones require them. */
