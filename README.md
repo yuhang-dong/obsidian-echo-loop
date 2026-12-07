@@ -24,18 +24,23 @@ note-taking plugin and does not follow Obsidian's note conventions on purpose.
   each side. Drag the two handles, tap the waveform to move the nearest edge, or
   use arrow keys. Precise numeric fields stay in a disclosure as the non-drag
   fallback. Only the open sentence renders a canvas, so long lessons stay fast.
-- **Study before dictation.** Opening a saved lesson lands on a read-only lesson
-  detail: full English, Chinese, per-sentence range play, and whole-lesson play.
-  A sticky "开始听写" button starts the dictation only when the learner is ready,
-  and the practice page returns to this detail instead of jumping to the library.
+- **Study, then choose a practice.** Opening a saved lesson lands on a read-only
+  lesson detail: full English, Chinese, per-sentence range play, and whole-lesson
+  play. Under the guide, a practice list shows every available mode with its
+  progress; dictation is the first mode. Starting one returns to this detail
+  instead of the library, and leaving mid-practice keeps a sentence cursor.
 - **Edit a saved lesson.** The detail page has an edit entry for the sources:
   replace or remove the recording, rewrite the script, then re-transcribe,
   re-align, or re-synthesize depending on what remains. A sentence-only editor
   reuses the confirmation page to fix sentences, translations and timestamps
   without regenerating audio.
-- **Practice one sentence at a time**: Chinese prompt (or audio range), type the
+- **Dictation, one sentence at a time**: Chinese prompt (or audio range), type the
   sentence, word-level diff and accuracy.
-- Attempts are appended to a per-lesson JSONL file.
+- **Resume a practice.** The next sentence is saved per practice kind, so the
+  detail row offers "继续" at exactly that sentence. Editing the English text
+  invalidates a stale cursor instead of resuming into different content.
+- Attempts are appended to a per-lesson JSONL file with their practice kind and
+  run id; the detail page derives each mode's progress from that log.
 - Settings → English Learning: API key / Base URL / Model with a connection
   test; Whisper model selection (Tiny through Large v3 Turbo), a WASM or WebGPU
   backend, and model download; Kokoro voice selection, a WASM or WebGPU backend,

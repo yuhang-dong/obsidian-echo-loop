@@ -1,10 +1,12 @@
 import * as React from 'react'
 import { useEffect, useRef, useState } from 'react'
-import type { Lesson } from '../../types'
+import type { Lesson, PracticeKind, PracticeRun } from '../../types'
 import type { Store } from '../../platform/store'
 import { timecode } from '../../core/format'
 import { LessonSentence } from './LessonSentence'
 import { sourceLabel } from './sourceLabel'
+import { PracticeList } from './PracticeList'
+import { usePracticeProgress } from './usePracticeProgress'
 
 interface Props {
   store: Store
@@ -12,15 +14,14 @@ interface Props {
   saved?: 'created' | 'updated'
   onBack: () => void
   onEdit: () => void
-  onStart: () => void
+  onStart: (kind: PracticeKind, resume: PracticeRun | null) => void
 }
 
 type Playing = number | 'all' | null
 
 /**
- * Study/familiarization page shown before dictation. It deliberately shows the
- * full text and translation so the learner can recognize the material before
- * the practice page asks them to recall it.
+ * Study page and practice hub: the text stays visible for familiarization, and
+ * every available practice (with its progress) is one start away.
  */
 export function LessonDetail({ store, lesson, saved, onBack, onEdit, onStart }: Props) {
   const audioPath = lesson.audio
@@ -28,6 +29,7 @@ export function LessonDetail({ store, lesson, saved, onBack, onEdit, onStart }: 
   const audioUrl = hasAudio && audioPath !== undefined ? store.resourceUrl(audioPath) : ''
   const [playing, setPlaying] = useState<Playing>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const { summaries, runs, failed } = usePracticeProgress(store, lesson)
 
   useEffect(() => {
     return () => {
@@ -102,19 +104,27 @@ export function LessonDetail({ store, lesson, saved, onBack, onEdit, onStart }: 
 
       {saved !== undefined && (
         <p className="el-saved" role="status">
-          {saved === 'updated' ? '课程已更新。' : '课程已保存。'}先熟悉内容，再开始听写。
+          {saved === 'updated' ? '课程已更新。' : '课程已保存。'}先熟悉内容，再选择练习。
         </p>
       )}
 
       <section className="el-card el-study__guide">
-        <p className="el-study__guide-title">先熟悉，再听写</p>
+        <p className="el-study__guide-title">先熟悉，再练习</p>
         <ol className="el-study__steps">
           <li>点每句的播放按钮，听一遍并看中文。</li>
-          <li>准备好后点「开始听写」：英文会隐藏，只给中文或音频。</li>
+          <li>准备好后在「练习方式」里开始：听写会隐藏英文，只给中文或音频。</li>
           <li>提交后查看正确率和差异，再进入下一句。</li>
         </ol>
         {!hasAudio && <p className="el-hint">本课没有音频，听写时会用中文提示。</p>}
       </section>
+
+      <PracticeList
+        lesson={lesson}
+        summaries={summaries}
+        runs={runs}
+        failed={failed}
+        onStart={onStart}
+      />
 
       {lesson.sentences.length === 0 ? (
         <div className="el-empty">
@@ -134,19 +144,6 @@ export function LessonDetail({ store, lesson, saved, onBack, onEdit, onStart }: 
           ))}
         </ol>
       )}
-
-      <div className="el-lesson-detail__actions">
-        <button
-          className="el-btn el-btn--primary"
-          disabled={lesson.sentences.length === 0}
-          onClick={onStart}
-        >
-          开始听写
-        </button>
-        <span className="el-meta">
-          共 {lesson.sentences.length} 句；提交后会显示正确率和差异。
-        </span>
-      </div>
 
       {hasAudio && (
         <audio

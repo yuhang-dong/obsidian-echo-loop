@@ -109,7 +109,7 @@
         </section>
 
         <section class="pg-section">
-          <h2 class="pg-title">Lesson detail · study before dictation</h2>
+          <h2 class="pg-title">Lesson detail · study then choose a practice</h2>
           <div class="el-lesson-detail">
             <header class="el-topbar">
               <div>
@@ -122,14 +122,27 @@
                 <button class="el-btn">▶ 播放整课</button>
               </div>
             </header>
-            <p class="el-saved" role="status">课程已保存。先熟悉内容，再开始听写。</p>
+            <p class="el-saved" role="status">课程已保存。先熟悉内容，再选择练习。</p>
             <section class="el-card el-study__guide">
-              <p class="el-study__guide-title">先熟悉，再听写</p>
+              <p class="el-study__guide-title">先熟悉，再练习</p>
               <ol class="el-study__steps">
                 <li>点每句的播放按钮，听一遍并看中文。</li>
-                <li>准备好后点「开始听写」：英文会隐藏，只给中文或音频。</li>
+                <li>准备好后在「练习方式」里开始：听写会隐藏英文，只给中文或音频。</li>
                 <li>提交后查看正确率和差异，再进入下一句。</li>
               </ol>
+            </section>
+            <section class="el-practices" aria-labelledby="pg-practices-title">
+              <h2 class="el-practices__title" id="pg-practices-title">练习方式</h2>
+              <ul class="el-practices__list">
+                <li class="el-card el-practices__item">
+                  <div class="el-practices__text">
+                    <span class="el-practices__name">听写</span>
+                    <span class="el-practices__summary">用音频或中文提示逐句听写，提交后看正确率和差异。</span>
+                    <span class="el-practices__status">进行中 · 第 9/12 句</span>
+                  </div>
+                  <button class="el-btn el-btn--primary">继续</button>
+                </li>
+              </ul>
             </section>
             <ol class="el-list el-study__list">
               <li class="el-card el-study__row is-playing">
@@ -153,10 +166,6 @@
                 <p class="el-study__zh">一列火车在河下低鸣。</p>
               </li>
             </ol>
-            <div class="el-lesson-detail__actions">
-              <button class="el-btn el-btn--primary">开始听写</button>
-              <span class="el-meta">共 12 句；提交后会显示正确率和差异。</span>
-            </div>
           </div>
         </section>
 

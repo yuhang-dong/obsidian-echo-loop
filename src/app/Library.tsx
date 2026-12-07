@@ -18,7 +18,7 @@ export function Library({ lessons, loading, onOpen, onCreate, onDelete }: Props)
     <div className="el-page">
       <header className="el-topbar">
         <div>
-          <h1 className="el-title">英语听写</h1>
+          <h1 className="el-title">英语练习</h1>
           <p className="el-subtitle">{loading ? '加载中…' : `${lessons.length} 课`}</p>
         </div>
         <div className="el-actions">

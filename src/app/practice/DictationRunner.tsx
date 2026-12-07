@@ -1,23 +1,27 @@
 import * as React from 'react'
-import { useState, useEffect, useRef } from 'react'
-import type { Lesson, DiffOp } from '../types'
-import type { Store } from '../platform/store'
-import { diff } from '../core/diff'
+import { useEffect, useRef, useState } from 'react'
+import type { Attempt, DiffOp } from '../../types'
+import { diff } from '../../core/diff'
+import { PracticeLayout } from './PracticeLayout'
+import { DictationResult } from './DictationResult'
+import { usePracticeRun } from './usePracticeRun'
+import type { PracticeRunnerProps } from './types'
 
-interface Props {
-  store: Store
-  lesson: Lesson
-  onBack: () => void
-}
-
-export function Practice({ store, lesson, onBack }: Props) {
-  const [index, setIndex] = useState(0)
+/** Dictation: hear one sentence (or read its Chinese), type it, check. */
+export function DictationRunner({ lesson, store, practice, resume, onBack }: PracticeRunnerProps) {
+  const startAt = Math.max(0, Math.min(resume?.cursor ?? 0, lesson.sentences.length - 1))
+  const [index, setIndex] = useState(startAt)
   const [input, setInput] = useState('')
   const [result, setResult] = useState<{ ops: DiffOp[]; accuracy: number } | null>(null)
   const [revealed, setRevealed] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saveFailed, setSaveFailed] = useState(false)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const inputRef = useRef<HTMLTextAreaElement | null>(null)
   const mounted = useRef(false)
+  const finishing = useRef(false)
+  const pending = useRef<Promise<void>>(Promise.resolve())
+  const run = usePracticeRun({ store, lesson, kind: 'dictation', resume })
   const sentence = lesson.sentences[index]
   const hasAudio = lesson.audio !== undefined && sentence.end > sentence.start
   const locked = result !== null || revealed
@@ -27,6 +31,7 @@ export function Practice({ store, lesson, onBack }: Props) {
     setInput('')
     setResult(null)
     setRevealed(false)
+    setSaveFailed(false)
   }, [index])
 
   // Focus the answer field when moving to a new sentence, but not on first mount:
@@ -51,11 +56,33 @@ export function Practice({ store, lesson, onBack }: Props) {
     if (audio !== null && hasAudio && audio.currentTime >= sentence.end) audio.pause()
   }
 
+  const record = (attempt: Attempt): Promise<void> => {
+    // Queue the resume cursor first, so leaving during the attempt write cannot
+    // lose the sentence boundary.
+    run.advance(index + 1)
+    const task = (async () => {
+      setSaving(true)
+      setSaveFailed(false)
+      try {
+        await store.appendAttempt(lesson.id, attempt)
+      } catch {
+        // The answer is already on screen; a failed write must not block practice.
+        setSaveFailed(true)
+      } finally {
+        setSaving(false)
+      }
+    })()
+    pending.current = task
+    return task
+  }
+
   const check = async () => {
     if (input.trim() === '') return
     const outcome = diff(sentence.en, input)
     setResult(outcome)
-    await store.appendAttempt(lesson.id, {
+    await record({
+      kind: 'dictation',
+      runId: run.runId,
       at: new Date().toISOString(),
       index,
       input,
@@ -66,7 +93,9 @@ export function Practice({ store, lesson, onBack }: Props) {
 
   const reveal = async () => {
     setRevealed(true)
-    await store.appendAttempt(lesson.id, {
+    await record({
+      kind: 'dictation',
+      runId: run.runId,
       at: new Date().toISOString(),
       index,
       input: '',
@@ -77,21 +106,25 @@ export function Practice({ store, lesson, onBack }: Props) {
   }
 
   const next = () => {
-    if (!isLast) setIndex(index + 1)
-    else onBack()
+    if (!isLast) {
+      setIndex(index + 1)
+      return
+    }
+    if (finishing.current) return
+    finishing.current = true
+    void Promise.all([pending.current, run.finish()]).then(onBack)
+  }
+
+  const leave = () => {
+    void Promise.all([pending.current, run.flush()]).then(onBack)
   }
 
   return (
-    <div className="el-page">
-      <header className="el-topbar">
-        <button className="el-btn el-btn--ghost" onClick={onBack}>
-          ← 课程内容
-        </button>
-        <div className="el-progress">
-          第 {index + 1} / {lesson.sentences.length} 句
-        </div>
-      </header>
-
+    <PracticeLayout
+      practice={practice}
+      status={`第 ${index + 1} / ${lesson.sentences.length} 句`}
+      onBack={leave}
+    >
       <section className="el-card el-practice">
         <p className="el-meta">{lesson.title}</p>
 
@@ -127,7 +160,7 @@ export function Practice({ store, lesson, onBack }: Props) {
 
         <div className="el-actions">
           {locked ? (
-            <button className="el-btn el-btn--primary" onClick={next}>
+            <button className="el-btn el-btn--primary" disabled={saving} onClick={next}>
               {isLast ? '完成' : '下一句'}
             </button>
           ) : (
@@ -146,30 +179,11 @@ export function Practice({ store, lesson, onBack }: Props) {
           )}
         </div>
 
-        {locked && (
-          <div className="el-result" role="status" aria-live="polite">
-            {result !== null ? (
-              <p className="el-score">{Math.round(result.accuracy * 100)}%</p>
-            ) : (
-              <p className="el-result__label">已显示答案</p>
-            )}
-            <p className="el-result__key">{sentence.en}</p>
-            {sentence.zh !== '' && <p className="el-meta">{sentence.zh}</p>}
-            {result !== null && (
-              <p className="el-diff">
-                {result.ops.map((op, i) => (
-                  <span key={`${op.type}-${i}`} className={`el-op el-op--${op.type}`}>
-                    {op.type === 'equal'
-                      ? op.text
-                      : op.type === 'missing'
-                        ? `[${op.text}]`
-                        : `~${op.text}~`}
-                  </span>
-                ))}
-              </p>
-            )}
-          </div>
+        {(saveFailed || run.failed) && (
+          <p className="el-hint">练习进度没有保存成功，本次仍可继续。</p>
         )}
+
+        {locked && <DictationResult sentence={sentence} result={result} />}
       </section>
 
       {lesson.audio !== undefined && (
@@ -180,6 +194,6 @@ export function Practice({ store, lesson, onBack }: Props) {
           onTimeUpdate={onTimeUpdate}
         />
       )}
-    </div>
+    </PracticeLayout>
   )
 }

@@ -37,15 +37,46 @@ export interface Lesson {
   sentences: Sentence[]
 }
 
-export interface Attempt {
+/** Practice modes a lesson offers; each mode files its attempts under this id. */
+export type PracticeKind = 'dictation'
+
+export interface AttemptBase {
+  kind: PracticeKind
   at: string
   index: number
+  /** Practice run this attempt belonged to, when the version wrote one. */
+  runId?: string
+}
+
+export interface DictationAttempt extends AttemptBase {
+  kind: 'dictation'
   input: string
   accuracy: number
   ops: DiffOp[]
   /** True when the learner asked to see the answer instead of typing one. */
   revealed?: boolean
 }
+
+/** Everything stored for a finished sentence; new modes add a variant above. */
+export type Attempt = DictationAttempt
+
+/**
+ * A resumable pass through a lesson. `cursor` is the next sentence to present,
+ * and `script` invalidates the run when the sentence text changes.
+ */
+export interface PracticeRun {
+  id: string
+  lessonId: string
+  kind: PracticeKind
+  script: string
+  cursor: number
+  startedAt: string
+  updatedAt: string
+  completedAt?: string
+}
+
+/** Latest run per practice kind; at most one unfinished run per kind. */
+export type PracticeRuns = Partial<Record<PracticeKind, PracticeRun>>
 
 export type DiffOp =
   | { type: 'equal'; text: string }

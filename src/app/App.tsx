@@ -1,9 +1,9 @@
 import * as React from 'react'
 import { useCallback, useEffect, useState } from 'react'
-import type { Config, Lesson } from '../types'
+import type { Config, Lesson, PracticeKind, PracticeRun } from '../types'
 import type { Store } from '../platform/store'
 import { Library } from './Library'
-import { Practice } from './Practice'
+import { PracticePage } from './practice/PracticePage'
 import { CreateLesson } from './create/CreateLesson'
 import type { DraftLesson } from './create/types'
 import { EditDraft } from './edit/EditDraft'
@@ -24,7 +24,7 @@ type Page =
   | { name: 'edit'; lesson: Lesson }
   | { name: 'editDraft'; lesson: Lesson }
   | { name: 'review'; draft: DraftLesson; existing?: Lesson }
-  | { name: 'practice'; lesson: Lesson }
+  | { name: 'practice'; lesson: Lesson; kind: PracticeKind; resume?: PracticeRun }
 
 export function App({ store, getConfig, getApiKey }: Props) {
   const [page, setPage] = useState<Page>({ name: 'library' })
@@ -66,7 +66,14 @@ export function App({ store, getConfig, getApiKey }: Props) {
           saved={page.saved}
           onBack={() => setPage({ name: 'library' })}
           onEdit={() => setPage({ name: 'edit', lesson: page.lesson })}
-          onStart={() => setPage({ name: 'practice', lesson: page.lesson })}
+          onStart={(kind, resume) =>
+            setPage({
+              name: 'practice',
+              lesson: page.lesson,
+              kind,
+              ...(resume === null ? {} : { resume }),
+            })
+          }
         />
       )}
 
@@ -126,9 +133,11 @@ export function App({ store, getConfig, getApiKey }: Props) {
       )}
 
       {page.name === 'practice' && (
-        <Practice
+        <PracticePage
           store={store}
           lesson={page.lesson}
+          kind={page.kind}
+          resume={page.resume}
           onBack={() => {
             void refresh().catch(() => undefined)
             setPage({ name: 'lesson', lesson: page.lesson })

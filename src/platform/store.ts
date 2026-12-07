@@ -1,8 +1,10 @@
 import type { App } from 'obsidian'
 import { normalizePath } from 'obsidian'
-import type { Attempt, Config, Lesson } from '../types'
+import type { Attempt, Config, Lesson, PracticeRun, PracticeRuns } from '../types'
 import type { StoredConfig } from '../types'
 import { DEFAULT_CONFIG } from '../types'
+import { parseAttempt } from '../core/practice/attempts'
+import { parsePracticeRuns } from '../core/practice/runs'
 
 /** Everything the app owns lives under one synced folder in the vault. */
 export const ROOT = 'EnglishLearning'
@@ -84,6 +86,7 @@ export class Store {
     const paths = [
       `${LESSONS}/${lesson.id}.json`,
       `${PRACTICE}/${lesson.id}.jsonl`,
+      `${PRACTICE}/${lesson.id}.runs.json`,
     ]
     if (lesson.audio !== undefined && lesson.audio.startsWith(`${MEDIA}/`)) {
       paths.push(lesson.audio)
@@ -105,10 +108,37 @@ export class Store {
     const path = normalizePath(`${PRACTICE}/${lessonId}.jsonl`)
     if (!(await this.adapter.exists(path))) return []
     const text = await this.adapter.read(path)
-    return text
-      .split('\n')
-      .filter((line) => line.trim() !== '')
-      .map((line) => JSON.parse(line) as Attempt)
+    const attempts: Attempt[] = []
+    for (const line of text.split('\n')) {
+      if (line.trim() === '') continue
+      try {
+        // One corrupt line must not hide the rest of the practice history.
+        const attempt = parseAttempt(JSON.parse(line) as unknown)
+        if (attempt !== null) attempts.push(attempt)
+      } catch {
+        // Ignore unreadable JSONL lines; the remaining rows still load.
+      }
+    }
+    return attempts
+  }
+
+  async loadPracticeRuns(lessonId: string): Promise<PracticeRuns> {
+    const path = normalizePath(`${PRACTICE}/${lessonId}.runs.json`)
+    if (!(await this.adapter.exists(path))) return {}
+    try {
+      return parsePracticeRuns(JSON.parse(await this.adapter.read(path)) as unknown)
+    } catch {
+      // A half-synced run file must not block practice.
+      return {}
+    }
+  }
+
+  async savePracticeRun(run: PracticeRun): Promise<void> {
+    await this.ensureDirs()
+    const runs = await this.loadPracticeRuns(run.lessonId)
+    runs[run.kind] = run
+    const path = normalizePath(`${PRACTICE}/${run.lessonId}.runs.json`)
+    await this.adapter.write(path, JSON.stringify(runs, null, 2))
   }
 
   /** `app://…` URL the audio element can play, including on mobile. */
