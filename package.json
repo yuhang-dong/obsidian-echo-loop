@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "node esbuild.config.mjs production",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:size": "node scripts/check-size.mjs",
+    "check": "npm run typecheck && npm run check:size"
   },
   "dependencies": {
     "react": "^19.3.1",

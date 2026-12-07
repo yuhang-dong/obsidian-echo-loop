@@ -52,8 +52,8 @@
 
 ## 3. React
 
-- 函数组件 + hooks，一个文件一个主组件；单文件超过 ~200 行就按区块拆。
-- 组件只负责渲染与交互；业务逻辑进 `core/` 或自定义 hook，且应可单测。
+- 函数组件 + hooks，一个文件一个主组件；组件只负责渲染与交互。
+- 业务逻辑进 `core/` 或自定义 hook，且应可单测。
 - 状态最小化：能推导的不存，状态就近，跨层用 props，确实需要再用 context。
 - 不在 render 里做 IO 或副作用；副作用放 effect 或事件处理器，并返回 cleanup。
 - 列表 key 用稳定 id，禁止用 index（除非列表静态不变）。
@@ -62,8 +62,30 @@
 - 不要默认 `useMemo` / `useCallback`；有测量或明确重渲染问题时再加。
 - 组件不直接 import Obsidian API：通过 props 注入（`getConfig` 这类）。
 - 禁止 `any`、非空断言；公共 API 显式类型；用联合类型而不是多个 boolean。
+- 文件大小与拆分见 §4。
 
-## 4. TypeScript 与分层
+## 4. 文件拆分：拒绝单文件长代码
+
+一个文件只承载**一个概念**：一个组件、一个 hook、一个纯模块、一个适配器、一个视图。
+把 UI、状态、IO、常量、格式化全塞进一个文件是明确禁止的。
+
+- **目标 ≤ 200 行；绝对上限 300 行。** 超过 300 行必须在文件头注释说明为什么
+  不能再拆，并在 review 里讨论；不接受“先堆着”。
+- 出现任一信号就必须拆：
+  - 一个文件里有两种以上职责（渲染 + IO、状态 + 格式化、组件 + 常量表）；
+  - 滚动两屏还找不到目标符号；
+  - import 跨越三个以上目录，或超过 ~15 条；
+  - 同一文件里出现第二个 `export function` 主入口。
+- 按**关注点和功能**分目录，不按“common / utils / helpers”堆文件：
+  - `src/app/` 视图与页面级组件；`src/core/` 纯逻辑；`src/styles/` 样式；
+    平台相关代码留在 plugin 层（`main.ts`、`view.tsx`、`settings.ts`）。
+  - 共享工具必须能用一句话说清用途；说不清就说明它该归到某个域里。
+- 常量、类型、配置各自成文件；类型放 `types.ts` 或按域拆分。
+- 测试与被测模块同名（`*.test.ts`），能和模块放在一起就不单开目录。
+- 禁止把多个组件塞进一个文件，哪怕它们都很小；小文件放同一目录，不合并文件。
+- 例外：生成的代码、lock 文件、vendored 第三方代码；在提交信息里注明。
+
+## 5. TypeScript 与分层
 
 - `core/` 是纯逻辑：不 import `obsidian`，不碰 DOM，可直接用 Node 跑测试。
 - 平台能力（vault、keychain、请求）只在 adapter / plugin 层出现。
@@ -71,7 +93,7 @@
 - 文件命名：组件 `PascalCase.tsx`，hook `useX.ts`，其余 `camelCase.ts`。
 - 新增依赖要说明理由和体积影响；能用标准库解决就不加依赖。
 
-## 5. Obsidian 与移动端约束
+## 6. Obsidian 与移动端约束
 
 - `manifest.json` 必须 `isDesktopOnly: false`；禁止顶层 `import 'node:…'`，
   否则移动端整个插件加载失败。
@@ -81,10 +103,10 @@
 - 视图、事件监听、React root 在 `onunload` / `onClose` 里释放。
 - 改动必须在 macOS 与 iOS/iPadOS 上各验证一次（至少手动走主链路）。
 
-## 6. 质量门（每次提交前）
+## 7. 质量门（每次提交前）
 
 ```bash
-npm run typecheck
+npm run check        # typecheck + file-size guard
 npm run build
 ```
 
@@ -92,8 +114,10 @@ npm run build
 - 手动清单：新建课程 → 练习一句 → 错误路径（无 key / 网络失败）→ 窄屏 → 深色。
 - 不提交 `console.log`、调试开关、注释掉的代码。
 - TODO 必须带原因和触发条件，不接受裸 TODO。
+- `npm run check:size` 是硬门禁（> 300 行直接失败）；200–300 行会告警，
+  review 时确认是否有必要。
 
-## 7. Review 与提交
+## 8. Review 与提交
 
 - 一个 commit 做一件事；重构与行为变更分开提交。
 - diff 要能读懂：命名自解释，注释解释 why 而不是 what。
@@ -102,7 +126,7 @@ npm run build
 - 发现旧代码阻碍本次改动时：**直接重构**，行为保持不变，并在提交信息里写明
   `refactor: …` 与影响面。
 
-## 8. 例外
+## 9. 例外
 
 平台限制或第三方 API 限制导致无法遵守时：在代码旁注释原因，在 commit / PR 里
 说明，仍然要保留可回退路径。
