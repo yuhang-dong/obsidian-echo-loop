@@ -17,6 +17,7 @@ npm run release      # check + build + 打包 + 校验版本/文件/sha256
 - [ ] `.release/echo-loop-<version>.zip` 根目录只有
       `manifest.json`、`main.js`、`styles.css`、`PILOT-README.md`。
 - [ ] `main.js` 不含 `sourceMappingURL=`；`styles.css` 非空。
+- [ ] 仓库有 `LICENSE`（MIT），`package.json` 的 `license` 与之一致。
 - [ ] 记录 zip 的 sha256（`.release/SHA256SUMS.txt`）。
 
 ## 2. 安装

@@ -227,3 +227,7 @@ scripts/release.mjs            local pilot zip + version/manifest validation
 version-bump.mjs               npm version → manifest + versions + pilot guide
 versions.json                  plugin version → minAppVersion
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

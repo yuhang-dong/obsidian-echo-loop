@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Build audio-first lessons from a script or recording, then practice them in an echo-and-repeat loop.",
   "author": "yuhang-dong",
+  "license": "MIT",
   "homepage": "https://github.com/yuhang-dong/obsidian-echo-loop#readme",
   "repository": {
     "type": "git",
