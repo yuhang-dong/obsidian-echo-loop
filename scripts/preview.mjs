@@ -32,6 +32,7 @@ if (theme !== 'light' && theme !== 'dark') {
 const width = Number(option('--width', '900'))
 const height = Number(option('--height', '1700'))
 const out = path.resolve(ROOT, option('--out', `.preview/preview-${theme}.png`))
+const only = option('--only', '')
 const chrome =
   process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
@@ -46,12 +47,13 @@ if (!args.includes('--no-build')) {
 
 const framePath = path.join(ROOT, '.preview/frame.html')
 const background = theme === 'dark' ? '#1e1e20' : '#ffffff'
+const query = `theme=${theme}${only === '' ? '' : `&only=${encodeURIComponent(only)}`}`
 const frame = `<!doctype html>
 <html><head><meta charset="utf-8"><style>
 html,body{margin:0;background:${background}}
 iframe{display:block;width:${width}px;height:${height}px;border:0}
 </style></head>
-<body><iframe src="../playground/index.html?theme=${theme}"></iframe></body></html>`
+<body><iframe src="../playground/index.html?${query}"></iframe></body></html>`
 
 mkdirSync(path.dirname(out), { recursive: true })
 mkdirSync(path.join(ROOT, '.preview/chrome'), { recursive: true })

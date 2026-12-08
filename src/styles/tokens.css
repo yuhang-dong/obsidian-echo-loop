@@ -1,5 +1,8 @@
 :root {
   --el-max-width: 760px;
+  --el-max-width-wide: 860px;
   --el-radius: 10px;
   --el-radius-sm: 8px;
+  --el-radius-lg: 16px;
+  --el-shadow-card: 0 10px 30px rgba(0, 0, 0, 0.12);
 }

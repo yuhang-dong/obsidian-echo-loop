@@ -5,6 +5,8 @@ import type { StoredConfig } from '../types'
 import { DEFAULT_CONFIG } from '../types'
 import { parseAttempt } from '../core/practice/attempts'
 import { parsePracticeState, recordCompletion } from '../core/practice/runs'
+import { normalizePlaybackRate } from '../core/practice/dictation'
+import { newerConfig, normalizeStoredConfig, readConfigMirror, safeConfig, saveConfigMirror } from './config'
 
 /**
  * Everything the app owns lives under one synced folder in the vault. The
@@ -16,9 +18,8 @@ const LESSONS = `${ROOT}/lessons`
 const PRACTICE = `${ROOT}/practice`
 const MEDIA = `${ROOT}/media`
 const CONFIG = `${ROOT}/config.json`
-/** Pre-rename local-storage key; it is per device and never synced. */
-const DEVICE_KEY = 'english-learning-device'
-
+/** Practice speed is per device, so it never enters the synced config file. */
+const PLAYBACK_RATE_KEY = 'english-learning-playback-rate'
 export class Store {
   constructor(private readonly app: App) {}
 
@@ -168,46 +169,70 @@ export class Store {
    * `saveConfig`, which drops it.
    */
   async loadConfig(): Promise<StoredConfig> {
-    if (!(await this.adapter.exists(CONFIG))) return { ...DEFAULT_CONFIG }
+    const fromVault = await this.readConfigFile()
+    const chosen = newerConfig(fromVault, readConfigMirror(this.app))
+    if (chosen === null) return { ...DEFAULT_CONFIG }
+
+    // Keep the mirror in step with the winner. Do not write the mirror back
+    // into the vault: a synced config may still be arriving, and overwriting
+    // it would make this stale device win. The next settings change writes
+    // both copies. An untimestamped file is stamped in the mirror, so a later
+    // reset-by-deletion cannot silently fall back to the default models.
+    saveConfigMirror(this.app, chosen, chosen.savedAt ?? new Date().toISOString())
+    // A legacy key in the vault file must still reach the keychain migration,
+    // even when the newer settings came from the mirror.
+    return fromVault?.apiKey === undefined ? chosen : { ...chosen, apiKey: fromVault.apiKey }
+  }
+
+  /**
+   * The vault is the source of truth, but iCloud can briefly expose a file as
+   * missing/empty while it downloads. Retry before falling back to the mirror.
+   */
+  private async readConfigFile(): Promise<StoredConfig | null> {
+    let exists = false
     try {
-      const parsed = JSON.parse(await this.adapter.read(CONFIG)) as Partial<StoredConfig>
-      return {
-        baseUrl: parsed.baseUrl ?? DEFAULT_CONFIG.baseUrl,
-        model: parsed.model ?? DEFAULT_CONFIG.model,
-        asrModel: parsed.asrModel ?? DEFAULT_CONFIG.asrModel,
-        asrBackend: parsed.asrBackend === 'webgpu' ? 'webgpu' : DEFAULT_CONFIG.asrBackend,
-        ttsBackend: parsed.ttsBackend === 'webgpu' ? 'webgpu' : DEFAULT_CONFIG.ttsBackend,
-        ttsVoice: parsed.ttsVoice ?? DEFAULT_CONFIG.ttsVoice,
-        apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : undefined,
-      }
+      exists = await this.adapter.exists(CONFIG)
     } catch {
-      return { ...DEFAULT_CONFIG }
+      exists = false
     }
+    if (!exists) return null
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const raw = await this.adapter.read(CONFIG)
+        if (raw.trim() === '') throw new Error('config is empty')
+        return normalizeStoredConfig(JSON.parse(raw) as Partial<StoredConfig>)
+      } catch {
+        if (attempt < 2) {
+          await new Promise((resolve) => window.setTimeout(resolve, 200 * (attempt + 1)))
+        }
+      }
+    }
+    return null
+  }
+
+  /** Merge only the changed field(s) into the newest copy; a stale device must
+   * not overwrite model choices it did not edit. */
+  async updateConfig(patch: Partial<Config>): Promise<void> {
+    const latest = await this.loadConfig()
+    await this.saveConfig({ ...latest, ...patch })
+  }
+
+  loadPlaybackRate(): number {
+    return normalizePlaybackRate(this.app.loadLocalStorage(PLAYBACK_RATE_KEY))
+  }
+
+  savePlaybackRate(rate: number): void {
+    this.app.saveLocalStorage(PLAYBACK_RATE_KEY, normalizePlaybackRate(rate))
   }
 
   async saveConfig(config: Config): Promise<void> {
+    const savedAt = new Date().toISOString()
+    const safe: StoredConfig = { ...safeConfig(config), savedAt }
+    // Synchronous, so a reload between the change and the vault write still
+    // keeps the chosen models.
+    saveConfigMirror(this.app, safe, savedAt)
     await this.ensureDirs()
-    const safe: Config = {
-      baseUrl: config.baseUrl,
-      model: config.model,
-      asrModel: config.asrModel,
-      asrBackend: config.asrBackend,
-      ttsBackend: config.ttsBackend,
-      ttsVoice: config.ttsVoice,
-    }
     await this.adapter.write(CONFIG, JSON.stringify(safe, null, 2))
   }
 
-  /** Stable per-device id, so practice files from two devices never collide. */
-  deviceId(): string {
-    let id = localStorage.getItem(DEVICE_KEY)
-    if (id === null || id === '') {
-      id =
-        typeof crypto.randomUUID === 'function'
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random().toString(16).slice(2)}`
-      localStorage.setItem(DEVICE_KEY, id)
-    }
-    return id
-  }
 }

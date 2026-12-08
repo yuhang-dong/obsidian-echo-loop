@@ -6,6 +6,10 @@
   padding: 28px 20px 56px;
 }
 
+.el-page--practice {
+  max-width: var(--el-max-width-wide);
+}
+
 .el-topbar {
   display: flex;
   flex-wrap: wrap;
@@ -47,8 +51,34 @@
   font-size: 0.85em;
 }
 
+.el-practice-bar {
+  margin-bottom: 16px;
+}
+
+.el-practice-bar__status {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.el-practice-bar__name {
+  color: var(--text-normal);
+  font-size: 0.95em;
+  font-weight: 600;
+}
+
+.el-practice-bar__step {
+  color: var(--text-muted);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 600px) {
   .el-page {
     padding: 16px 14px 40px;
+  }
+
+  .el-page--practice {
+    padding-bottom: 24px;
   }
 }

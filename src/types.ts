@@ -114,6 +114,8 @@ export interface Config {
 /** On-disk shape: 0.1.0 wrote `apiKey` here; it is migrated and removed. */
 export interface StoredConfig extends Config {
   apiKey?: string
+  /** When this copy was written; the newer of vault/mirror wins on load. */
+  savedAt?: string
 }
 
 export const DEFAULT_CONFIG: Config = {

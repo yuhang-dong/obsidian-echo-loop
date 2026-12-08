@@ -1,0 +1,229 @@
+/* Dictation: the sentence card, speed control, actions and phone layout. */
+/* The sentence card */
+.el-app .el-sentence-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 20px;
+  border-radius: var(--el-radius-lg);
+  background: var(--background-secondary);
+  box-shadow: var(--el-shadow-card);
+}
+
+.el-sentence-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.el-sentence-card__counter {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+
+.el-sentence-card__number {
+  color: var(--text-normal);
+  font-size: 1.6em;
+  line-height: 1;
+}
+
+.el-sentence-card__of {
+  color: var(--text-muted);
+}
+
+.el-sentence-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.el-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+  font-size: 0.72em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.el-chip--muted {
+  opacity: 0.85;
+}
+
+.el-progressbar.el-progressbar--sentence {
+  height: 4px;
+}
+
+.el-sentence-card__listen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+.el-speed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.el-speed__label {
+  margin-right: 2px;
+  color: var(--text-muted);
+  font-size: 0.78em;
+}
+
+.el-app .el-speed__option {
+  min-width: 44px;
+  padding: 5px 9px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 999px;
+  background: var(--background-primary);
+  color: var(--text-muted);
+  font-size: 0.78em;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.el-app .el-speed__option:hover {
+  border-color: var(--interactive-accent);
+  color: var(--text-normal);
+}
+
+.el-app .el-speed__option:focus {
+  outline: none;
+}
+
+.el-app .el-speed__option.is-active {
+  border-color: var(--interactive-accent);
+  background: color-mix(in srgb, var(--interactive-accent) 16%, var(--background-primary));
+  color: var(--text-normal);
+  font-weight: 600;
+}
+
+.el-answer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.el-answer__head .el-field__label {
+  margin-bottom: 0;
+}
+
+.el-app .el-answer__reveal {
+  flex: none;
+  padding: 2px 8px;
+  color: var(--interactive-accent);
+  font-size: 0.78em;
+  font-weight: 500;
+}
+
+.el-app .el-answer__reveal:hover {
+  background: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
+  color: var(--interactive-accent-hover);
+}
+
+.el-app .el-btn--ghost.el-answer__reveal:active,
+.el-app .el-btn--ghost.el-sentence-card__replay:active {
+  background: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+  color: var(--interactive-accent);
+}
+
+.el-app .el-sentence-card__replay {
+  display: none;
+  color: var(--interactive-accent);
+}
+
+.el-sentence-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.el-sentence-card__primary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.el-sentence-card__shortcut--mobile {
+  display: none;
+}
+
+
+/* Phone: the card owns the screen and its actions stay above the keyboard. */
+@media (max-width: 899px) {
+  .el-app .el-sentence-card {
+    gap: 12px;
+    padding: 16px 16px 12px;
+  }
+
+  .el-sentence-card__actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 6px -16px -12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--background-modifier-border);
+    border-radius: 0 0 var(--el-radius-lg) var(--el-radius-lg);
+    background: var(--background-secondary);
+  }
+
+  .el-sentence-card__primary {
+    flex: 1;
+    justify-content: flex-end;
+    margin-left: 0;
+  }
+
+  .el-sentence-card__shortcut--desktop {
+    display: none;
+  }
+
+  .el-sentence-card__shortcut--mobile {
+    display: inline;
+  }
+
+  .el-sentence-card__listen {
+    gap: 8px 10px;
+  }
+
+  .el-speed {
+    margin-left: 0;
+  }
+
+  .el-app .el-sentence-card__replay {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    padding: 6px 10px;
+    font-size: 1.05em;
+  }
+}
+
+@media (pointer: coarse) {
+  .el-app .el-speed__option {
+    min-height: 44px;
+  }
+}

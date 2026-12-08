@@ -1,10 +1,4 @@
-/* Practice */
-.el-practice {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
+/* Dictation: shared play button, prompts and the single-card stage. */
 .el-app .el-play {
   align-self: flex-start;
   padding: 10px 18px;
@@ -13,7 +7,32 @@
   background: var(--interactive-accent);
   color: var(--text-on-accent);
   font-size: 0.95em;
+  font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.el-app .el-play:hover:not(:disabled) {
+  border-color: var(--interactive-accent-hover);
+  background: var(--interactive-accent-hover);
+}
+
+.el-app .el-play:active:not(:disabled) {
+  border-color: var(--interactive-accent);
+  background: color-mix(in srgb, var(--interactive-accent) 82%, black);
+}
+
+.el-app .el-play:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.el-app .el-play--replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .el-prompt {
@@ -22,56 +41,20 @@
   line-height: 1.6;
 }
 
-.el-answer {
+.el-prompt--zh {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--interactive-accent);
+  border-radius: var(--el-radius-sm);
+  background: var(--background-primary);
   font-size: 1.05em;
 }
 
-.el-result {
-  padding-top: 14px;
-  border-top: 1px solid var(--background-modifier-border);
+.el-app .el-answer {
+  font-size: 1.05em;
 }
 
-.el-result__key {
-  margin: 0 0 4px;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-.el-score {
-  margin: 0 0 6px;
-  font-size: 1.7em;
-  font-weight: 700;
-}
-
-.el-diff {
-  margin: 10px 0 0;
-  line-height: 1.9;
-}
-
-.el-op {
-  display: inline-block;
-  margin-right: 2px;
-  padding: 1px 4px;
-  border-radius: 4px;
-}
-
-.el-op--equal {
-  color: var(--text-muted);
-}
-
-.el-op--missing {
-  background: rgba(255, 70, 70, 0.18);
-}
-
-.el-op--extra {
-  background: rgba(255, 170, 0, 0.2);
-  text-decoration: line-through;
-}
-
-
-/* Result */
-.el-result__label {
-  margin: 0 0 6px;
-  color: var(--text-muted);
-  font-size: 0.9em;
+/* Stage: one card; navigation lives in its action row. */
+.el-stage {
+  min-width: 0;
 }

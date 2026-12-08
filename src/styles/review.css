@@ -60,11 +60,6 @@
   white-space: nowrap;
 }
 
-.el-app .el-play--small {
-  padding: 6px 12px;
-  font-size: 0.85em;
-}
-
 .el-review .el-textarea {
   font-size: 0.95em;
 }

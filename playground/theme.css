@@ -14,6 +14,9 @@
   --text-normal: #1f1f22;
   --text-muted: #6b6b73;
   --text-error: #c53434;
+  --color-green: #2f7d4f;
+  --color-orange: #a15c00;
+  --color-yellow: #8a6d00;
 }
 
 [data-theme='dark'] {
@@ -28,6 +31,9 @@
   --text-normal: #e8e8ea;
   --text-muted: #9a9aa2;
   --text-error: #ff8a8a;
+  --color-green: #7bd39b;
+  --color-orange: #e8b45f;
+  --color-yellow: #e6d477;
 }
 
 body {

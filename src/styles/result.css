@@ -1,0 +1,89 @@
+/* Dictation: accuracy, answer key and word diff. */
+.el-sentence-card__result {
+  scroll-margin-bottom: 96px;
+}
+
+/* Result */
+.el-result {
+  padding: 14px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--el-radius-sm);
+  background: var(--background-primary);
+}
+
+.el-result__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.el-score {
+  margin: 0;
+  font-size: 1.9em;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.el-score--good {
+  color: var(--color-green, #2f9e63);
+}
+
+.el-score--close {
+  color: var(--color-orange, #b26a00);
+}
+
+.el-score--low {
+  color: var(--text-error);
+}
+
+.el-result__meta {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 0.76em;
+}
+
+.el-result__label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9em;
+}
+
+.el-result__key {
+  margin: 6px 0 4px;
+  font-size: 1.05em;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.el-diff {
+  margin: 10px 0 0;
+  line-height: 2;
+}
+
+.el-op {
+  display: inline-block;
+  margin-right: 2px;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.el-op--equal {
+  color: var(--text-muted);
+}
+
+.el-op--missing {
+  background: color-mix(in srgb, var(--text-error) 16%, transparent);
+}
+
+.el-op--extra {
+  background: color-mix(in srgb, var(--color-orange, #d08b00) 20%, transparent);
+  text-decoration: line-through;
+}
+
+.el-result__legend {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 0.74em;
+}

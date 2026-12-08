@@ -43,6 +43,11 @@
   text-align: left;
 }
 
+.el-app .el-courses__open,
+.el-app .el-courses__delete {
+  -webkit-tap-highlight-color: transparent;
+}
+
 .el-app .el-courses__open {
   display: block;
   width: 100%;
@@ -62,10 +67,19 @@
   text-underline-offset: 2px;
 }
 
+.el-app .el-courses__open:focus {
+  outline: none;
+  box-shadow: none;
+}
+
 .el-app .el-courses__open:focus-visible {
   border-radius: 4px;
   outline: 2px solid var(--interactive-accent);
   outline-offset: 2px;
+}
+
+.el-app .el-courses__open:active {
+  color: var(--interactive-accent);
 }
 
 .el-courses__cell--count,
@@ -98,13 +112,23 @@
 }
 
 .el-app .el-courses__delete:hover {
-  background: var(--background-modifier-hover);
+  background: color-mix(in srgb, var(--text-error) 10%, transparent);
   color: var(--text-error);
+}
+
+.el-app .el-courses__delete:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 .el-app .el-courses__delete:focus-visible {
   outline: 2px solid var(--interactive-accent);
   outline-offset: 2px;
+}
+
+.el-app .el-courses__delete:active {
+  background: color-mix(in srgb, var(--text-error) 12%, transparent);
+  color: var(--text-error);
 }
 
 .el-courses__body .el-courses__row:hover {

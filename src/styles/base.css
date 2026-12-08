@@ -2,11 +2,15 @@
    edge, so this single override is intentional. */
 .el-view {
   padding: 0 !important;
-  overflow-y: auto;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
 }
 
 .el-app {
   min-height: 100%;
   color: var(--text-normal);
   font-family: var(--font-interface);
+  /* The app never pans sideways: no stray overflow and no workspace swipe.
+     Pinch zoom stays available. */
+  touch-action: pan-y pinch-zoom;
 }

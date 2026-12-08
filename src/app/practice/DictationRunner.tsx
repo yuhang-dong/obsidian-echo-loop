@@ -1,100 +1,133 @@
-import * as React from 'react'
 import { useEffect, useRef, useState } from 'react'
-import type { Attempt, DiffOp } from '../../types'
+import type { Attempt } from '../../types'
 import { diff } from '../../core/diff'
+import {
+  appendTranscript,
+  normalizePlaybackRate,
+  stepIndex,
+} from '../../core/practice/dictation'
 import { PracticeLayout } from './PracticeLayout'
-import { DictationResult } from './DictationResult'
-import { DictationAnswer } from './DictationAnswer'
+import { DictationCard } from './DictationCard'
 import { usePracticeRun } from './usePracticeRun'
+import { useDictationShortcuts } from './useDictationShortcuts'
+import { useSentencePlayer } from './useSentencePlayer'
+import { EMPTY_DRAFT, applyCheck } from './dictationState'
+import type { DictationDraft } from './dictationState'
 import type { PracticeRunnerProps } from './types'
 
-/** Dictation: hear one sentence (or read its Chinese), type it, check. */
-export function DictationRunner({ lesson, store, getConfig, practice, resume, onBack }: PracticeRunnerProps) {
-  const startAt = Math.max(0, Math.min(resume?.cursor ?? 0, lesson.sentences.length - 1))
+/**
+ * Dictation: one sentence per card. The learner can replay, slow the audio,
+ * type or append speech, and check the same sentence as often as needed;
+ * previous/next keep every sentence's draft instead of throwing it away.
+ */
+export function DictationRunner({
+  lesson,
+  store,
+  getConfig,
+  practice,
+  resume,
+  onBack,
+}: PracticeRunnerProps) {
+  const total = lesson.sentences.length
+  const startAt = Math.max(0, Math.min(resume?.cursor ?? 0, total - 1))
   const [index, setIndex] = useState(startAt)
-  const [input, setInput] = useState('')
-  const [result, setResult] = useState<{ ops: DiffOp[]; accuracy: number } | null>(null)
-  const [revealed, setRevealed] = useState(false)
-  const [saving, setSaving] = useState(false)
+  const [drafts, setDrafts] = useState<Record<number, DictationDraft>>({})
+  const [rate, setRate] = useState(() => store.loadPlaybackRate())
   const [saveFailed, setSaveFailed] = useState(false)
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-  const inputRef = useRef<HTMLTextAreaElement | null>(null)
-  const mounted = useRef(false)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  const resultRef = useRef<HTMLDivElement>(null)
+  const scrollToResult = useRef(false)
+  const firstRender = useRef(true)
   const finishing = useRef(false)
   const pending = useRef<Promise<void>>(Promise.resolve())
+  const cursor = useRef(startAt)
   const run = usePracticeRun({ store, lesson, kind: 'dictation', resume })
   const sentence = lesson.sentences[index]
+  const draft = drafts[index] ?? EMPTY_DRAFT
   const hasAudio = lesson.audio !== undefined && sentence.end > sentence.start
-  const locked = result !== null || revealed
-  const isLast = index + 1 >= lesson.sentences.length
+  const player = useSentencePlayer(lesson, rate)
 
+  // Focus the answer on a desktop sentence change, but never on mount and
+  // never on a coarse pointer: the phone keyboard would cover the card while
+  // the learner is still listening to the new sentence.
   useEffect(() => {
-    setInput('')
-    setResult(null)
-    setRevealed(false)
-    setSaveFailed(false)
-  }, [index])
-
-  // Focus the answer field when moving to a new sentence, but not on first mount:
-  // on mobile an eager keyboard would cover the play button.
-  useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true
+    if (firstRender.current) {
+      firstRender.current = false
       return
     }
+    if (window.matchMedia('(pointer: coarse)').matches) return
     inputRef.current?.focus()
   }, [index])
 
-  const playRange = () => {
-    const audio = audioRef.current
-    if (audio === null) return
-    audio.currentTime = sentence.start
-    void audio.play()
+  const updateDraft = (change: Partial<DictationDraft>): void => {
+    setDrafts((previous) => ({
+      ...previous,
+      [index]: { ...(previous[index] ?? EMPTY_DRAFT), ...change },
+    }))
   }
 
-  const onTimeUpdate = () => {
-    const audio = audioRef.current
-    if (audio !== null && hasAudio && audio.currentTime >= sentence.end) audio.pause()
+  /** Read the latest draft inside the updater so a slow transcript cannot
+      overwrite text typed while Whisper was finishing. */
+  const appendToDraft = (text: string): void => {
+    setDrafts((previous) => {
+      const current = previous[index] ?? EMPTY_DRAFT
+      return {
+        ...previous,
+        [index]: { ...current, input: appendTranscript(current.input, text) },
+      }
+    })
   }
 
-  const record = (attempt: Attempt): Promise<void> => {
-    // Queue the resume cursor first, so leaving during the attempt write cannot
-    // lose the sentence boundary.
-    run.advance(index + 1)
-    const task = (async () => {
-      setSaving(true)
-      setSaveFailed(false)
+  /** Persist the resume cursor, including "next sentence" after a check. */
+  const markCursor = (value: number): void => {
+    const next = Math.min(Math.max(value, 0), total)
+    if (next === cursor.current) return
+    cursor.current = next
+    run.advance(next)
+  }
+
+  const record = (attempt: Attempt): void => {
+    pending.current = pending.current.then(async () => {
       try {
         await store.appendAttempt(lesson.id, attempt)
+        setSaveFailed(false)
       } catch {
         // The answer is already on screen; a failed write must not block practice.
         setSaveFailed(true)
-      } finally {
-        setSaving(false)
       }
-    })()
-    pending.current = task
-    return task
+    })
   }
 
-  const check = async () => {
-    if (input.trim() === '') return
-    const outcome = diff(sentence.en, input)
-    setResult(outcome)
-    await record({
+  const check = (): void => {
+    if (draft.input.trim() === '') return
+    const outcome = diff(sentence.en, draft.input)
+    scrollToResult.current = true
+    updateDraft(applyCheck(draft, outcome))
+    markCursor(index + 1)
+    record({
       kind: 'dictation',
       runId: run.runId,
       at: new Date().toISOString(),
       index,
-      input,
+      input: draft.input,
       accuracy: outcome.accuracy,
       ops: outcome.ops,
     })
   }
 
-  const reveal = async () => {
-    setRevealed(true)
-    await record({
+  // On a phone the result appears below the keyboard line; bring it into view
+  // after a check without scrolling when navigating to an old sentence.
+  useEffect(() => {
+    if (!scrollToResult.current) return
+    scrollToResult.current = false
+    if (!window.matchMedia('(pointer: coarse)').matches) return
+    resultRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [draft.checks])
+
+  const reveal = (): void => {
+    if (draft.revealed) return
+    updateDraft({ revealed: true })
+    record({
       kind: 'dictation',
       runId: run.runId,
       at: new Date().toISOString(),
@@ -106,9 +139,17 @@ export function DictationRunner({ lesson, store, getConfig, practice, resume, on
     })
   }
 
-  const next = () => {
-    if (!isLast) {
-      setIndex(index + 1)
+  const goTo = (target: number): void => {
+    const next = stepIndex(target, 0, total)
+    if (next === index) return
+    player.stop()
+    markCursor(next)
+    setIndex(next)
+  }
+
+  const nextStep = (): void => {
+    if (index + 1 < total) {
+      goTo(index + 1)
       return
     }
     if (finishing.current) return
@@ -116,73 +157,64 @@ export function DictationRunner({ lesson, store, getConfig, practice, resume, on
     void Promise.all([pending.current, run.finish()]).then(onBack)
   }
 
-  const leave = () => {
+  const leave = (): void => {
+    if (finishing.current) return
+    finishing.current = true
     void Promise.all([pending.current, run.flush()]).then(onBack)
   }
+
+  const changeRate = (next: number): void => {
+    setRate(next)
+    store.savePlaybackRate(next)
+  }
+
+  const { onKeyDown } = useDictationShortcuts({
+    replay: () => player.play(index),
+    previous: () => goTo(index - 1),
+    next: nextStep,
+  })
 
   return (
     <PracticeLayout
       practice={practice}
-      status={`第 ${index + 1} / ${lesson.sentences.length} 句`}
+      status={`第 ${index + 1} / ${total} 句`}
       onBack={leave}
     >
-      <section className="el-card el-practice">
-        <p className="el-meta">{lesson.title}</p>
-
-        {hasAudio ? (
-          <button className="el-play" onClick={playRange}>
-            ▶ 播放本句
-          </button>
-        ) : (
-          <p className="el-prompt">{sentence.zh !== '' ? sentence.zh : '（本句没有中文提示）'}</p>
-        )}
-
-        <DictationAnswer
-          value={input}
-          locked={locked}
-          inputRef={inputRef}
+      <div className="el-stage" onKeyDown={onKeyDown}>
+        <DictationCard
+          sentence={sentence}
+          draft={draft}
           index={index}
+          total={total}
+          hasAudio={hasAudio}
+          rate={rate}
+          canPrev={index > 0}
+          isLast={index + 1 >= total}
+          inputRef={inputRef}
+          resultRef={resultRef}
           getConfig={getConfig}
-          onChange={setInput}
-          onCheck={() => void check()}
-          onTranscript={setInput}
-          onRecordStart={() => audioRef.current?.pause()}
+          onInput={(value) => updateDraft({ input: value })}
+          onTranscript={appendToDraft}
+          onCheck={check}
+          onReveal={reveal}
+          onPlay={() => player.play(index)}
+          onRate={changeRate}
+          onPrev={() => goTo(index - 1)}
+          onNext={nextStep}
+          onRecordStart={player.stop}
         />
+      </div>
 
-        <div className="el-actions">
-          {locked ? (
-            <button className="el-btn el-btn--primary" disabled={saving} onClick={next}>
-              {isLast ? '完成' : '下一句'}
-            </button>
-          ) : (
-            <>
-              <button
-                className="el-btn el-btn--primary"
-                disabled={input.trim() === ''}
-                onClick={() => void check()}
-              >
-                检查
-              </button>
-              <button className="el-btn el-btn--ghost" onClick={() => void reveal()}>
-                看答案
-              </button>
-            </>
-          )}
-        </div>
-
-        {(saveFailed || run.failed) && (
-          <p className="el-hint">练习进度没有保存成功，本次仍可继续。</p>
-        )}
-
-        {locked && <DictationResult sentence={sentence} result={result} />}
-      </section>
+      {(saveFailed || run.failed) && (
+        <p className="el-hint">练习进度没有保存成功，本次仍可继续。</p>
+      )}
 
       {lesson.audio !== undefined && (
         <audio
-          ref={audioRef}
+          ref={player.audioRef}
           src={store.resourceUrl(lesson.audio)}
           preload="metadata"
-          onTimeUpdate={onTimeUpdate}
+          onTimeUpdate={player.onTimeUpdate}
         />
       )}
     </PracticeLayout>

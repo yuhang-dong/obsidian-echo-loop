@@ -71,7 +71,13 @@
   font-size: 0.8em;
   font-variant-numeric: tabular-nums;
 }
-.el-app .el-voice__stop {
+.el-app .el-voice__stop,
+.el-app .el-voice__stop:active:not(:disabled) {
+  border-color: var(--text-error);
+  color: var(--text-error);
+}
+
+.el-app .el-voice__panel--error .el-btn:active:not(:disabled) {
   border-color: var(--text-error);
   color: var(--text-error);
 }

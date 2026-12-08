@@ -8,11 +8,14 @@ import type { AppHost } from './view'
 import type { Config } from './types'
 import { DEFAULT_CONFIG } from './types'
 import { ICON_ID, ICON_SVG } from './icon'
+import { runPracticeShortcut } from './app/practice/shortcuts'
+import type { PracticeShortcut } from './app/practice/shortcuts'
 
 export default class EnglishLearningPlugin extends Plugin {
   private store!: Store
   private secrets!: Secrets
   private config: Config = { ...DEFAULT_CONFIG }
+  private configWrites: Promise<void> = Promise.resolve()
   private readonly apiKeyListeners = new Set<() => void>()
 
   async onload(): Promise<void> {
@@ -58,15 +61,44 @@ export default class EnglishLearningPlugin extends Plugin {
         void this.openApp()
       },
     })
+
+    // Replay/previous/next as global commands: usable from desktop hotkeys and
+    // the command palette. callback (not checkCallback) keeps them listed when
+    // no practice is mounted; the command then explains what to open.
+    this.addCommand({
+      id: 'replay-sentence',
+      name: 'Replay sentence',
+      callback: () => this.practiceShortcut('replay'),
+    })
+    this.addCommand({
+      id: 'previous-sentence',
+      name: 'Previous sentence',
+      callback: () => this.practiceShortcut('previous'),
+    })
+    this.addCommand({
+      id: 'next-sentence',
+      name: 'Next sentence',
+      callback: () => this.practiceShortcut('next'),
+    })
+  }
+
+  private practiceShortcut(action: PracticeShortcut): void {
+    if (runPracticeShortcut(action)) return
+    new Notice('先在听写练习里打开一句话。')
   }
 
   getConfig(): Config {
     return this.config
   }
 
-  async updateConfig(patch: Partial<Config>): Promise<void> {
+  updateConfig(patch: Partial<Config>): Promise<void> {
     this.config = { ...this.config, ...patch }
-    await this.store.saveConfig(this.config)
+    // Merge only this patch into the newest copy so a stale device cannot
+    // overwrite the models it did not touch. Writes are queued so a slow vault
+    // cannot apply an older patch after a newer one.
+    const write = this.configWrites.then(() => this.store.updateConfig(patch))
+    this.configWrites = write.catch(() => undefined)
+    return write
   }
 
   getApiKey(): string {

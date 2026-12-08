@@ -53,7 +53,7 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
   }, [refresh])
 
   return (
-    <div className="el-app">
+    <div className="el-app" data-ignore-swipe="true">
       {page.name === 'library' && (
         <Library
           lessons={lessons}

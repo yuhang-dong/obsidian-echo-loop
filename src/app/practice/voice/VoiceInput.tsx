@@ -14,8 +14,8 @@ interface Props {
 const LEVEL_BARS = [0.45, 0.75, 1, 0.85, 0.6, 0.9, 0.5]
 
 /**
- * Spoken answers as a compact, optional input mode. The transcript lands in the
- * normal textarea; this component owns only recording/transcribing feedback.
+ * Spoken answers as a compact, optional input mode. The transcript is appended
+ * to the normal textarea; this component owns only recording/transcribing feedback.
  */
 export function VoiceInput({ getConfig, disabled, onTranscript, onRecordStart }: Props) {
   const voice = useVoiceDictation({ getConfig, onTranscript, disabled, onRecordStart })
@@ -122,9 +122,9 @@ export function VoiceInput({ getConfig, disabled, onTranscript, onRecordStart }:
       {voice.filled && voice.phase === 'idle' && !error && (
         <div className="el-voice__done" role="status">
           <CheckIcon />
-          <span>已填入，可修改后检查</span>
+          <span>已写入答案，可修改后检查</span>
           <button type="button" className="el-btn el-btn--ghost" onClick={voice.start}>
-            重新录音
+            再录一段
           </button>
         </div>
       )}

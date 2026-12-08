@@ -39,14 +39,35 @@ note-taking plugin and does not follow Obsidian's note conventions on purpose.
   re-align, or re-synthesize depending on what remains. A sentence-only editor
   reuses the confirmation page to fix sentences, translations and timestamps
   without regenerating audio.
-- **Dictation, one sentence at a time**: Chinese prompt (or audio range), type
-  the sentence or speak it; a local Whisper pass fills the same editable answer
-  box, then word-level diff and accuracy.
-- **Resume a practice.** The next sentence is saved per practice kind, so the
-  detail row offers "继续" at exactly that sentence. Editing the English text
+- **Dictation, one sentence per card**: Chinese prompt (or audio range), type
+  the sentence or speak it; a local Whisper pass **appends** to the editable
+  answer instead of replacing it. Each sentence keeps its own draft, so previous
+  and next never throw away an answer, and the same sentence can be edited and
+  checked as many times as needed (word-level diff and accuracy update each
+  time; the best score stays visible).
+- **Listen at your pace.** Replay the sentence from the card, with 0.5×, 0.75×,
+  1× or 1.25× playback. The speed is a per-device practice preference, so it
+  survives sentence changes and restarts without touching the synced config.
+- **Phone and desktop get different layouts.** Desktop centers the card; on a
+  phone the card fills the width and its actions stay in a sticky row above the
+  keyboard. Arrow keys move between sentences and `R` replays when focus is
+  outside the answer box.
+- **Replay without leaving the answer box.** The phone action row is sticky and
+  (when the sentence has audio) starts with a `↻` replay button, so it sits next
+  to the keyboard while typing. `Replay sentence`, `Previous sentence` and `Next sentence` are also
+  registered commands for hardware keyboards, desktop hotkeys and the command
+  palette. Obsidian's own mobile toolbar only appears while its Markdown editor
+  has focus, so a custom view cannot place a button there.
+- **Resume a practice.** The cursor is saved per practice kind, so the detail
+  row offers "继续" at the next sentence to present. Editing the English text
   invalidates a stale cursor instead of resuming into different content. Every
   full pass through the last sentence increments the row's "完成 N 次" count;
   the "完成" button just returns, so leaving after the last answer still counts.
+- **No stray page panning or grey buttons.** The app opts out of Obsidian's
+  workspace swipe with `data-ignore-swipe` and also hides horizontal overflow,
+  so text selection, caret dragging and the waveform sliders keep working.
+  Buttons use accent-tinted hover/press states with a visible accent focus ring
+  instead of Obsidian's grey tap highlight.
 - Attempts are appended to a per-lesson JSONL file with their practice kind and
   run id; the detail page derives each mode's progress from that log.
 - **Set up once, without hunting.** When this device has no API key, the library
@@ -67,7 +88,7 @@ note-taking plugin and does not follow Obsidian's note conventions on purpose.
 
 ```
 EnglishLearning/
-  config.json                 base URL + model only — safe to sync
+  config.json                 endpoint, models and voice — safe to sync
   lessons/<id>.json           lesson truth: sentences + timings
   media/<id>.<ext>            uploaded MP3 or synthesized WAV
   practice/<id>.jsonl         append-only attempts
@@ -79,9 +100,12 @@ the browser can play it directly and the timings are exact. Uploaded recordings
 keep their original format. The folder name predates the Echo Loop rename and
 is kept so existing vaults do not have to migrate.
 
-Practice progress is still file state, so two devices practising the same lesson
-concurrently can overwrite each other; the pilot documents this rather than
-pretending to merge.
+`config.json` is the synced copy. A device-local mirror in webview storage keeps
+the non-secret settings (including the chosen Whisper model and speech backend)
+across plugin reloads and short iCloud read gaps; the newer copy wins and the
+mirror never contains the API key. Practice progress is still file state, so two
+devices practising the same lesson concurrently can overwrite each other; the
+pilot documents this rather than pretending to merge.
 
 **The API key never enters the vault.** It goes to Obsidian's `SecretStorage`
 (OS keychain: macOS Keychain, Windows Credential Manager, libsecret) when the
@@ -213,6 +237,7 @@ src/app/Library.tsx            course library page
 src/app/library/               course table and per-row delete confirmation
 src/app/create/                source form, processing progress, orchestration
 src/app/setup/                 missing-key setup card and API-key subscription
+src/app/practice/              sentence card, speed control, run state, voice input
 src/app/practice/voice/        microphone capture, local Whisper input, state hook
 src/app/lesson/                study page and read-only lesson rows
 src/app/edit/                  source editing and reloading a lesson for review
@@ -229,7 +254,7 @@ src/platform/speech/           ASR/TTS worker clients, dictation transcriber, ca
 src/platform/audio/decode.ts   decode to 16 kHz mono PCM
 src/workers/                   embedded Whisper/Kokoro workers
 src/settings/                  Obsidian settings pane, including About diagnostics
-src/styles/                    tokens, base, layout, components, setup, courses, create, review, trim, lesson
+src/styles/                    tokens, base, layout, components, practice, sentence card, result, voice, …
 docs/pilot/                    tester guide and release checklist
 .github/workflows/             CI checks and tag-triggered draft releases
 scripts/release.mjs            local pilot zip + version/manifest validation

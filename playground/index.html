@@ -371,38 +371,96 @@ The streets are still wet.</textarea>
         </section>
 
         <section class="pg-section">
-          <h2 class="pg-title">Practice · answer</h2>
-          <div class="el-card el-practice">
-            <p class="el-meta">The Quiet City</p>
-            <button class="el-play">▶ 播放本句</button>
-            <label class="el-field">
-              <span class="el-field__label">输入你听到的句子</span>
-              <textarea class="el-textarea el-answer" rows="3" placeholder="忽略大小写和标点"></textarea>
-            </label>
-            <div class="el-voice">
-              <div class="el-voice__idle">
-                <button type="button" class="el-btn el-btn--ghost el-voice__trigger">
-                  <svg class="el-voice__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor" stroke="none"></rect>
-                    <path d="M5 10a7 7 0 0 0 14 0"></path>
-                    <path d="M12 19v3"></path>
-                  </svg>
-                  语音输入
-                </button>
-                <span class="el-voice__privacy" title="录音只在本机用 Whisper 转写，不会上传">本机转写</span>
+          <h2 class="pg-title">Practice · sentence card</h2>
+          <div class="el-stage">
+            <article class="el-card el-sentence-card" aria-labelledby="pg-sentence-counter">
+              <header class="el-sentence-card__head">
+                <p class="el-sentence-card__counter" id="pg-sentence-counter">
+                  第 <strong class="el-sentence-card__number">2</strong> 句<span class="el-sentence-card__of"> / 4</span>
+                </p>
+                <div class="el-sentence-card__chips">
+                  <span class="el-chip">最好 75%</span>
+                  <span class="el-chip">已检查 2 次</span>
+                </div>
+              </header>
+
+              <div class="el-progressbar el-progressbar--sentence" role="progressbar" aria-label="听写进度" aria-valuemin="1" aria-valuemax="4" aria-valuenow="2">
+                <div class="el-progressbar__fill" style="width: 50%"></div>
               </div>
-            </div>
-            <p class="el-hint">Enter 检查，Shift + Enter 换行；忽略大小写和标点。</p>
-            <div class="el-actions">
-              <button class="el-btn el-btn--primary">检查</button>
-              <button class="el-btn el-btn--ghost">看答案</button>
-            </div>
+
+              <div class="el-sentence-card__listen">
+                <button type="button" class="el-play el-play--replay">
+                  <span aria-hidden="true">▶</span> 再听一遍
+                </button>
+                <div class="el-speed" role="group" aria-label="本句播放速度">
+                  <span class="el-speed__label">语速</span>
+                  <button type="button" class="el-speed__option" aria-pressed="false">0.5×</button>
+                  <button type="button" class="el-speed__option" aria-pressed="false">0.75×</button>
+                  <button type="button" class="el-speed__option is-active" aria-pressed="true">1×</button>
+                  <button type="button" class="el-speed__option" aria-pressed="false">1.25×</button>
+                </div>
+              </div>
+
+              <div class="el-field">
+                <div class="el-answer__head">
+                  <label class="el-field__label" for="pg-answer-checked">输入你听到的句子</label>
+                </div>
+                <textarea id="pg-answer-checked" class="el-textarea el-answer" rows="3" placeholder="忽略大小写和标点">The city wake slowly</textarea>
+              </div>
+
+              <div class="el-voice">
+                <div class="el-voice__idle">
+                  <button type="button" class="el-btn el-btn--ghost el-voice__trigger">
+                    <svg class="el-voice__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor" stroke="none"></rect>
+                      <path d="M5 10a7 7 0 0 0 14 0"></path>
+                      <path d="M12 19v3"></path>
+                    </svg>
+                    语音输入
+                  </button>
+                  <span class="el-voice__privacy" title="录音只在本机用 Whisper 转写，不会上传">本机转写</span>
+                </div>
+              </div>
+
+              <p class="el-hint">可以继续修改，再检查一次；Enter 直接检查。</p>
+
+              <div class="el-result" role="status" aria-live="polite">
+                <div class="el-result__head">
+                  <p class="el-score el-score--close">75%</p>
+                  <span class="el-result__meta">第 2 次检查 · 已修改，再检查一次</span>
+                </div>
+                <p class="el-result__key">The city wakes slowly.</p>
+                <p class="el-meta">城市慢慢醒来。</p>
+                <p class="el-diff">
+                  <span class="el-op el-op--equal">the</span>
+                  <span class="el-op el-op--equal">city</span>
+                  <span class="el-op el-op--missing">[wakes]</span>
+                  <span class="el-op el-op--equal">slowly</span>
+                </p>
+                <p class="el-result__legend">方括号是漏写的词，删除线是多写的词。</p>
+              </div>
+
+              <p class="el-hint el-sentence-card__shortcuts">
+                <span class="el-sentence-card__shortcut--desktop">← → 切换句子，R 再听一遍（焦点不在输入框时）。</span>
+                <span class="el-sentence-card__shortcut--mobile">键盘打开时用底部「↻」重播。</span>
+              </p>
+
+            <div class="el-sentence-card__actions">
+                <button type="button" class="el-btn el-btn--ghost el-sentence-card__replay" aria-label="重播本句" title="重播本句"><span aria-hidden="true">↻</span></button>
+                <button type="button" class="el-btn el-btn--ghost el-sentence-card__prev">← 上一句</button>
+                <div class="el-sentence-card__primary">
+                  <button type="button" class="el-btn">再检查</button>
+                  <button type="button" class="el-btn el-btn--primary">下一句 →</button>
+                </div>
+              </div>
+
+            </article>
           </div>
         </section>
 
         <section class="pg-section">
           <h2 class="pg-title">Practice · voice recording and transcription</h2>
-          <div class="el-card el-practice">
+          <div class="el-card">
             <div class="el-voice">
               <div class="el-voice__panel el-voice__panel--recording">
                 <div class="el-voice__head">
@@ -429,7 +487,7 @@ The streets are still wet.</textarea>
               </div>
             </div>
           </div>
-          <div class="el-card el-practice">
+          <div class="el-card">
             <div class="el-voice">
               <div class="el-voice__panel">
                 <div class="el-voice__head">
@@ -444,18 +502,18 @@ The streets are still wet.</textarea>
               </div>
             </div>
           </div>
-          <div class="el-card el-practice">
+          <div class="el-card">
             <div class="el-voice">
               <div class="el-voice__done" role="status">
                 <svg class="el-voice__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M20 6 9 17l-5-5"></path>
                 </svg>
-                <span>已填入，可修改后检查</span>
-                <button type="button" class="el-btn el-btn--ghost">重新录音</button>
+                <span>已写入答案，可修改后检查</span>
+                <button type="button" class="el-btn el-btn--ghost">再录一段</button>
               </div>
             </div>
           </div>
-          <div class="el-card el-practice">
+          <div class="el-card">
             <div class="el-voice">
               <div class="el-voice__panel el-voice__panel--error" role="alert">
                 <div class="el-voice__head">
@@ -474,35 +532,81 @@ The streets are still wet.</textarea>
         </section>
 
         <section class="pg-section">
-          <h2 class="pg-title">Practice · result</h2>
-          <div class="el-card el-practice">
-            <p class="el-meta">The Quiet City</p>
-            <p class="el-prompt">城市慢慢醒来。</p>
-            <label class="el-field">
-              <span class="el-field__label">输入你听到的句子</span>
-              <textarea class="el-textarea el-answer" rows="3" disabled>The city wakes slowly.</textarea>
-            </label>
-            <p class="el-hint">已提交，点击下面的按钮继续。</p>
-            <div class="el-actions">
-              <button class="el-btn el-btn--primary">下一句</button>
-            </div>
-            <div class="el-result" role="status" aria-live="polite">
-              <p class="el-score">75%</p>
-              <p class="el-result__key">The city wakes slowly.</p>
-              <p class="el-meta">城市慢慢醒来。</p>
-              <p class="el-diff">
-                <span class="el-op el-op--equal">the</span>
-                <span class="el-op el-op--equal">city</span>
-                <span class="el-op el-op--equal">wakes</span>
-                <span class="el-op el-op--extra">~slow~</span>
-                <span class="el-op el-op--missing">[slowly]</span>
+          <h2 class="pg-title">Practice · before checking</h2>
+          <article class="el-card el-sentence-card" aria-labelledby="pg-sentence-unchecked">
+            <header class="el-sentence-card__head">
+              <p class="el-sentence-card__counter" id="pg-sentence-unchecked">
+                第 <strong class="el-sentence-card__number">7</strong> 句<span class="el-sentence-card__of"> / 12</span>
               </p>
+              <div class="el-sentence-card__chips"></div>
+            </header>
+            <div class="el-progressbar el-progressbar--sentence" role="progressbar" aria-label="听写进度" aria-valuemin="1" aria-valuemax="12" aria-valuenow="7">
+              <div class="el-progressbar__fill" style="width: 58%"></div>
             </div>
-          </div>
+            <div class="el-sentence-card__listen">
+              <button type="button" class="el-play el-play--replay">
+                <span aria-hidden="true">▶</span> 再听一遍
+              </button>
+              <div class="el-speed" role="group" aria-label="本句播放速度">
+                <span class="el-speed__label">语速</span>
+                <button type="button" class="el-speed__option" aria-pressed="false">0.5×</button>
+                <button type="button" class="el-speed__option" aria-pressed="false">0.75×</button>
+                <button type="button" class="el-speed__option is-active" aria-pressed="true">1×</button>
+                <button type="button" class="el-speed__option" aria-pressed="false">1.25×</button>
+              </div>
+            </div>
+            <div class="el-field">
+              <div class="el-answer__head">
+                <label class="el-field__label" for="pg-answer-unchecked">输入你听到的句子</label>
+                <button type="button" class="el-btn el-btn--ghost el-answer__reveal">看答案</button>
+              </div>
+              <textarea id="pg-answer-unchecked" class="el-textarea el-answer" rows="3" placeholder="忽略大小写和标点"></textarea>
+            </div>
+            <div class="el-voice">
+              <div class="el-voice__idle">
+                <button type="button" class="el-btn el-btn--ghost el-voice__trigger">
+                  <svg class="el-voice__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor" stroke="none"></rect>
+                    <path d="M5 10a7 7 0 0 0 14 0"></path>
+                    <path d="M12 19v3"></path>
+                  </svg>
+                  语音输入
+                </button>
+                <span class="el-voice__privacy" title="录音只在本机用 Whisper 转写，不会上传">本机转写</span>
+              </div>
+            </div>
+            <p class="el-hint">Enter 检查，Shift + Enter 换行；检查后仍可修改重试。</p>
+            <p class="el-hint el-sentence-card__shortcuts">
+              <span class="el-sentence-card__shortcut--desktop">← → 切换句子，R 再听一遍（焦点不在输入框时）。</span>
+              <span class="el-sentence-card__shortcut--mobile">键盘打开时用底部「↻」重播。</span>
+            </p>
+
+            <div class="el-sentence-card__actions">
+              <button type="button" class="el-btn el-btn--ghost el-sentence-card__replay" aria-label="重播本句" title="重播本句"><span aria-hidden="true">↻</span></button>
+              <button type="button" class="el-btn el-btn--ghost el-sentence-card__prev">← 上一句</button>
+              <div class="el-sentence-card__primary">
+                <button type="button" class="el-btn el-btn--primary">检查</button>
+                <button type="button" class="el-btn">下一句 →</button>
+              </div>
+            </div>
+          </article>
         </section>
       </main>
     </div>
     <script>
+      // `?only=practice` keeps one group of sections for focused screenshots.
+      const only = new URLSearchParams(location.search).get('only')
+      if (only) {
+        const main = document.querySelector('main.el-page')
+        if (main) main.classList.add('el-page--practice')
+        document.querySelectorAll('.pg-section').forEach((section) => {
+          const title = (section.querySelector('.pg-title')?.textContent ?? '')
+            .trim()
+            .toLowerCase()
+          if (!title.startsWith(only.toLowerCase())) section.hidden = true
+        })
+      }
+
       document.querySelectorAll('canvas.pg-wave').forEach((canvas) => {
         const ctx = canvas.getContext('2d')
         if (!ctx) return

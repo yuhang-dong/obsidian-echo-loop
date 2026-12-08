@@ -12,6 +12,10 @@ const FALLBACK_KEY = 'english-learning-api-key'
  * (macOS Keychain, Windows Credential Manager, libsecret). On older builds we
  * fall back to webview localStorage, which is still outside the vault and
  * per-device — weaker, but never synced.
+ *
+ * This fallback deliberately uses the device-global key instead of
+ * `App#saveLocalStorage`: that API is vault-scoped, so switching vaults would
+ * silently drop the key. The keychain is device-global as well.
  */
 export class Secrets {
   constructor(private readonly app: App) {}
