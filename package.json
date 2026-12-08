@@ -1,9 +1,9 @@
 {
   "name": "obsidian-echo-loop",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
-  "description": "Build audio-first lessons from a script or recording, then practice them in an echo-and-repeat loop.",
+  "description": "把文稿或录音做成英语音频课程，再用回声跟读的方式逐句练习。",
   "author": "yuhang-dong",
   "license": "MIT",
   "homepage": "https://github.com/yuhang-dong/obsidian-echo-loop#readme",
@@ -26,10 +26,17 @@
     "version": "node version-bump.mjs && git add manifest.json versions.json docs/pilot/README.md"
   },
   "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.100",
+    "@ai-sdk/react": "^4.0.196",
     "@huggingface/transformers": "^4.3.2",
+    "ai": "^7.1.1",
     "kokoro-js": "^1.2.1",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "remend": "^1.5.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

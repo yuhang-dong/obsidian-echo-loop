@@ -11,6 +11,7 @@ import { EditLesson } from './edit/EditLesson'
 import { LessonDetail } from './lesson/LessonDetail'
 import { ReviewLesson } from './review/ReviewLesson'
 import { useHasApiKey } from './setup/useHasApiKey'
+import { AiHost } from './ai/AiHost'
 
 interface Props {
   store: Store
@@ -161,6 +162,14 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
           }}
         />
       )}
+
+      <AiHost
+        getConfig={getConfig}
+        getApiKey={getApiKey}
+        subscribeApiKey={subscribeApiKey}
+        openSettings={openSettings}
+        raised={page.name === 'practice'}
+      />
     </div>
   )
 }

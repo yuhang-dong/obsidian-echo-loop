@@ -1,0 +1,298 @@
+/* 小EI — one launcher icon, one panel. Non-modal: the lesson stays readable
+   behind it on desktop, and it becomes a bottom sheet on phones. */
+
+/* The panel is portaled to body: `.workspace-leaf` uses `contain: strict`,
+   which would otherwise make `position: fixed` relative to the leaf. */
+.el-app.el-ai-portal {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.el-app.el-ai-portal .el-ai__bubble,
+.el-app.el-ai-portal .el-ai__panel {
+  pointer-events: auto;
+}
+
+.el-app .el-ai__bubble {
+  position: fixed;
+  right: 20px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(120% 120% at 30% 18%, rgba(255, 255, 255, 0.18), transparent 55%),
+    linear-gradient(145deg, var(--interactive-accent-hover), var(--interactive-accent));
+  color: var(--text-on-accent);
+  line-height: 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.14),
+    0 8px 20px color-mix(in srgb, var(--interactive-accent) 38%, transparent);
+  cursor: pointer;
+  transition:
+    transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Two slow echo ripples: the mark is a speech bubble, so the button hums. */
+.el-app .el-ai__bubble::before,
+.el-app .el-ai__bubble::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid color-mix(in srgb, var(--interactive-accent) 70%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: el-ai-echo 3.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite both;
+}
+
+.el-app .el-ai__bubble::after {
+  animation-delay: 1.9s;
+}
+
+.el-app .el-ai__bubble:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.14),
+    0 12px 26px color-mix(in srgb, var(--interactive-accent) 45%, transparent);
+  color: var(--text-on-accent);
+}
+
+.el-app .el-ai__bubble:active {
+  transform: translateY(0) scale(0.94);
+}
+
+.el-app .el-ai__bubble:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 3px;
+}
+
+.el-app .el-ai__bubble svg {
+  pointer-events: none;
+}
+
+/* Obsidian sizes icons through CSS (svg { width: 1em } in some mobile builds),
+   which overrides the SVG's width/height attributes and leaves the mark tiny.
+   Pin it explicitly and never let the flex row shrink it. */
+.el-app .el-ai__bubble .el-ai__mark {
+  display: block;
+  flex: none;
+  width: 30px;
+  height: 28px;
+}
+
+.el-app .el-ai__mark {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.el-app .el-ai__bubble:hover .el-ai__mark {
+  transform: rotate(-3deg) scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-app .el-ai__bubble,
+  .el-app .el-ai__bubble::before,
+  .el-app .el-ai__bubble::after,
+  .el-app .el-ai__bubble:hover .el-ai__bar,
+  .el-app .el-ai__mark {
+    transition: none;
+    animation: none;
+  }
+
+  .el-app .el-ai__bubble:hover {
+    transform: none;
+  }
+
+  .el-app .el-ai__bubble:hover .el-ai__mark {
+    transform: none;
+  }
+}
+
+.el-app .el-ai__panel {
+  position: fixed;
+  right: 20px;
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 380px;
+  max-width: calc(100vw - 40px);
+  height: min(560px, calc(100dvh - 140px));
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--el-radius-lg);
+  background: var(--background-primary);
+  box-shadow: var(--el-shadow-card);
+  overflow: hidden;
+}
+
+.el-app .el-ai__panel.is-hidden {
+  display: none;
+}
+
+.el-app .el-ai__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+}
+
+.el-app .el-ai__title {
+  margin: 0;
+  font-size: 0.95em;
+  font-weight: 600;
+}
+
+.el-app .el-ai__sub {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 0.72em;
+}
+
+.el-app .el-ai__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--el-radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.el-app .el-ai__close:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.el-app .el-ai__close:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+}
+
+/* Missing key, failures */
+.el-app .el-ai__notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 0.8em;
+}
+
+.el-app .el-ai__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 12px 8px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--text-error) 35%, transparent);
+  border-radius: var(--el-radius-sm);
+  background: color-mix(in srgb, var(--text-error) 8%, transparent);
+  color: var(--text-error);
+  font-size: 0.8em;
+}
+
+.el-app .el-ai__retry {
+  flex: none;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-error);
+  font-size: 0.95em;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Phones: keep the bubble clear of the practice action row; the sheet sits on
+   the visible area so the keyboard never covers the composer. */
+@media (max-width: 899px) {
+  .el-app .el-ai__bubble {
+    right: 14px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 600px) {
+  /* A half sheet that stays half-sized: the keyboard only moves it up, and
+     `max-height` stops it from ever exceeding the visible area. The bottom
+     offset comes from Obsidian's `--keyboard-height`, not from `100dvh`. */
+  .el-app .el-ai__panel {
+    left: 8px;
+    right: 8px;
+    top: auto;
+    bottom: var(--el-ai-bottom, 8px);
+    width: auto;
+    max-width: none;
+    height: min(56dvh, 440px);
+    max-height: calc(var(--el-ai-vh, 100dvh) - 24px);
+  }
+
+  /* Less chrome on a phone: the sheet only needs a name and a close button. */
+  .el-app .el-ai__head {
+    padding: 4px 6px 4px 14px;
+  }
+
+  .el-app .el-ai__title {
+    font-size: 0.9em;
+  }
+
+  .el-app .el-ai__sub {
+    display: none;
+  }
+
+  .el-app .el-ai__composer {
+    padding-bottom: 10px;
+  }
+}
+
+/* Tablets: a 48px launcher is physically fine but visually lost on a 10–13"
+   screen, and iPad always reports a coarse pointer. Desktop keeps 48px. */
+@media (pointer: coarse) and (min-width: 700px) {
+  .el-app .el-ai__bubble {
+    right: 24px;
+    width: 60px;
+    height: 60px;
+  }
+
+  .el-app .el-ai__bubble .el-ai__mark {
+    width: 36px;
+    height: 34px;
+  }
+}
+
+@media (pointer: coarse) and (min-width: 1100px) {
+  .el-app .el-ai__bubble {
+    width: 72px;
+    height: 72px;
+  }
+
+  .el-app .el-ai__bubble .el-ai__mark {
+    width: 42px;
+    height: 40px;
+  }
+}

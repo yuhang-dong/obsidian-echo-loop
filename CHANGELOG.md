@@ -1,6 +1,29 @@
 # 更新日志
 
-## 未发布
+## 0.7.0 — 2026-12-08
+
+### 小EI
+
+- 新增学习助手「小EI」：右下角圆形入口，点开是对话面板；回答流式出现，支持
+  Markdown、停止和重试。对话只在内存里，关掉即清空，不写 vault。
+- 用 AI SDK 在 WebView 内直接跑 agent loop，没有服务端；API key 仍只在本机。
+- 手机上是半屏 sheet：跟随 Obsidian 的 `--keyboard-height` 抬到键盘上方，并避开
+  底部浮动导航栏；手机上点输入框才弹键盘。
+- 入口和面板 portal 到 `document.body`，避免 `.workspace-leaf` 的
+  `contain: strict` 让 `position: fixed` 相对 leaf 定位。
+- 入口按设备缩放：手机 48px、iPad 60px、iPad Pro 72px。
+
+### 选择与阅读
+
+- 课程句子的英文/中文、听写结果的答案和 diff、小EI 的回答可以选中复制；按钮和
+  控件保持不可选。
+
+### 文档
+
+- README 重写为中文用户文档，增加头图、徽章和界面截图；开发、发布和架构内容拆到
+  `docs/DEVELOPING.md`，并补上小EI 的实现说明。
+
+### 听写
 
 ### 听写
 

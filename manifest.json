@@ -1,9 +1,9 @@
 {
   "id": "echo-loop",
   "name": "Echo Loop",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "minAppVersion": "1.7.2",
-  "description": "Build audio-first lessons from a script or recording, then practice them in an echo-and-repeat loop.",
+  "description": "把文稿或录音做成英语音频课程，再用回声跟读的方式逐句练习。",
   "author": "yuhang-dong",
   "authorUrl": "https://github.com/yuhang-dong",
   "isDesktopOnly": false

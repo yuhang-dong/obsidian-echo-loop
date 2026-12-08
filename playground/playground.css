@@ -17,3 +17,39 @@
   color: var(--text-muted);
   font-size: 0.8em;
 }
+
+/* A transformed wrapper makes the fixed panel/bubble position inside the
+   preview instead of the browser window. */
+.pg-ai-frame {
+  position: relative;
+  height: 680px;
+  overflow: hidden;
+  transform: translateZ(0);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--el-radius-lg);
+  background: var(--background-primary);
+}
+
+.pg-ai-backdrop {
+  padding: 24px 20px;
+  max-width: 420px;
+  opacity: 0.6;
+}
+
+.pg-ai-bubble-frame {
+  position: relative;
+  height: 150px;
+  transform: translateZ(0);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--el-radius-lg);
+  background: var(--background-primary);
+}
+
+/* The preview frame is shorter than the browser viewport; the real sheet uses
+   dvh against the window. Size it to the frame so the screenshot is honest. */
+@media (max-width: 600px) {
+  .pg-ai-bubble-frame {
+    height: 190px;
+  }
+}
+

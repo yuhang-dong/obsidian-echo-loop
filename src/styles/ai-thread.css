@@ -1,0 +1,195 @@
+/* 小EI thread and composer: plain text, streaming caret, one input row. */
+
+.el-app .el-ai__log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.el-app .el-ai__empty {
+  margin: auto;
+  max-width: 240px;
+  color: var(--text-muted);
+  font-size: 0.85em;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.el-app .el-ai__empty p {
+  margin: 0;
+}
+
+.el-app .el-ai__msg {
+  margin: 0;
+}
+
+.el-app .el-ai__msg--user {
+  align-self: flex-end;
+  max-width: 85%;
+}
+
+.el-app .el-ai__msg--assistant {
+  align-self: stretch;
+}
+
+.el-app .el-ai__text {
+  margin: 0;
+  font-size: 0.92em;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.el-app .el-ai__msg--user .el-ai__text {
+  white-space: pre-wrap;
+}
+
+.el-app .el-ai__msg--user .el-ai__text {
+  padding: 8px 12px;
+  border-radius: 12px 12px 4px 12px;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.el-app .el-ai__text--md.is-streaming > :last-child::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -0.15em;
+  background: var(--text-muted);
+  animation: el-ai-blink 1s steps(2, start) infinite;
+}
+
+.el-app .el-ai__dots {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px 0;
+}
+
+.el-app .el-ai__dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: el-ai-pulse 1.2s ease-in-out infinite;
+}
+
+.el-app .el-ai__dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.el-app .el-ai__dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes el-ai-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes el-ai-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-app .el-ai__text--md.is-streaming > :last-child::after,
+  .el-app .el-ai__dots span {
+    animation: none;
+  }
+}
+
+.el-app .el-ai__composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+}
+
+.el-app .el-ai__input {
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 44px;
+  max-height: 120px;
+  padding: 11px 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--el-radius);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-family: inherit;
+  font-size: 0.92em;
+  line-height: 1.4;
+  resize: none;
+  overflow-y: auto;
+}
+
+.el-app .el-ai__input:focus {
+  border-color: var(--interactive-accent);
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+}
+
+.el-app .el-ai__input:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.el-app .el-ai__send {
+  box-sizing: border-box;
+  flex: none;
+  min-width: 56px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--interactive-accent);
+  border-radius: var(--el-radius);
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-size: 0.85em;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.el-app .el-ai__send:hover:not(:disabled) {
+  background: var(--interactive-accent-hover);
+  color: var(--text-on-accent);
+}
+
+.el-app .el-ai__send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.el-app .el-ai__retry:focus-visible {
+  outline: 2px solid var(--text-error);
+  outline-offset: 2px;
+}
+
+.el-app .el-ai__send:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+/* iOS zooms the page when a focused field is under 16px. */
+@media (max-width: 600px) {
+  .el-app .el-ai__input {
+    font-size: 16px;
+  }
+}

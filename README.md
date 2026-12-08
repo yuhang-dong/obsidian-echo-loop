@@ -1,267 +1,171 @@
-# Echo Loop (Obsidian runtime)
+<p align="center">
+  <img src="docs/assets/hero.svg" alt="Echo Loop：把文稿或录音，变成可以跟读、听写的英语课" width="100%">
+</p>
 
-An own app that borrows Obsidian's shell: Obsidian supplies the Mac/iPad/iPhone
-runtime, the WebView and vault sync; everything inside the leaf — navigation,
-library, creation, review, practice, settings — is ours. This is not a
-note-taking plugin and does not follow Obsidian's note conventions on purpose.
+<p align="center">
+  <a href="https://github.com/yuhang-dong/obsidian-echo-loop/releases"><img alt="最新版本" src="https://img.shields.io/github/v/release/yuhang-dong/obsidian-echo-loop?style=flat-square&amp;color=7C3AED"></a>
+  <a href="https://obsidian.md/plugins?id=echo-loop"><img alt="Obsidian 社区插件" src="https://img.shields.io/badge/Obsidian-%E7%A4%BE%E5%8C%BA%E6%8F%92%E4%BB%B6-7C3AED?style=flat-square"></a>
+  <img alt="需要 Obsidian 1.7.2+" src="https://img.shields.io/badge/Obsidian-1.7.2%2B-7C3AED?style=flat-square">
+  <img alt="macOS / iPad / iPhone" src="https://img.shields.io/badge/macOS%20%7C%20iPad%20%7C%20iPhone-4B5563?style=flat-square">
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2EA043?style=flat-square"></a>
+</p>
 
-> **Rename note:** the plugin is now `echo-loop` / Echo Loop. The vault
-> data folder stays `EnglishLearning/` and the keychain entry keeps its old id,
-> so courses and API keys survive. Remove the old
-> `.obsidian/plugins/english-learning/` folder after installing the new one.
+Echo Loop 是跑在 Obsidian 里的英语学习应用。给它一段文稿、一段录音，或者两者一起，
+它会做成一条带逐句时间轴的课程；你在波形上核对，再用听写和即时纠错把它练熟。
+旁边还有一个随时能问的学习助手「小EI」。
 
-## What works
+它不是笔记插件，也不会往你的笔记里写东西——课程、录音和练习记录都放在单独的
+`EnglishLearning/` 文件夹里。
 
-- **Create a lesson from a script, an MP3, or both.**
-  - Script only: the LLM detects one speaker or a dialogue, splits and translates
-    the script, picks Kokoro voices, and the app synthesizes one lesson track
-    with exact per-sentence timings.
-  - MP3 only: Whisper produces word-level timestamps, the app groups them into
-    sentences, then snaps each boundary to the nearest speech onset/offset within
-    ±1 s using short-time RMS energy and zero-crossing rate; the LLM cleans and
-    translates each one.
-  - MP3 + script: Whisper still supplies the timestamps (already waveform-refined),
-    but the script is the authority. The LLM aligns each script sentence to
-    timestamped ASR segments; a deterministic token-alignment fallback fills
-    anything the model cannot match.
-- **Confirm on a waveform, not a form.** Every sentence shows its range and a
-  range-play button; "调整时间" opens a waveform with one second of context on
-  each side. Drag the two handles, tap the waveform to move the nearest edge, or
-  use arrow keys. Precise numeric fields stay in a disclosure as the non-drag
-  fallback. Only the open sentence renders a canvas, so long lessons stay fast.
-- **Study, then choose a practice.** Opening a saved lesson lands on a read-only
-  lesson detail: full English, Chinese, per-sentence range play, and whole-lesson
-  play. Under the guide, a practice list shows every available mode with its
-  progress; dictation is the first mode. Starting one returns to this detail
-  instead of the library, and leaving mid-practice keeps a sentence cursor.
-- **Edit a saved lesson.** The detail page has an edit entry for the sources:
-  replace or remove the recording, rewrite the script, then re-transcribe,
-  re-align, or re-synthesize depending on what remains. A sentence-only editor
-  reuses the confirmation page to fix sentences, translations and timestamps
-  without regenerating audio.
-- **Dictation, one sentence per card**: Chinese prompt (or audio range), type
-  the sentence or speak it; a local Whisper pass **appends** to the editable
-  answer instead of replacing it. Each sentence keeps its own draft, so previous
-  and next never throw away an answer, and the same sentence can be edited and
-  checked as many times as needed (word-level diff and accuracy update each
-  time; the best score stays visible).
-- **Listen at your pace.** Replay the sentence from the card, with 0.5×, 0.75×,
-  1× or 1.25× playback. The speed is a per-device practice preference, so it
-  survives sentence changes and restarts without touching the synced config.
-- **Phone and desktop get different layouts.** Desktop centers the card; on a
-  phone the card fills the width and its actions stay in a sticky row above the
-  keyboard. Arrow keys move between sentences and `R` replays when focus is
-  outside the answer box.
-- **Replay without leaving the answer box.** The phone action row is sticky and
-  (when the sentence has audio) starts with a `↻` replay button, so it sits next
-  to the keyboard while typing. `Replay sentence`, `Previous sentence` and `Next sentence` are also
-  registered commands for hardware keyboards, desktop hotkeys and the command
-  palette. Obsidian's own mobile toolbar only appears while its Markdown editor
-  has focus, so a custom view cannot place a button there.
-- **Resume a practice.** The cursor is saved per practice kind, so the detail
-  row offers "继续" at the next sentence to present. Editing the English text
-  invalidates a stale cursor instead of resuming into different content. Every
-  full pass through the last sentence increments the row's "完成 N 次" count;
-  the "完成" button just returns, so leaving after the last answer still counts.
-- **No stray page panning or grey buttons.** The app opts out of Obsidian's
-  workspace swipe with `data-ignore-swipe` and also hides horizontal overflow,
-  so text selection, caret dragging and the waveform sliders keep working.
-  Buttons use accent-tinted hover/press states with a visible accent focus ring
-  instead of Obsidian's grey tap highlight.
-- Attempts are appended to a per-lesson JSONL file with their practice kind and
-  run id; the detail page derives each mode's progress from that log.
-- **Set up once, without hunting.** When this device has no API key, the library
-  replaces its empty state with a setup card and the create form repeats a short
-  version; both open this plugin's settings tab directly. The key does not sync,
-  so a device with existing lessons gets a different explanation instead of
-  being treated as a new user. Settings → About adds a copyable diagnostic
-  snapshot (version, platform, connection, cache state) with no key or vault path.
-- Settings → Echo Loop: API key / Base URL / Model with a connection
-  test; Whisper model selection (Tiny through Large v3 Turbo), a WASM or WebGPU
-  backend, and model download; Kokoro voice selection, a WASM or WebGPU backend,
-  and model download. Models are cached per device, never written to the vault.
-  WebGPU ASR uses fp16 weights; WebGPU Kokoro uses fp32 and validates a probe
-  sentence before use. Both fall back to WASM when the adapter, a kernel, or the
-  probe fails.
+| 🎧 做课 | 🌊 校对 | ✍️ 练习 |
+| :---: | :---: | :---: |
+| 文稿、MP3，或两者一起 | 波形拖动 + 精确到秒 | 听写、逐词纠错、断点续练 |
 
-## Data (inside the vault, so it syncs)
+它适合这样的你：
 
-```
-EnglishLearning/
-  config.json                 endpoint, models and voice — safe to sync
-  lessons/<id>.json           lesson truth: sentences + timings
-  media/<id>.<ext>            uploaded MP3 or synthesized WAV
-  practice/<id>.jsonl         append-only attempts
-  practice/<id>.runs.json     resume cursor + completed full passes
-```
+- 有英文播客、课本音频或自己录的音，想逐句精听；
+- 有英文文稿，想要一条时间点准确的跟读音频；
+- 想用听写和即时反馈练习，而不是只看一遍。
 
-Generated audio is stored as WAV because the app has no MP3 encoder dependency;
-the browser can play it directly and the timings are exact. Uploaded recordings
-keep their original format. The folder name predates the Echo Loop rename and
-is kept so existing vaults do not have to migrate.
+## 安装
 
-`config.json` is the synced copy. A device-local mirror in webview storage keeps
-the non-secret settings (including the chosen Whisper model and speech backend)
-across plugin reloads and short iCloud read gaps; the newer copy wins and the
-mirror never contains the API key. Practice progress is still file state, so two
-devices practising the same lesson concurrently can overwrite each other; the
-pilot documents this rather than pretending to merge.
+Echo Loop 已经上架 Obsidian 社区插件市场。
 
-**The API key never enters the vault.** It goes to Obsidian's `SecretStorage`
-(OS keychain: macOS Keychain, Windows Credential Manager, libsecret) when the
-build provides it (Obsidian 1.11.4+), otherwise to per-device webview
-`localStorage` — in both cases outside the vault. The trade-off is that the key
-does not sync: enter it once per device. 0.1.0 wrote the key into
-`config.json`; on load it is moved to the keychain and erased from the file.
+1. 打开 **设置 → 第三方插件（Community plugins）→ 浏览（Browse）**。
+2. 搜索 **Echo Loop**，点「安装」，再「启用」。
+3. 点左侧栏的气泡图标打开应用（手机在左侧抽屉里）。
 
-## Model caches
+需要 Obsidian 1.7.2 及以上；macOS、iPad 和 iPhone 都能用。社区市场的版本会自动
+检查更新，但可能比 GitHub 上的试用包稍旧。
 
-Whisper and Kokoro are downloaded from Hugging Face into the webview's Cache
-Storage when first used (the settings page can pre-download them). They are
-per-device and never enter the vault.
+<details>
+<summary><b>手动安装（试用包 / 离线）</b></summary>
 
-Voice answers are recorded in memory only, transcribed by the local Whisper
-model, and discarded. Neither the recording nor its temporary file is written to
-the vault or sent to a server.
+1. 拿到试用包 `echo-loop-<版本>.zip` 并解压。
+2. 在 vault 里新建文件夹 `<vault>/.obsidian/plugins/echo-loop/`，名字必须是
+   `echo-loop`。
+3. 把 `manifest.json`、`main.js`、`styles.css` 放进这个文件夹。
+4. 重启 Obsidian，在「设置 → 第三方插件」里启用 **Echo Loop**。
 
-## Limits (first version)
+更细的步骤——从旧版 `english-learning` 升级、在 iPhone 上放置文件、备份提醒——
+见 [Pilot 试用指南](docs/pilot/README.md)。
 
-- Audio up to 30 minutes, 120 MB.
-- Transcript up to 12,000 characters; one lesson holds up to 120 script
-  sentences or 250 ASR segments; longer input is rejected with a message instead
-  of being silently truncated.
-- Editing a sentence on a Kokoro-generated lesson updates the subtitle and
-  practice text, but does not re-synthesize the audio. Uploaded-audio lessons
-  are unaffected because the recording is the source.
-- MP3 + script sentences that are not present in the recording receive
-  interpolated timings so they remain playable; the review page lets the user
-  correct them.
-- Waveform refinement only moves a boundary when there is a local silence↔speech
-  transition within ±1 s. Continuous speech, music, or heavy noise keeps
-  Whisper's boundary; drag the waveform to adjust it manually.
-- Practice runs and counters are plain vault files. Two devices practising the
-  same lesson concurrently can lose one side's progress; there is no merge.
-- Voice answers are capped at 30 seconds and depend on local Whisper accuracy;
-  the transcript stays editable before checking. Webviews without
-  `MediaRecorder` fall back to typing.
-- Deleting a lesson removes its JSON, media, attempts and run file immediately.
+</details>
 
-## Install (Pilot, manual)
+## 第一次使用
 
-Pilot builds are packaged locally; there is no community-store listing yet.
-The tester guide is [docs/pilot/README.md](docs/pilot/README.md).
+打开 **设置 → Echo Loop**：
 
-```bash
-npm install
-npm run release          # check + build → .release/echo-loop-<version>.zip
-```
+1. 填 **API key**。默认是 DeepSeek，也可以换成任意 OpenAI 兼容服务。
+   密钥存进系统钥匙串（旧版 Obsidian 存本机），不写进 vault，也不同步——
+   每台设备填一次。
+2. 点 **测试连接**，确认 key、Base URL 和模型名能通。
+3. **Whisper 和 Kokoro** 可以现在下载，也可以等第一次建课时自动下载。
+   默认模型约 80MB + 92MB，只存本机，可以在同一页删除。
 
-The zip contains `manifest.json`, `main.js`, `styles.css`, `LICENSE` and `PILOT-README.md`.
-Extract the three plugin files into:
+没有 API key 也能打开已有课程、播放和听写；只是不能新建课程或问小EI。
 
-```
-<vault>/.obsidian/plugins/echo-loop/
-```
+## 做一节课
 
-The folder name must be `echo-loop` (it matches `manifest.json`'s id).
-Reload Obsidian (or toggle the plugin off/on) and click the speech-bubble ribbon
-icon. The manifest requires Obsidian 1.7.2+ (`workspace.revealLeaf`); the OS
-keychain path activates on 1.11.4+ and older builds fall back to per-device
-webview storage. To build without packaging, `npm run build` emits `main.js` and
-`styles.css`; `npm run release` is the only supported pilot artifact because it
-also checks the version pair, the manifest flags and the absence of a source map.
+课程库 → 新建课程，三种来源都支持：
 
-## Release (GitHub Actions)
+- **只有文稿**：自动判断是单人还是对话，切句、翻译，选好音色后合成一整条课程音频。
+- **只有 MP3**：自动识别每句话的起止时间，清理文本并翻译。
+- **MP3 + 文稿**：以文稿为准，把每句对到录音的时间点上；录音里没有的句子会保留
+  可播放的估算时间，留到校对页修正。
 
-The plugin lives at `yuhang-dong/obsidian-echo-loop`. Pushing a tag that
-matches `manifest.json` runs `.github/workflows/release.yml`: it repeats the
-check and production build, validates the package, attests `main.js` and
-`styles.css`, and opens a **draft** GitHub release with the three plugin files
-and the pilot zip. `npm run release` remains the local/offline equivalent.
+标题可以留空，会自动生成。
 
-```bash
-git tag 0.6.1
-git push origin 0.6.1
-```
+## 校对
 
-For later versions, `npm version patch` (or `minor`/`major`) bumps
-`package.json`, `manifest.json`, `versions.json` and the pilot guide version
-together; the tag must equal the manifest version, optionally prefixed with `v`.
-Publish the draft only after
-[docs/pilot/release-checklist.md](docs/pilot/release-checklist.md) passes.
+生成后进入校对页：每句显示英文、中文和时间范围。
 
-## Develop
+- 点「调整时间」打开波形，左右各留 1 秒上下文；
+- 拖动两个手柄、点波形移动最近的边界，或用方向键微调；
+- 不习惯拖动时，展开「精确值（秒）」直接改数字；
+- 确认无误后保存。
 
-```bash
-./scripts/dev.sh                              # watch + copy into the default vault
-VAULT="/path/to/vault" ./scripts/dev.sh       # another vault
-npm run dev                                   # build only, no vault copy
-npm run check                                 # typecheck + size guard + logic tests
-npm run release                               # check + production build + pilot zip
-npm run preview                               # playground → .preview/preview-light.png
-npm run preview -- --theme dark --width 390   # dark, 390px CSS viewport
-```
+只有展开的那一句会渲染波形，长课也不会卡。
 
-`playground/` renders the app's real class names and real `styles.css` against a
-copy of Obsidian's `button:not(.clickable-icon)` preflight. Chrome headless
-clamps windows to 500px on macOS, so the page is mounted in an iframe of exactly
-`--width`; the screenshot width may exceed it when `--width` is below 500.
+## 学习与练习
 
-With `VAULT` set, every successful build is copied to
-`<vault>/.obsidian/plugins/echo-loop/` and an empty `.hotreload` marker is
-written. Install [pjeby/hot-reload](https://github.com/pjeby/hot-reload) in that
-vault and saves take effect without reloading Obsidian. `scripts/deploy.sh`
-writes the same marker; pass `--no-hotreload` to skip it.
+打开已保存的课程，会先看到完整英文、中文和逐句/整课播放。
 
-> Writing to an iCloud vault on every save causes sync churn. For hot reload,
-> prefer a local test vault; use the iCloud vault for device checks.
+听写是目前的第一种练习，一句一张卡：
 
-> npm on this machine has a root-owned cache; installs need
-> `npm i --cache ./.npm-cache` if `npm i` fails with `EPERM`.
+- 有音频时听音，没有音频时看中文提示；
+- 输入句子，或点麦克风按钮口述；本机 Whisper 转写只**追加**到答案末尾，
+  不会覆盖已经打好的内容；
+- Enter 检查，看正确率和逐词差异；之后还可以继续改、再检查；
+- 每句的草稿都会保留，上一句/下一句不会丢答案；
+- 语速 0.5×–1.25×，跟着设备走，重启后还在；
+- 离开后再回来，会从上次那一句继续。
 
-## Deliberately missing (next)
+<p align="center">
+  <img src="docs/assets/practice.png" alt="听写界面：一句一张卡，检查后显示正确率和逐词差异" width="100%">
+  <br>
+  <sub>听写：一句一卡，检查后逐词纠错</sub>
+</p>
 
-- Re-synthesizing Kokoro audio after the user edits a sentence.
-- MP3 encoding for generated lessons (WAV today).
-- Sync-conflict behaviour and a full first-run wizard; the pilot only adds a
-  missing-key setup card with a settings shortcut.
-- Splitting a very long upload in one flow instead of asking the user to split it.
+## 问小EI
 
-## Layout
+右下角的圆形入口，点开就能问英语问题：
 
-```
-src/main.ts                    plugin entry: view, ribbon, settings tab
-src/view.tsx                   ItemView that mounts the React app
-src/app/App.tsx                library + create + review + practice routing
-src/app/Library.tsx            course library page
-src/app/library/               course table and per-row delete confirmation
-src/app/create/                source form, processing progress, orchestration
-src/app/setup/                 missing-key setup card and API-key subscription
-src/app/practice/              sentence card, speed control, run state, voice input
-src/app/practice/voice/        microphone capture, local Whisper input, state hook
-src/app/lesson/                study page and read-only lesson rows
-src/app/edit/                  source editing and reloading a lesson for review
-src/app/review/                confirmation list, timestamp fields, save
-src/core/create/               LLM plans, normalization, deterministic alignment
-src/core/asr/                  Whisper word grouping
-src/core/audio/                WAV encoding, TTS clip mixing, extensions
-src/platform/store.ts           vault JSON / JSONL / media storage
-src/platform/secrets.ts         keychain / per-device key storage
-src/core/diff.ts               token-level diff and accuracy
-src/core/split.ts              deterministic sentence split
-src/platform/llm.ts            requestUrl + JSON-mode chat
-src/platform/speech/           ASR/TTS worker clients, dictation transcriber, cache helpers
-src/platform/audio/decode.ts   decode to 16 kHz mono PCM
-src/workers/                   embedded Whisper/Kokoro workers
-src/settings/                  Obsidian settings pane, including About diagnostics
-src/styles/                    tokens, base, layout, components, practice, sentence card, result, voice, …
-docs/pilot/                    tester guide and release checklist
-.github/workflows/             CI checks and tag-triggered draft releases
-scripts/release.mjs            local pilot zip + version/manifest validation
-version-bump.mjs               npm version → manifest + versions + pilot guide
-versions.json                  plugin version → minAppVersion
-```
+- 回答流式出现，支持 Markdown（列表、行内代码、代码块、引用、表格）；
+- 可以随时停止或重试；
+- 它看不到你正在看的课程或句子，需要上下文时把句子贴进去；
+- 对话只存在当前会话里，关掉就清空，不会写进 vault。
 
-## License
+<p align="center">
+  <img src="docs/assets/ai.png" alt="小EI 对话面板" width="420">
+  <br>
+  <sub>小EI：随时问，回答流式出现</sub>
+</p>
 
-MIT — see [LICENSE](LICENSE).
+## 数据与隐私
+
+- 课程、录音、练习记录都在 vault 的 `EnglishLearning/` 里，会随 vault 同步。
+- API key 存在系统钥匙串或本机存储，不进 vault、不同步。
+- Whisper / Kokoro 模型缓存在本机，不进 vault。
+- 录音只在内存里，由本机 Whisper 转写后丢弃，不上传。
+- 小EI 的请求直接发给你配置的模型服务（比如 DeepSeek），不经过任何中转服务器；
+  对话不落盘。
+
+## 限制
+
+- 音频最长 30 分钟、120MB；文稿最长 12,000 字符，一课最多 120 句文稿或
+  250 个识别片段。
+- 修改句子不会重新合成 Kokoro 音频，只更新字幕和练习文本。
+- 口述答案最长 30 秒，准确率取决于本机 Whisper。
+- 两台设备同时练同一课，进度可能互相覆盖；建议一次只在一台设备上练。
+- 删除课程会立即删除它的 JSON、音频和练习记录，不可撤销。
+
+## 常见问题
+
+**没有 API key 能用吗？**
+能打开已有课程、播放和听写；新建课程、重新生成音频和问小EI需要 key。
+
+**第一次为什么下载这么久？**
+Whisper 和 Kokoro 要下载到本机（约 80MB + 92MB），之后转写和合成都在本地跑。
+建议在 Wi-Fi 下完成。
+
+**可以离线吗？**
+模型下载好之后，播放和听写可以离线；建课（切句、翻译）和问小EI需要网络。
+
+**为什么生成的音频是 WAV？**
+应用没有 MP3 编码依赖，WAV 能直接播放，时间点也精确。
+
+**为什么小EI 不知道我在看哪一句？**
+当前版本不会读取页面内容；把句子贴进对话框里，它就能讲解。
+
+**两台设备进度不一致？**
+练习进度是普通文件，没有合并逻辑；同时练同一课可能丢一边的进度。
+
+## 开发者
+
+构建、发布、架构、目录结构和数据格式见 [docs/DEVELOPING.md](docs/DEVELOPING.md)；
+代码约定见 [AGENTS.md](AGENTS.md)。
+
+## 许可证
+
+MIT — 见 [LICENSE](LICENSE)。

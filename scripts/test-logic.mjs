@@ -39,6 +39,11 @@ for (const file of tests) {
     target: 'node22',
     outfile,
     external: ['node:*'],
+    // AI SDK (via @vercel/oidc) uses CommonJS `require` for Node builtins in
+    // its Node entry; give the ESM bundle a real `require` instead of failing.
+    banner: {
+      js: "import { createRequire as __createRequire } from 'node:module'\nconst require = __createRequire(import.meta.url)",
+    },
     logLevel: 'silent',
   })
   execFileSync(process.execPath, [outfile], { stdio: 'inherit' })

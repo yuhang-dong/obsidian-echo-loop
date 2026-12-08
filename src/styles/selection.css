@@ -1,0 +1,12 @@
+/* Obsidian sets `body { user-select: none }` for its chrome; editors opt back
+   in, plugin views do not. Reading surfaces opt in so learners can copy a
+   sentence, its translation and the corrections. Controls are left out on
+   purpose, so dragging across a row never selects button labels. */
+.el-app .el-study__en,
+.el-app .el-study__zh,
+.el-app .el-result,
+.el-app .el-prompt,
+.el-app .el-ai__text {
+  -webkit-user-select: text;
+  user-select: text;
+}

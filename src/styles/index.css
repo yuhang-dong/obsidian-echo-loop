@@ -12,3 +12,8 @@
 @import './trim.css';
 @import './lesson.css';
 @import './courses.css';
+@import './ai.css';
+@import './ai-thread.css';
+@import './ai-markdown.css';
+@import './selection.css';
+@import './safe-area.css';
