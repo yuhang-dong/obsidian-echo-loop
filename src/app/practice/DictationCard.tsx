@@ -1,6 +1,7 @@
 import * as React from 'react'
 import type { Config, Sentence } from '../../types'
 import type { DictationDraft } from './dictationState'
+import { DictationActions } from './DictationActions'
 import { DictationAnswer } from './DictationAnswer'
 import { DictationResult } from './DictationResult'
 import { SpeedControl } from './SpeedControl'
@@ -133,48 +134,22 @@ export function DictationCard({
             : '← → 切换句子。'}
         </span>
         <span className="el-sentence-card__shortcut--mobile">
-          {hasAudio ? '键盘打开时用底部「↻」重播。' : '用底部的上一句/下一句切换。'}
+          {hasAudio ? '键盘打开时，底部的 ↻ 重播不会收起键盘。' : '用底部的上一句/下一句切换。'}
         </span>
       </p>
 
-      <div className="el-sentence-card__actions">
-        {hasAudio && (
-          <button
-            type="button"
-            className="el-btn el-btn--ghost el-sentence-card__replay"
-            aria-label="重播本句"
-            title="重播本句"
-            onClick={onPlay}
-          >
-            <span aria-hidden="true">↻</span>
-          </button>
-        )}
-        <button
-          type="button"
-          className="el-btn el-btn--ghost el-sentence-card__prev"
-          disabled={!canPrev}
-          onClick={onPrev}
-        >
-          ← 上一句
-        </button>
-        <div className="el-sentence-card__primary">
-          <button
-            type="button"
-            className={checked ? 'el-btn' : 'el-btn el-btn--primary'}
-            disabled={draft.input.trim() === ''}
-            onClick={onCheck}
-          >
-            {draft.checks > 0 ? '再检查' : '检查'}
-          </button>
-          <button
-            type="button"
-            className={checked ? 'el-btn el-btn--primary' : 'el-btn'}
-            onClick={onNext}
-          >
-            {isLast ? '完成' : '下一句 →'}
-          </button>
-        </div>
-      </div>
+      <DictationActions
+        inputRef={inputRef}
+        hasAudio={hasAudio}
+        canPrev={canPrev}
+        canCheck={draft.input.trim() !== ''}
+        isLast={isLast}
+        checks={draft.checks}
+        onPlay={onPlay}
+        onPrev={onPrev}
+        onCheck={onCheck}
+        onNext={onNext}
+      />
     </article>
   )
 }

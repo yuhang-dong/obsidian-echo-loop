@@ -1,30 +1,38 @@
-/* Obsidian's floating mobile navbar is fixed over the bottom of the view, so
-   plugin content and the 小EI sheet would sit behind it. Reserve its height
-   (plus the home-indicator inset) for phones; tablets hide the navbar. */
-body.is-phone.is-floating-nav,
-body.is-phone.auto-full-screen {
-  --el-nav-clearance: calc(
-    var(--navbar-height, 0px) + var(--navbar-bottom-offset, env(safe-area-inset-bottom))
-  );
+/* Obsidian's floating mobile navbar is drawn over the bottom of the view and
+   rides up with the keyboard, so its own variables cannot be trusted for
+   clearance. `useMobileInsets` measures the bar and publishes two numbers on
+   the root (see `docs/design/mobile-insets.md`); env() is the first frame. */
+:root {
+  --el-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --el-keyboard-height: 0px;
 }
 
-body.is-phone .el-app {
-  --el-safe-bottom: max(env(safe-area-inset-bottom), var(--el-nav-clearance, 0px));
+/* Takes env(safe-area-inset-bottom) as its height, so the home indicator is
+   measured by layout instead of parsed out of Obsidian's CSS. */
+.el-inset-probe {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: env(safe-area-inset-bottom, 0px);
+  visibility: hidden;
+  pointer-events: none;
 }
 
 body.is-phone .el-page {
   padding-bottom: calc(40px + var(--el-safe-bottom));
 }
 
+/* The launcher clears the bottom edge, the keyboard, and the sheet when open. */
 body.is-phone .el-app .el-ai__bubble {
-  bottom: calc(var(--el-safe-bottom) + 16px);
+  bottom: calc(var(--el-safe-bottom) + var(--el-keyboard-height) + 16px);
 }
 
-/* On a practice sentence the sticky action row sits above the bottom edge. */
+/* On a practice sentence the docked action row owns the bottom edge. */
 body.is-phone .el-app.el-ai-portal.is-raised .el-ai__bubble {
-  bottom: calc(var(--el-safe-bottom) + 88px);
+  bottom: calc(var(--el-safe-bottom) + var(--el-keyboard-height) + 88px);
 }
 
 body.is-phone .el-sentence-card__actions {
-  bottom: var(--el-safe-bottom);
+  bottom: calc(var(--el-safe-bottom) + 6px);
 }

@@ -11,6 +11,7 @@ import { EditLesson } from './edit/EditLesson'
 import { LessonDetail } from './lesson/LessonDetail'
 import { ReviewLesson } from './review/ReviewLesson'
 import { useHasApiKey } from './setup/useHasApiKey'
+import { useMobileInsets } from './useMobileInsets'
 import { AiHost } from './ai/AiHost'
 
 interface Props {
@@ -36,6 +37,9 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const hasApiKey = useHasApiKey(getApiKey, subscribeApiKey)
+  // Publishes --el-safe-bottom / --el-keyboard-height for the whole app,
+  // including the body-portaled 小EI panel.
+  useMobileInsets()
 
   const refresh = useCallback(async () => {
     setLoading(true)

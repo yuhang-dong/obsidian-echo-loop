@@ -57,9 +57,10 @@
 - 手机上打开面板不自动 focus，避免键盘立刻弹出、sheet 在用户看清之前就变形；
   点输入框再弹键盘；
 - 顶部只留标题和关闭按钮，副标题在手机上隐藏，减少 chrome；
-- Obsidian 的浮动底部导航栏会盖住插件内容：`body.is-phone` 下按
-  `--navbar-height + --navbar-bottom-offset` 预留底部空间，页面 padding、练习的
-  sticky 操作行、入口和 sheet 都整体上移（`src/styles/safe-area.css`）；
+- Obsidian 的浮动底部导航栏会盖住插件内容：`useMobileInsets` 实测导航栏的覆盖量并
+  写成 `--el-safe-bottom` / `--el-keyboard-height`，页面 padding、练习的 sticky
+  操作行、入口和 sheet 都整体上移（`src/styles/safe-area.css`；为什么不能用
+  `--navbar-height` 推算见 `docs/design/mobile-insets.md`）；
 - 入口按设备缩放：手机/触屏小设备 48px，iPad 竖屏 56px，iPad Pro 级宽度 64px，
   桌面保持 48px（`@media (pointer: coarse) and (min-width: …)`）。
 

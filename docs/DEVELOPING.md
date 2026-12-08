@@ -132,9 +132,16 @@ API key 绝不写进 vault：
 - 手机上的键盘由 Obsidian 叠加，并写入 `--keyboard-height`；面板用
   `usePanelViewport` 读这个变量（叠加 `visualViewport` 兜底）把半屏 sheet 抬到
   键盘上方，`max-height` 由可见高度限制。手机上不自动 focus，点输入框才弹键盘。
-- 手机上的浮动底部导航栏用 `--navbar-height + --navbar-bottom-offset` 预留：
-  `src/styles/safe-area.css` 调整页面 padding、练习 sticky 行和入口，面板的
-  `usePanelViewport` 也把这段高度算进关闭键盘时的底部偏移。
+- 手机上的浮动底部导航栏不能按 `--navbar-height` 推算：那条栏会跟着键盘上移，变量在
+  键盘打开时把键盘高度也算了进去。`src/app/mobileInsets.ts` 改为实测
+  `.mobile-navbar` 相对 `.workspace-split.mod-root` 的覆盖量，`useMobileInsets`
+  把结果写成 `--el-safe-bottom` / `--el-keyboard-height`，`src/styles/safe-area.css`
+  只消费这两个值，调整页面 padding、练习 sticky 行、入口和面板偏移。规则是键盘收起时
+  留 `max(安全区, 导航栏)`，键盘打开时只留导航栏真正盖在键盘上方的那一段。详见
+  `docs/design/mobile-insets.md`。
+- 练习页底部操作行按钮在 `pointerdown` 里 `preventDefault()`，拒绝焦点从答案框被
+  夺走：iOS 上点按钮会收起键盘，听写中途点 `↻` 重播就写不下去了。答案框本来没有
+  焦点时点击不会补 focus，避免"点下一句"无故弹键盘。
 - 入口和面板通过 `createPortal` 挂到 `document.body`：`.workspace-leaf` 的
   `contain: strict` 会让 `position: fixed` 相对 leaf 定位，而 leaf 的高度已经扣掉了
   键盘，继续叠加键盘偏移会推过头。portal 之后 fixed 重新相对视口。
