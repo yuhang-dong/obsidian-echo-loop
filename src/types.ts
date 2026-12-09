@@ -38,7 +38,7 @@ export interface Lesson {
 }
 
 /** Practice modes a lesson offers; each mode files its attempts under this id. */
-export type PracticeKind = 'dictation'
+export type PracticeKind = 'dictation' | 'translate'
 
 export interface AttemptBase {
   kind: PracticeKind
@@ -57,8 +57,33 @@ export interface DictationAttempt extends AttemptBase {
   revealed?: boolean
 }
 
+export type TranslateVerdict = 'pass' | 'needs_work'
+
+/** The model only reports these two kinds of problem; see translate-practice.md. */
+export interface TranslateIssue {
+  type: 'grammar' | 'meaning'
+  /** The fragment of the learner's own sentence the note is about. */
+  quote: string
+  problem: string
+  fix: string
+}
+
+/**
+ * 中译英: the prompt is the Chinese sentence, the answer is the English one.
+ * Graded by the model for grammar and coverage, never for matching the key.
+ */
+export interface TranslateAttempt extends AttemptBase {
+  kind: 'translate'
+  input: string
+  verdict: TranslateVerdict
+  issues: TranslateIssue[]
+  /** The learner's own sentence with the smallest fix applied. */
+  corrected?: string
+  summary?: string
+}
+
 /** Everything stored for a finished sentence; new modes add a variant above. */
-export type Attempt = DictationAttempt
+export type Attempt = DictationAttempt | TranslateAttempt
 
 /**
  * A resumable pass through a lesson. `cursor` is the next sentence to present,

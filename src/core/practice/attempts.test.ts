@@ -22,8 +22,10 @@ test('reads a current attempt that already carries its kind', () => {
 })
 
 test('keeps the revealed flag only when it is true', () => {
-  assert.equal(parseAttempt({ ...legacy, revealed: true })?.revealed, true)
-  assert.equal(parseAttempt({ ...legacy, revealed: false })?.revealed, undefined)
+  const revealed = parseAttempt({ ...legacy, revealed: true })
+  assert.equal(revealed?.kind === 'dictation' && revealed.revealed, true)
+  const hidden = parseAttempt({ ...legacy, revealed: false })
+  assert.equal(hidden?.kind === 'dictation' && hidden.revealed, undefined)
 })
 
 test('rejects unknown practice kinds instead of relabelling them', () => {
@@ -48,5 +50,41 @@ test('rejects malformed records', () => {
 
 test('tolerates a missing ops array', () => {
   const attempt = parseAttempt({ at: legacy.at, index: 0, input: '', accuracy: 0 })
-  assert.deepEqual(attempt?.ops, [])
+  assert.equal(attempt?.kind, 'dictation')
+  if (attempt?.kind !== 'dictation') return
+  assert.deepEqual(attempt.ops, [])
+})
+
+test('reads a translate attempt with its issues', () => {
+  const attempt = parseAttempt({
+    kind: 'translate',
+    at: '2026-12-10T09:00:00.000Z',
+    index: 1,
+    input: 'He walk to school.',
+    verdict: 'needs_work',
+    issues: [{ type: 'grammar', quote: 'he walk', problem: '主谓一致', fix: 'he walks' }],
+    corrected: 'He walks to school.',
+    summary: '主谓一致。',
+  })
+  assert.equal(attempt?.kind, 'translate')
+  if (attempt?.kind !== 'translate') return
+  assert.equal(attempt.verdict, 'needs_work')
+  assert.equal(attempt.issues.length, 1)
+  assert.equal(attempt.corrected, 'He walks to school.')
+})
+
+test('rejects a translate attempt without a verdict', () => {
+  assert.equal(parseAttempt({ kind: 'translate', at: '2026-12-10T09:00:00.000Z', index: 0, input: 'x' }), null)
+})
+
+test('a stored translate pass that lists issues is read as needs_work', () => {
+  const attempt = parseAttempt({
+    kind: 'translate',
+    at: '2026-12-10T09:00:00.000Z',
+    index: 0,
+    input: 'x',
+    verdict: 'pass',
+    issues: [{ type: 'meaning', problem: '漏译', fix: '补一句' }],
+  })
+  assert.equal(attempt?.kind === 'translate' && attempt.verdict, 'needs_work')
 })

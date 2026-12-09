@@ -54,20 +54,27 @@ function parseRun(value: unknown, kind: PracticeKind): PracticeRun | null {
   return run
 }
 
+/** Every kind the app can read back; anything else in the file is ignored. */
+const KINDS: readonly PracticeKind[] = ['dictation', 'translate']
+
 function parseRuns(value: unknown): PracticeRuns {
   if (!isRecord(value)) return {}
   const runs: PracticeRuns = {}
-  const dictation = parseRun(value.dictation, 'dictation')
-  if (dictation !== null) runs.dictation = dictation
+  for (const kind of KINDS) {
+    const run = parseRun(value[kind], kind)
+    if (run !== null) runs[kind] = run
+  }
   return runs
 }
 
 function parseCompleted(value: unknown): PracticeState['completed'] {
   if (!isRecord(value)) return {}
   const completed: PracticeState['completed'] = {}
-  const count = value.dictation
-  if (typeof count === 'number' && Number.isInteger(count) && count >= 0) {
-    completed.dictation = count
+  for (const kind of KINDS) {
+    const count = value[kind]
+    if (typeof count === 'number' && Number.isInteger(count) && count >= 0) {
+      completed[kind] = count
+    }
   }
   return completed
 }

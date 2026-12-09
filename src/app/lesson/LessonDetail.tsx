@@ -126,8 +126,8 @@ export function LessonDetail({ store, lesson, saved, onBack, onEdit, onStart }: 
           <p className="el-study__guide-title">先熟悉，再练习</p>
           <ol className="el-study__steps">
             <li>到「内容」里逐句听、看中文，先建立上下文。</li>
-            <li>准备好后在「练习方式」里开始：听写会隐藏英文，只给中文或音频。</li>
-            <li>提交后查看正确率和差异，再进入下一句。</li>
+            <li>准备好后在「练习方式」里开始：听写只给音频或中文，中译英只给中文。</li>
+            <li>提交后看反馈——听写给正确率和差异，中译英给语法和漏译的批注。</li>
           </ol>
           {!hasAudio && <p className="el-hint">本课没有音频，听写时会用中文提示。</p>}
         </section>

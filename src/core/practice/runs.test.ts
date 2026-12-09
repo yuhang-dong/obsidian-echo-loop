@@ -92,6 +92,26 @@ test('drops malformed fields instead of failing the detail page', () => {
   )
 })
 
+test('keeps a translate run and its count next to the dictation one', () => {
+  const translateRun: PracticeRun = { ...run, id: 'run-2', kind: 'translate' }
+  const state = parsePracticeState({
+    runs: { dictation: run, translate: translateRun },
+    completed: { dictation: 1, translate: 2 },
+  })
+  assert.equal(state.runs.translate?.kind, 'translate')
+  assert.equal(state.runs.translate?.cursor, 1)
+  assert.equal(state.completed.translate, 2)
+  const finished = recordCompletion(state, { ...translateRun, completedAt: completedRun.completedAt })
+  assert.equal(finished.completed.translate, 3)
+})
+
+test('two modes resume from their own cursor', () => {
+  const translateRun: PracticeRun = { ...run, id: 'run-2', kind: 'translate', cursor: 0 }
+  const runs = { dictation: run, translate: translateRun }
+  assert.equal(resumableRun(runs, 'dictation', sentences)?.cursor, 1)
+  assert.equal(resumableRun(runs, 'translate', sentences)?.cursor, 0)
+})
+
 test('resumes an unfinished run against the same script', () => {
   assert.equal(resumableRun({ dictation: run }, 'dictation', sentences)?.cursor, 1)
 })

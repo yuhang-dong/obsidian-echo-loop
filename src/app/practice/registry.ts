@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import type { PracticeKind } from '../../types'
 import { DictationRunner } from './DictationRunner'
+import { TranslateRunner } from './TranslateRunner'
 import type { PracticeRunnerProps } from './types'
 
 /**
@@ -9,4 +10,5 @@ import type { PracticeRunnerProps } from './types'
  */
 export const PRACTICE_RUNNERS: Record<PracticeKind, ComponentType<PracticeRunnerProps>> = {
   dictation: DictationRunner,
+  translate: TranslateRunner,
 }

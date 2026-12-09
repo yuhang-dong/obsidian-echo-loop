@@ -8,6 +8,9 @@ import { PracticeLayout } from './PracticeLayout'
 interface Props {
   store: Store
   getConfig: () => Config
+  getApiKey: () => string
+  hasApiKey: boolean
+  openSettings: () => void
   lesson: Lesson
   kind: PracticeKind
   resume?: PracticeRun
@@ -15,7 +18,17 @@ interface Props {
 }
 
 /** Resolves a practice kind to its runner; blocked content never starts one. */
-export function PracticePage({ store, getConfig, lesson, kind, resume, onBack }: Props) {
+export function PracticePage({
+  store,
+  getConfig,
+  getApiKey,
+  hasApiKey,
+  openSettings,
+  lesson,
+  kind,
+  resume,
+  onBack,
+}: Props) {
   const practice = practiceDefinition(kind)
   const blocked = practice.blockedBy(lesson)
   if (blocked !== null) {
@@ -34,6 +47,9 @@ export function PracticePage({ store, getConfig, lesson, kind, resume, onBack }:
       lesson={lesson}
       store={store}
       getConfig={getConfig}
+      getApiKey={getApiKey}
+      hasApiKey={hasApiKey}
+      openSettings={openSettings}
       practice={practice}
       resume={resume ?? null}
       onBack={onBack}

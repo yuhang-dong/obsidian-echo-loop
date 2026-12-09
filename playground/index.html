@@ -181,6 +181,17 @@
                     </div>
                     <button class="el-btn el-btn--primary">继续</button>
                   </li>
+                  <li class="el-card el-practices__item">
+                    <div class="el-practices__text">
+                      <span class="el-practices__head">
+                        <span class="el-practices__name">中译英</span>
+                        <span class="el-practices__count">完成 1 次</span>
+                      </span>
+                      <span class="el-practices__summary">看中文写英文，提交后由模型只挑语法错误和漏掉的意思。</span>
+                      <span class="el-practices__status">已练 4/12 句 · 上次需修改</span>
+                    </div>
+                    <button class="el-btn">开始</button>
+                  </li>
                 </ul>
               </section>
             </div>
@@ -752,6 +763,64 @@ The streets are still wet.
               <p>白板是空的。把一句老是错的句子贴上来。</p>
               <button type="button" class="el-btn el-btn--primary">贴一张</button>
             </div>
+          </div>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Translate · sentence card</h2>
+          <div class="el-stage">
+            <article class="el-card el-sentence-card" aria-labelledby="pg-tr-counter">
+              <header class="el-sentence-card__head">
+                <p class="el-sentence-card__counter" id="pg-tr-counter">
+                  第 <strong class="el-sentence-card__number">3</strong> 句<span class="el-sentence-card__of"> / 12</span>
+                </p>
+                <div class="el-sentence-card__chips">
+                  <span class="el-chip">已检查 2 次</span>
+                </div>
+              </header>
+
+              <div class="el-progressbar el-progressbar--sentence" role="progressbar" aria-label="中译英进度" aria-valuemin="1" aria-valuemax="12" aria-valuenow="3">
+                <div class="el-progressbar__fill" style="width: 25%"></div>
+              </div>
+
+              <p class="el-prompt el-prompt--zh">他每天走路上学，所以鞋子总是脏的。</p>
+
+              <div class="el-field">
+                <label class="el-field__label" for="pg-tr-answer">用英文写出来</label>
+                <textarea id="pg-tr-answer" class="el-textarea el-answer" rows="3" placeholder="用你自己的写法，不必和某一种译文一致">He walk to school every day, so his shoes are always dirty.</textarea>
+              </div>
+
+              <p class="el-hint">
+                <span class="el-sentence-card__shortcut--desktop">⌘/Ctrl + Enter 检查。写法和参考不一样没关系，只挑语法和漏掉的意思。</span>
+                <span class="el-sentence-card__shortcut--mobile">写法和参考不一样没关系，只挑语法和漏掉的意思。</span>
+              </p>
+
+              <div class="el-result el-translate" role="status" aria-live="polite">
+                <p class="el-translate__verdict el-translate__verdict--work">还需要改一改<span class="el-translate__checks"> · 第 2 次检查</span><span class="el-translate__stale"> · 改过了，再检查一次</span></p>
+                <p class="el-translate__summary">主谓一致有问题；「每天」写成了 every day 没问题，但漏了「走路」这个动作的持续性。</p>
+                <ul class="el-translate__issues">
+                  <li class="el-translate__issue">
+                    <span class="el-translate__tag el-translate__tag--grammar">语法</span>
+                    <span class="el-translate__issue-text"><q class="el-translate__quote">He walk</q>第三人称单数<span class="el-translate__fix"> → He walks</span></span>
+                  </li>
+                  <li class="el-translate__issue">
+                    <span class="el-translate__tag el-translate__tag--meaning">意思</span>
+                    <span class="el-translate__issue-text"><q class="el-translate__quote">so his shoes are always dirty</q>中文说的是鞋子脏的原因，这里把因果写成了并列<span class="el-translate__fix"> → That's why his shoes are always dirty.</span></span>
+                  </li>
+                </ul>
+                <p class="el-translate__corrected"><span class="el-translate__label">最小修改后</span>He walks to school every day, so his shoes are always dirty.</p>
+                <p class="el-translate__key"><span class="el-translate__label">参考写法</span>He walks to school, so his shoes are always dirty.</p>
+              </div>
+
+              <footer class="el-sentence-card__actions">
+                <button type="button" class="el-btn el-btn--ghost">上一句</button>
+                <div class="el-sentence-card__primary">
+                  <button type="button" class="el-btn el-btn--primary">重新检查</button>
+                  <button type="button" class="el-btn">下一句</button>
+                </div>
+              </footer>
+
+            </article>
           </div>
         </section>
 

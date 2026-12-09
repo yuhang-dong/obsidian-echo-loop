@@ -1,0 +1,96 @@
+/* 中译英 feedback: their sentence, the smallest fix, one reference wording.
+   The verdict is a sentence, not a score, so nothing depends on colour. */
+
+.el-app .el-translate {
+  display: grid;
+  gap: 10px;
+}
+
+.el-app .el-translate__verdict {
+  margin: 0;
+  font-size: 0.95em;
+  font-weight: 600;
+}
+
+.el-app .el-translate__verdict--pass {
+  color: var(--text-success);
+}
+
+.el-app .el-translate__verdict--work {
+  color: var(--text-warning);
+}
+
+.el-app .el-translate__checks,
+.el-app .el-translate__stale {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.el-app .el-translate__summary {
+  margin: 0;
+}
+
+.el-app .el-translate__issues {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.el-app .el-translate__issue {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.el-app .el-translate__tag {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: var(--el-radius-sm);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 0.75em;
+}
+
+.el-app .el-translate__tag--meaning {
+  color: var(--text-normal);
+}
+
+.el-app .el-translate__issue-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.el-app .el-translate__quote {
+  margin-right: 6px;
+  font-style: normal;
+  color: var(--text-muted);
+}
+
+.el-app .el-translate__fix {
+  color: var(--text-accent);
+}
+
+.el-app .el-translate__label {
+  margin-right: 8px;
+  color: var(--text-muted);
+  font-size: 0.82em;
+}
+
+.el-app .el-translate__corrected,
+.el-app .el-translate__key {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.el-app .el-translate__setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.el-app .el-translate__setup .el-hint {
+  margin: 0;
+}

@@ -18,6 +18,8 @@ function statusText(summary: PracticeProgress | undefined): string {
   const parts = [`已练 ${summary.attempted}/${summary.total} 句`]
   if (summary.lastAccuracy !== undefined) {
     parts.push(`上次 ${Math.round(summary.lastAccuracy * 100)}%`)
+  } else if (summary.lastVerdict !== undefined) {
+    parts.push(summary.lastVerdict === 'pass' ? '上次通过' : '上次需修改')
   }
   return parts.join(' · ')
 }

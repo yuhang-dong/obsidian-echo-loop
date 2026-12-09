@@ -222,6 +222,21 @@ type PracticeState = {
 不需要改：`App.tsx` 的页面切换结构、课程库、详情页布局、Store 路径、
 删课逻辑。
 
+## 第二个练习：中译英（2026-12-10）
+
+按上面那份清单加第二种练习，实际改动比清单多出三处，记在这里备下次参考：
+
+1. **`PracticeDefinition` 多了 `indices(lesson)`**。中译英只练「有中文翻译」的句子，
+   进度分母必须按这门练习自己的列表算，不能再用课程句数；`summarizePractice` 的
+   第三个参数也从 `total: number` 改成 `indices: readonly number[]`。
+2. **详情页的状态文字按练习分叉**：听写给上次正确率，中译英给「上次通过 / 上次需修改」，
+   因为不存在一个有意义的百分比。
+3. **运行器可能要模型**，所以 `PracticeRunnerProps` 增加了 `getApiKey / hasApiKey /
+   openSettings`；不需要模型的运行器忽略它们就行。
+
+清单里说「不需要改 App.tsx」这点仍然成立：路由和页面切换没动，只是把三个已有的
+props 透传进练习页。判分与提示词见 [translate-practice.md](translate-practice.md)。
+
 ## 迁移步骤（建议顺序）
 
 1. 练习目录 + 可用性纯函数 + 测试（无 UI 变化）。

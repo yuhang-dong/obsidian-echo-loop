@@ -29,7 +29,7 @@ export function usePracticeProgress(store: Store, lesson: Lesson): PracticeProgr
         if (cancelled) return
         setSummaries(
           practiceOptions(lesson).map(({ definition }) =>
-            summarizePractice(definition.kind, attempts, lesson.sentences.length),
+            summarizePractice(definition.kind, attempts, definition.indices(lesson)),
           ),
         )
         setState(loadedState)
