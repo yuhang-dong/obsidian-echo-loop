@@ -10,8 +10,8 @@ interface Props {
   onStop: () => void
 }
 
-/** The composer grows with the text; ai-thread.css caps the height and scrolls. */
-const INPUT_HEIGHT = '--el-ai-input-height'
+/** Applied while the field is collapsed so it can shrink again. */
+const MEASURING = 'is-measuring'
 
 export function AiComposer({ hasKey, streaming, inputRef, onSend, onStop }: Props) {
   const [value, setValue] = useState('')
@@ -20,11 +20,13 @@ export function AiComposer({ hasKey, streaming, inputRef, onSend, onStop }: Prop
   useEffect(() => {
     const input = inputRef.current
     if (input === null) return
-    // The height has to be measured, so it cannot live in styles.css. Write it
-    // as a custom property instead of an inline declaration: the height stays
-    // in one place, and ai-thread.css caps and consumes it.
-    input.style.setProperty(INPUT_HEIGHT, 'auto')
-    input.style.setProperty(INPUT_HEIGHT, `${input.scrollHeight}px`)
+    // The height has to be measured, so it cannot live in styles.css. Collapse
+    // through a class, then publish the result as a custom property with
+    // Obsidian's setter: the review forbids writing inline declarations here.
+    input.classList.add(MEASURING)
+    const height = input.scrollHeight
+    input.classList.remove(MEASURING)
+    input.setCssProps({ '--el-ai-input-height': `${height}px` })
   }, [value, inputRef])
 
   const submit = () => {

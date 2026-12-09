@@ -1,6 +1,6 @@
 {
   "name": "obsidian-echo-loop",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "private": true,
   "type": "module",
   "description": "把文稿或录音做成英语音频课程，再用回声跟读的方式逐句练习。",
@@ -20,6 +20,7 @@
     "typecheck": "tsc --noEmit",
     "check:size": "node scripts/check-size.mjs",
     "test:logic": "node scripts/test-logic.mjs",
+    "review": "node scripts/review.mjs",
     "check": "npm run typecheck && npm run check:size && npm run test:logic",
     "preview": "node scripts/preview.mjs",
     "release": "npm run check && npm run build && node scripts/release.mjs",

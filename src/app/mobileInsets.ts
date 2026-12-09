@@ -42,7 +42,9 @@ export function resolveMobileInsets({ keyboard, safeArea, navbar }: InsetInput):
 
 /** Reads a length-valued custom property in px; `calc()` strings read as 0. */
 export function cssPixels(element: Element, property: string): number {
-  const value = globalThis.getComputedStyle(element).getPropertyValue(property).trim()
+  const view = element.ownerDocument.defaultView
+  if (view === null) return 0
+  const value = view.getComputedStyle(element).getPropertyValue(property).trim()
   const parsed = Number.parseFloat(value)
   return Number.isFinite(parsed) ? parsed : 0
 }

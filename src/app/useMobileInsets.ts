@@ -30,8 +30,8 @@ export function useMobileInsets(): void {
     }
 
     const schedule = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(apply)
+      window.cancelAnimationFrame(frame)
+      frame = window.requestAnimationFrame(apply)
     }
 
     schedule()
@@ -39,7 +39,7 @@ export function useMobileInsets(): void {
 
     return () => {
       stopObserving()
-      cancelAnimationFrame(frame)
+      window.cancelAnimationFrame(frame)
       probe.remove()
       style.removeProperty('--el-safe-bottom')
       style.removeProperty('--el-keyboard-height')

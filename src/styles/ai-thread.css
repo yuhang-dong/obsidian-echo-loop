@@ -142,6 +142,11 @@
   overflow-y: auto;
 }
 
+/* AiComposer collapses the field to measure it, then republishes the height. */
+.el-app .el-ai__input.is-measuring {
+  height: auto;
+}
+
 .el-app .el-ai__input:focus {
   border-color: var(--interactive-accent);
   outline: none;

@@ -73,8 +73,8 @@ export function usePanelViewport(active: boolean): PanelViewport {
     }
 
     const schedule = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(update)
+      window.cancelAnimationFrame(frame)
+      frame = window.requestAnimationFrame(update)
     }
 
     schedule()
@@ -82,7 +82,7 @@ export function usePanelViewport(active: boolean): PanelViewport {
 
     return () => {
       stopObserving()
-      cancelAnimationFrame(frame)
+      window.cancelAnimationFrame(frame)
     }
   }, [active])
 

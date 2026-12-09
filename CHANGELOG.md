@@ -1,5 +1,20 @@
 # 更新日志
 
+## 0.7.3 — 2026-12-09
+
+### 审阅修复（补 0.7.2）
+
+- 0.7.2 把输入框高度改成 `style.setProperty('--el-ai-input-height', …)`，仍会被
+  `obsidianmd/no-static-styles-assignment` 拦下——那条规则连 `setProperty` 一起管。
+  现在改成"加 `is-measuring` 类收起 → 量 `scrollHeight` → 用 `setCssProps` 写回"，
+  CSS 里同时保留 `height: auto` 的测量态和 120px 上限。
+- 新增 `npm run review`：本地跑社区审阅的 `obsidianmd/*` 规则
+  （`eslint-plugin-obsidianmd`），不用等市场退回。工具链装在 `.tools/review`，
+  首次运行自动安装，因为插件用 TypeScript 7，而 typescript-eslint 8 需要 5/6。
+- 动画帧调用统一写成 `window.requestAnimationFrame` / `window.cancelAnimationFrame`，
+  `cssPixels` 改用元素自己的 `defaultView`（`obsidianmd/prefer-window-timers`、
+  `no-global-this`）。
+
 ## 0.7.2 — 2026-12-09
 
 ### 审阅修复

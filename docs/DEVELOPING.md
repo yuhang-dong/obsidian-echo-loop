@@ -147,6 +147,28 @@ API key 绝不写进 vault：
   键盘，继续叠加键盘偏移会推过头。portal 之后 fixed 重新相对视口。
 - 不持久化：消息只在 `useChat` 的内存里，关闭 leaf 即清空。
 
+## 本地跑社区审阅
+
+```bash
+npm run review
+```
+
+社区市场退回的错误（`obsidianmd/no-static-styles-assignment`、
+`obsidianmd/no-unsupported-api` 这类）来自 `eslint-plugin-obsidianmd`，可以本地跑，
+不用等审阅。规则细节：固定值的内联样式算 error——运行时尺寸要用 CSS 自定义属性
++ `setCssProps`（`style.setProperty('--x', …)` 这种直接写在元素上的写法会被拦），
+`no-unsupported-api` 则拿 `manifest.json` 的 `minAppVersion` 和 `obsidian` 里各
+API 的 `@since` 对比。
+
+工具链装在 `.tools/review`（已忽略），不放进 `devDependencies`：插件用 TypeScript 7
+编译，而 7 只有原生编译器、没有 JS API，typescript-eslint 8 又必须配 TypeScript 5/6，
+npm 不允许两者共存。所以 `npm run review` 首次会自己装一套独立的（含自己的
+TypeScript 6），之后复用。
+
+只有 `obsidianmd/*` 结果当审阅门槛，其它 `@typescript-eslint/*` 严格规则只报数量作
+参考。`prefer-active-doc`（`document` → `activeDocument`）这类警告目前保留，因为弹出
+窗口语义需要单独验证。
+
 ## 构建与发布
 
 `npm run release` 会先跑 `check`，再生产构建，最后打包 `.release/echo-loop-<版本>.zip`
