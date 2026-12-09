@@ -94,3 +94,14 @@
 .el-app .el-translate__setup .el-hint {
   margin: 0;
 }
+
+.el-app .el-translate__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.el-app .el-translate__actions .el-hint {
+  margin: 0;
+}

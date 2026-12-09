@@ -8,6 +8,9 @@ interface Props {
   sentence: Sentence
   draft: TranslateDraft
   feedback: TranslateFeedback
+  adding: boolean
+  addError: string
+  onAdd: () => void
 }
 
 /**
@@ -15,7 +18,14 @@ interface Props {
  * one reference wording. Nothing here is a graded score, because the model is
  * judging grammar and coverage rather than a word-by-word match.
  */
-export function TranslateResult({ sentence, draft, feedback }: Props) {
+export function TranslateResult({
+  sentence,
+  draft,
+  feedback,
+  adding,
+  addError,
+  onAdd,
+}: Props) {
   const stale = isStale(draft)
   const corrected = feedback.corrected
   const showCorrected = corrected !== '' && corrected !== draft.checkedInput.trim()
@@ -64,6 +74,25 @@ export function TranslateResult({ sentence, draft, feedback }: Props) {
         <span className="el-translate__label">参考写法</span>
         {sentence.en}
       </p>
+
+      {feedback.verdict === 'needs_work' && (
+        <div className="el-translate__actions">
+          <button
+            type="button"
+            className="el-btn el-btn--ghost"
+            disabled={adding || draft.added}
+            onClick={onAdd}
+          >
+            {draft.added ? '已加入错题本' : adding ? '加入中…' : '加入错题本'}
+          </button>
+          {draft.added && <span className="el-hint">在课程库顶栏的「错题本」里</span>}
+          {addError !== '' && (
+            <span className="el-error" role="alert">
+              {addError}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   )
 }

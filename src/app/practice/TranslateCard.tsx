@@ -12,11 +12,14 @@ interface Props {
   isLast: boolean
   busy: boolean
   error: string
+  adding: boolean
+  addError: string
   hasApiKey: boolean
   inputRef: React.RefObject<HTMLTextAreaElement>
   resultRef: React.RefObject<HTMLDivElement>
   onChange: (value: string) => void
   onCheck: () => void
+  onAddToBoard: () => void
   onPrev: () => void
   onNext: () => void
   onOpenSettings: () => void
@@ -36,11 +39,14 @@ export function TranslateCard({
   isLast,
   busy,
   error,
+  adding,
+  addError,
   hasApiKey,
   inputRef,
   resultRef,
   onChange,
   onCheck,
+  onAddToBoard,
   onPrev,
   onNext,
   onOpenSettings,
@@ -122,7 +128,14 @@ export function TranslateCard({
 
       {checked && draft.feedback !== null && (
         <div className="el-sentence-card__result" ref={resultRef}>
-          <TranslateResult sentence={sentence} draft={draft} feedback={draft.feedback} />
+          <TranslateResult
+            sentence={sentence}
+            draft={draft}
+            feedback={draft.feedback}
+            adding={adding}
+            addError={addError}
+            onAdd={onAddToBoard}
+          />
         </div>
       )}
 

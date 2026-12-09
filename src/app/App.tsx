@@ -92,7 +92,11 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
           store={store}
           lesson={page.lesson}
           saved={page.saved}
-          onBack={() => setPage({ name: 'library' })}
+          onBack={() => {
+            // A card may have been added from a practice; refresh the count.
+            wrongCards.refresh()
+            setPage({ name: 'library' })
+          }}
           onEdit={() => setPage({ name: 'edit', lesson: page.lesson })}
           onStart={(kind, resume) =>
             setPage({

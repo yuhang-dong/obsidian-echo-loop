@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Attempt } from '../../types'
+import { addCard, newCardId } from '../../core/wrongbook/cards'
+import { translateCardText } from '../../core/wrongbook/cardText'
 import { PracticeLayout } from './PracticeLayout'
 import { TranslateCard } from './TranslateCard'
 import { EMPTY_TRANSLATE_DRAFT, applyFeedback } from './translateState'
@@ -31,6 +33,8 @@ export function TranslateRunner({
   const [position, setPosition] = useState(start)
   const [drafts, setDrafts] = useState<Record<number, TranslateDraft>>({})
   const [saveFailed, setSaveFailed] = useState(false)
+  const [adding, setAdding] = useState(false)
+  const [addError, setAddError] = useState('')
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const resultRef = useRef<HTMLDivElement>(null)
   const scrollToResult = useRef(false)
@@ -115,6 +119,43 @@ export function TranslateRunner({
     })
   }
 
+  /**
+   * The whiteboard is one file of `{ id, content }`; put the answer, the
+   * reference, the minimal fix and the model's notes on it as one card.
+   * A repeated body moves the existing card to the front instead of adding a
+   * second copy.
+   */
+  const addToBoard = (): void => {
+    const feedback = draft.feedback
+    if (feedback === null || draft.added || adding) return
+    setAdding(true)
+    setAddError('')
+    const content = translateCardText({
+      zh: sentence.zh,
+      en: sentence.en,
+      answer: draft.checkedInput,
+      feedback,
+    })
+    void store
+      .updateWrongCards((cards) =>
+        addCard(cards, newCardId(new Set(cards.map((card) => card.id))), content),
+      )
+      .then((snapshot) => {
+        if (snapshot.unreadable) {
+          setAddError('白板文件读不出来，这次没有记上。')
+          return
+        }
+        setDrafts((previous) => ({
+          ...previous,
+          [index]: { ...(previous[index] ?? EMPTY_TRANSLATE_DRAFT), added: true },
+        }))
+      })
+      .catch((failure: unknown) => {
+        setAddError(failure instanceof Error ? failure.message : '没有写入白板，再试一次。')
+      })
+      .finally(() => setAdding(false))
+  }
+
   const goTo = (next: number): void => {
     if (next < 0 || next >= total || next === position) return
     checker.clearError()
@@ -154,11 +195,14 @@ export function TranslateRunner({
           isLast={isLast}
           busy={checker.busy}
           error={checker.error}
+          adding={adding}
+          addError={addError}
           hasApiKey={hasApiKey}
           inputRef={inputRef}
           resultRef={resultRef}
           onChange={updateInput}
           onCheck={check}
+          onAddToBoard={addToBoard}
           onPrev={() => goTo(position - 1)}
           onNext={nextStep}
           onOpenSettings={openSettings}

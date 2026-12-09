@@ -9,6 +9,8 @@ export interface TranslateDraft {
   feedback: TranslateFeedback | null
   checkedInput: string
   checks: number
+  /** This exact result is already on the whiteboard; a new check clears it. */
+  added: boolean
 }
 
 export const EMPTY_TRANSLATE_DRAFT: TranslateDraft = {
@@ -16,13 +18,20 @@ export const EMPTY_TRANSLATE_DRAFT: TranslateDraft = {
   feedback: null,
   checkedInput: '',
   checks: 0,
+  added: false,
 }
 
 export function applyFeedback(
   draft: TranslateDraft,
   feedback: TranslateFeedback,
 ): TranslateDraft {
-  return { ...draft, feedback, checkedInput: draft.input, checks: draft.checks + 1 }
+  return {
+    ...draft,
+    feedback,
+    checkedInput: draft.input,
+    checks: draft.checks + 1,
+    added: false,
+  }
 }
 
 /** The answer changed after the feedback was produced. */
