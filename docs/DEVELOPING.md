@@ -27,7 +27,7 @@ vault；leaf 内部的导航、课程库、创建、校对、练习和设置全�
 ## 环境
 
 - Node 22+（逻辑测试以 node22 为目标打包；`node:test` 运行）。
-- Obsidian 1.7.2+（`workspace.revealLeaf`）；钥匙串路径需要 1.11.4+。
+- Obsidian 1.8.7+（`app.loadLocalStorage` / `saveLocalStorage` 的最低版本，`workspace.revealLeaf` 需要 1.7.2）；钥匙串路径需要 1.11.4+。
 - 样式截图需要本机 Chrome（`scripts/preview.mjs` 默认读取
   `/Applications/Google Chrome.app`）。
 

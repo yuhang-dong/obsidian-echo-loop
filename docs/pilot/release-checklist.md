@@ -13,7 +13,8 @@ npm run release      # check + build + 打包 + 校验版本/文件/sha256
 - [ ] `package.json` / `manifest.json` / `package-lock.json` / `versions.json`
       版本一致（`release.mjs` 会拦截不一致）。
 - [ ] `manifest.json`：`id = echo-loop`、`isDesktopOnly = false`、
-      `minAppVersion = 1.7.2`（`workspace.revealLeaf` 的最低版本）。
+      `minAppVersion` 不低于代码用到的 API：当前是 1.8.7
+      （`app.loadLocalStorage` / `saveLocalStorage`）；`workspace.revealLeaf` 只需 1.7.2。
 - [ ] `.release/echo-loop-<version>.zip` 根目录只有
       `manifest.json`、`main.js`、`styles.css`、`LICENSE`、`PILOT-README.md`。
 - [ ] `main.js` 不含 `sourceMappingURL=`；`styles.css` 非空。

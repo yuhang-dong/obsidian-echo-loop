@@ -1,5 +1,16 @@
 # 更新日志
 
+## 0.7.2 — 2026-12-09
+
+### 审阅修复
+
+- 小EI 输入框不再直接写 `element.style.height`：改成写 CSS 自定义属性
+  `--el-ai-input-height`，高度上限留在 `ai-thread.css`（社区审阅的
+  `obsidianmd/no-static-styles-assignment`）。
+- `minAppVersion` 从 1.7.2 提到 **1.8.7**：本机配置镜像用了
+  `app.loadLocalStorage` / `saveLocalStorage`（1.8.7 起提供），旧版本用户继续留在
+  0.7.1（`obsidianmd/no-unsupported-api`）。README、试用指南和发布清单同步更新。
+
 ## 0.7.1 — 2026-12-08
 
 ### 手机

@@ -10,8 +10,8 @@ interface Props {
   onStop: () => void
 }
 
-/** Grows with the text up to five lines, then scrolls. */
-const MAX_INPUT_HEIGHT = 120
+/** The composer grows with the text; ai-thread.css caps the height and scrolls. */
+const INPUT_HEIGHT = '--el-ai-input-height'
 
 export function AiComposer({ hasKey, streaming, inputRef, onSend, onStop }: Props) {
   const [value, setValue] = useState('')
@@ -20,8 +20,11 @@ export function AiComposer({ hasKey, streaming, inputRef, onSend, onStop }: Prop
   useEffect(() => {
     const input = inputRef.current
     if (input === null) return
-    input.style.height = 'auto'
-    input.style.height = `${Math.min(input.scrollHeight, MAX_INPUT_HEIGHT)}px`
+    // The height has to be measured, so it cannot live in styles.css. Write it
+    // as a custom property instead of an inline declaration: the height stays
+    // in one place, and ai-thread.css caps and consumes it.
+    input.style.setProperty(INPUT_HEIGHT, 'auto')
+    input.style.setProperty(INPUT_HEIGHT, `${input.scrollHeight}px`)
   }, [value, inputRef])
 
   const submit = () => {

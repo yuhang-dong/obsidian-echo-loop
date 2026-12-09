@@ -126,6 +126,8 @@
 .el-app .el-ai__input {
   box-sizing: border-box;
   flex: 1;
+  /* AiComposer measures the text and publishes it here; the cap stays in CSS. */
+  height: var(--el-ai-input-height, auto);
   min-height: 44px;
   max-height: 120px;
   padding: 11px 12px;

@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/yuhang-dong/obsidian-echo-loop/releases"><img alt="最新版本" src="https://img.shields.io/github/v/release/yuhang-dong/obsidian-echo-loop?style=flat-square&amp;color=7C3AED"></a>
   <a href="https://obsidian.md/plugins?id=echo-loop"><img alt="Obsidian 社区插件" src="https://img.shields.io/badge/Obsidian-%E7%A4%BE%E5%8C%BA%E6%8F%92%E4%BB%B6-7C3AED?style=flat-square"></a>
-  <img alt="需要 Obsidian 1.7.2+" src="https://img.shields.io/badge/Obsidian-1.7.2%2B-7C3AED?style=flat-square">
+  <img alt="需要 Obsidian 1.8.7+" src="https://img.shields.io/badge/Obsidian-1.8.7%2B-7C3AED?style=flat-square">
   <img alt="macOS / iPad / iPhone" src="https://img.shields.io/badge/macOS%20%7C%20iPad%20%7C%20iPhone-4B5563?style=flat-square">
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2EA043?style=flat-square"></a>
 </p>
@@ -35,7 +35,7 @@ Echo Loop 已经上架 Obsidian 社区插件市场。
 2. 搜索 **Echo Loop**，点「安装」，再「启用」。
 3. 点左侧栏的气泡图标打开应用（手机在左侧抽屉里）。
 
-需要 Obsidian 1.7.2 及以上；macOS、iPad 和 iPhone 都能用。社区市场的版本会自动
+需要 Obsidian 1.8.7 及以上；macOS、iPad 和 iPhone 都能用。社区市场的版本会自动
 检查更新，但可能比 GitHub 上的试用包稍旧。
 
 <details>

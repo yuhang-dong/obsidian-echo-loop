@@ -1,6 +1,6 @@
 {
   "name": "obsidian-echo-loop",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "private": true,
   "type": "module",
   "description": "把文稿或录音做成英语音频课程，再用回声跟读的方式逐句练习。",
