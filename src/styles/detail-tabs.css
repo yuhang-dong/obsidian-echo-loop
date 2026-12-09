@@ -1,0 +1,73 @@
+/* Lesson detail tabs: reading the text (内容) and practising it (练习) are
+   separate jobs, so the sentence list no longer sits between the header and
+   the practice entry. Sticky so a long content list keeps its way back. */
+.el-app .el-detail-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  gap: 2px;
+  margin: 0 0 16px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+}
+
+.el-app .el-detail-tabs__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--el-radius-sm) var(--el-radius-sm) 0 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.el-app .el-detail-tabs__tab:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.el-app .el-detail-tabs__tab:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+}
+
+.el-app .el-detail-tabs__tab.is-active {
+  color: var(--text-normal);
+}
+
+.el-app .el-detail-tabs__tab.is-active::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  bottom: -1px;
+  left: 10px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--interactive-accent);
+}
+
+.el-app .el-detail-tabs__count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+  font-size: 0.72em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  text-align: center;
+}
+
+.el-app .el-detail-tabs__tab.is-active .el-detail-tabs__count {
+  background: color-mix(in srgb, var(--interactive-accent) 16%, transparent);
+  color: var(--text-normal);
+}

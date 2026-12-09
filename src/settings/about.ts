@@ -26,17 +26,26 @@ function platformLabel(): string {
  */
 export async function buildDiagnostics(plugin: EnglishLearningPlugin): Promise<string> {
   const config = plugin.getConfig()
+  const status = plugin.getConfigStatus()
   const asrVariant = config.asrBackend === 'webgpu' ? 'fp16' : 'quantized'
   const [asrCached, ttsCached] = await Promise.all([
     isModelCached(config.asrModel, asrVariant),
     isModelCached(TTS_MODEL, ttsVariant(config.ttsBackend)),
   ])
+  const source = [
+    status.source,
+    status.savedAt === undefined ? '' : status.savedAt,
+    status.incomplete === true ? '读取失败' : '',
+  ]
+    .filter((part) => part !== '')
+    .join(' · ')
   return [
     `Echo Loop ${plugin.manifest.version} (Pilot)`,
     `平台: ${platformLabel()}`,
     `WebGPU API: ${'gpu' in navigator ? '有' : '无'}`,
     `连接: ${config.baseUrl} · ${config.model}`,
     `API key: ${plugin.getApiKey().trim() === '' ? '未设置' : '已设置'}`,
+    `配置来源: ${source}`,
     `Whisper: ${config.asrModel} · ${config.asrBackend} · ${asrCached ? '已缓存' : '未缓存'}`,
     `Kokoro: ${TTS_MODEL} · ${config.ttsBackend} · ${ttsCached ? '已缓存' : '未缓存'}`,
     '数据: EnglishLearning/',

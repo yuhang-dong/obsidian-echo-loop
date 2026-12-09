@@ -144,52 +144,81 @@
               </div>
             </header>
             <p class="el-saved" role="status">课程已保存。先熟悉内容，再选择练习。</p>
-            <section class="el-card el-study__guide">
-              <p class="el-study__guide-title">先熟悉，再练习</p>
-              <ol class="el-study__steps">
-                <li>点每句的播放按钮，听一遍并看中文。</li>
-                <li>准备好后在「练习方式」里开始：听写会隐藏英文，只给中文或音频。</li>
-                <li>提交后查看正确率和差异，再进入下一句。</li>
-              </ol>
-            </section>
-            <section class="el-practices" aria-labelledby="pg-practices-title">
-              <h2 class="el-practices__title" id="pg-practices-title">练习方式</h2>
-              <ul class="el-practices__list">
-                <li class="el-card el-practices__item">
-                  <div class="el-practices__text">
-                    <span class="el-practices__head">
-                      <span class="el-practices__name">听写</span>
-                      <span class="el-practices__count">完成 3 次</span>
-                    </span>
-                    <span class="el-practices__summary">用音频或中文提示逐句听写，提交后看正确率和差异。</span>
-                    <span class="el-practices__status">进行中 · 第 9/12 句</span>
+            <div class="el-detail-tabs" role="tablist" aria-label="课程详情">
+              <button type="button" role="tab" aria-selected="true" class="el-detail-tabs__tab is-active">练习</button>
+              <button type="button" role="tab" aria-selected="false" class="el-detail-tabs__tab">内容 <span class="el-detail-tabs__count">12</span></button>
+            </div>
+            <div class="el-detail-panel" role="tabpanel">
+              <section class="el-card el-study__guide">
+                <p class="el-study__guide-title">先熟悉，再练习</p>
+                <ol class="el-study__steps">
+                  <li>到「内容」里逐句听、看中文，先建立上下文。</li>
+                  <li>准备好后在「练习方式」里开始：听写会隐藏英文，只给中文或音频。</li>
+                  <li>提交后查看正确率和差异，再进入下一句。</li>
+                </ol>
+              </section>
+              <section class="el-practices" aria-labelledby="pg-practices-title">
+                <h2 class="el-practices__title" id="pg-practices-title">练习方式</h2>
+                <ul class="el-practices__list">
+                  <li class="el-card el-practices__item">
+                    <div class="el-practices__text">
+                      <span class="el-practices__head">
+                        <span class="el-practices__name">听写</span>
+                        <span class="el-practices__count">完成 3 次</span>
+                      </span>
+                      <span class="el-practices__summary">用音频或中文提示逐句听写，提交后看正确率和差异。</span>
+                      <span class="el-practices__status">进行中 · 第 9/12 句</span>
+                    </div>
+                    <button class="el-btn el-btn--primary">继续</button>
+                  </li>
+                </ul>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Lesson detail · content tab</h2>
+          <div class="el-lesson-detail">
+            <header class="el-topbar">
+              <div>
+                <h1 class="el-title">The Quiet City</h1>
+                <p class="el-subtitle">12 句 · 05:12 · Kokoro 合成</p>
+              </div>
+              <div class="el-actions">
+                <button class="el-btn el-btn--ghost">← 课程库</button>
+                <button class="el-btn el-btn--ghost">编辑</button>
+                <button class="el-btn">▶ 播放整课</button>
+              </div>
+            </header>
+            <div class="el-detail-tabs" role="tablist" aria-label="课程详情">
+              <button type="button" role="tab" aria-selected="false" class="el-detail-tabs__tab">练习</button>
+              <button type="button" role="tab" aria-selected="true" class="el-detail-tabs__tab is-active">内容 <span class="el-detail-tabs__count">12</span></button>
+            </div>
+            <div class="el-detail-panel" role="tabpanel">
+              <ol class="el-list el-study__list">
+                <li class="el-card el-study__row is-playing">
+                  <div class="el-study__head">
+                    <span class="el-study__index">1</span>
+                    <button class="el-play el-play--small" aria-pressed="true">暂停</button>
+                    <span class="el-meta">0.20–2.45 秒</span>
+                    <span class="el-badge">Narrator · af_heart</span>
                   </div>
-                  <button class="el-btn el-btn--primary">继续</button>
+                  <p class="el-study__en">The city wakes slowly.</p>
+                  <p class="el-study__zh">城市慢慢醒来。</p>
                 </li>
-              </ul>
-            </section>
-            <ol class="el-list el-study__list">
-              <li class="el-card el-study__row is-playing">
-                <div class="el-study__head">
-                  <span class="el-study__index">1</span>
-                  <button class="el-play el-play--small" aria-pressed="true">暂停</button>
-                  <span class="el-meta">0.20–2.45 秒</span>
-                  <span class="el-badge">Narrator · af_heart</span>
-                </div>
-                <p class="el-study__en">The city wakes slowly.</p>
-                <p class="el-study__zh">城市慢慢醒来。</p>
-              </li>
-              <li class="el-card el-study__row">
-                <div class="el-study__head">
-                  <span class="el-study__index">2</span>
-                  <button class="el-play el-play--small" aria-pressed="false">▶ 播放</button>
-                  <span class="el-meta">2.80–5.10 秒</span>
-                  <span class="el-badge">Narrator · af_heart</span>
-                </div>
-                <p class="el-study__en">A train hums under the river.</p>
-                <p class="el-study__zh">一列火车在河下低鸣。</p>
-              </li>
-            </ol>
+                <li class="el-card el-study__row">
+                  <div class="el-study__head">
+                    <span class="el-study__index">2</span>
+                    <button class="el-play el-play--small" aria-pressed="false">▶ 播放</button>
+                    <span class="el-meta">2.80–5.10 秒</span>
+                    <span class="el-badge">Narrator · af_heart</span>
+                  </div>
+                  <p class="el-study__en">A train hums under the river.</p>
+                  <p class="el-study__zh">一列火车在河下低鸣。</p>
+                </li>
+              </ol>
+            </div>
           </div>
         </section>
 
@@ -626,7 +655,7 @@ The streets are still wet.</textarea>
         <section class="pg-section">
           <h2 class="pg-title">小EI · launcher</h2>
           <div class="pg-ai-bubble-frame">
-            <button type="button" class="el-ai__bubble" aria-label="打开小EI" title="小EI">
+            <button type="button" class="el-ai__bubble" aria-label="打开小EI" title="小EI · 拖动可移动，Shift + 方向键微调">
               <svg class="el-ai__mark" viewBox="10 12 80 74" width="30" height="28" aria-hidden="true" focusable="false">
                 <path d="M50 14c-21 0-38 13-38 29 0 11 7 20 18 25l-4 15 16-9c2 .3 5 .5 8 .5 21 0 38-13 38-29S71 14 50 14z" fill="currentColor"></path>
                 <g fill="none" stroke="var(--interactive-accent)" stroke-width="8.33" stroke-linecap="round">

@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { Lesson, PracticeKind, PracticeRun } from '../../types'
 import type { Store } from '../../platform/store'
 import { timecode } from '../../core/format'
+import { DetailTabs, detailPanelId, detailTabId } from './DetailTabs'
+import type { DetailTab } from './DetailTabs'
 import { LessonSentence } from './LessonSentence'
 import { sourceLabel } from './sourceLabel'
 import { PracticeList } from './PracticeList'
@@ -20,13 +22,16 @@ interface Props {
 type Playing = number | 'all' | null
 
 /**
- * Study page and practice hub: the text stays visible for familiarization, and
- * every available practice (with its progress) is one start away.
+ * Two tabs, because reading the lesson and practising it are different jobs:
+ * 练习 holds the familiarization guide and the practice list, 内容 holds the
+ * playable sentence list. The tab bar is the page's navigation, so the
+ * practice entry never sits below a 76-sentence list again.
  */
 export function LessonDetail({ store, lesson, saved, onBack, onEdit, onStart }: Props) {
   const audioPath = lesson.audio
   const hasAudio = audioPath !== undefined && lesson.duration > 0
   const audioUrl = hasAudio && audioPath !== undefined ? store.resourceUrl(audioPath) : ''
+  const [tab, setTab] = useState<DetailTab>('practice')
   const [playing, setPlaying] = useState<Playing>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const { summaries, state, failed } = usePracticeProgress(store, lesson)
@@ -108,42 +113,60 @@ export function LessonDetail({ store, lesson, saved, onBack, onEdit, onStart }: 
         </p>
       )}
 
-      <section className="el-card el-study__guide">
-        <p className="el-study__guide-title">先熟悉，再练习</p>
-        <ol className="el-study__steps">
-          <li>点每句的播放按钮，听一遍并看中文。</li>
-          <li>准备好后在「练习方式」里开始：听写会隐藏英文，只给中文或音频。</li>
-          <li>提交后查看正确率和差异，再进入下一句。</li>
-        </ol>
-        {!hasAudio && <p className="el-hint">本课没有音频，听写时会用中文提示。</p>}
+      <DetailTabs active={tab} sentences={lesson.sentences.length} onChange={setTab} />
+
+      <section
+        className="el-detail-panel"
+        role="tabpanel"
+        id={detailPanelId('practice')}
+        aria-labelledby={detailTabId('practice')}
+        hidden={tab !== 'practice'}
+      >
+        <section className="el-card el-study__guide">
+          <p className="el-study__guide-title">先熟悉，再练习</p>
+          <ol className="el-study__steps">
+            <li>到「内容」里逐句听、看中文，先建立上下文。</li>
+            <li>准备好后在「练习方式」里开始：听写会隐藏英文，只给中文或音频。</li>
+            <li>提交后查看正确率和差异，再进入下一句。</li>
+          </ol>
+          {!hasAudio && <p className="el-hint">本课没有音频，听写时会用中文提示。</p>}
+        </section>
+
+        <PracticeList
+          lesson={lesson}
+          summaries={summaries}
+          state={state}
+          failed={failed}
+          onStart={onStart}
+        />
       </section>
 
-      <PracticeList
-        lesson={lesson}
-        summaries={summaries}
-        state={state}
-        failed={failed}
-        onStart={onStart}
-      />
-
-      {lesson.sentences.length === 0 ? (
-        <div className="el-empty">
-          <p>这节课还没有句子。</p>
-        </div>
-      ) : (
-        <ol className="el-list el-study__list">
-          {lesson.sentences.map((sentence, index) => (
-            <LessonSentence
-              key={index}
-              index={index}
-              sentence={sentence}
-              hasAudio={hasAudio}
-              playing={playing === index}
-              onPlay={() => playSentence(index)}
-            />
-          ))}
-        </ol>
-      )}
+      <section
+        className="el-detail-panel"
+        role="tabpanel"
+        id={detailPanelId('content')}
+        aria-labelledby={detailTabId('content')}
+        hidden={tab !== 'content'}
+      >
+        {lesson.sentences.length === 0 ? (
+          <div className="el-empty">
+            <p>这节课还没有句子。</p>
+          </div>
+        ) : (
+          <ol className="el-list el-study__list">
+            {lesson.sentences.map((sentence, index) => (
+              <LessonSentence
+                key={index}
+                index={index}
+                sentence={sentence}
+                hasAudio={hasAudio}
+                playing={playing === index}
+                onPlay={() => playSentence(index)}
+              />
+            ))}
+          </ol>
+        )}
+      </section>
 
       {hasAudio && (
         <audio

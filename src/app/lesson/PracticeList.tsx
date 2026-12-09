@@ -69,7 +69,7 @@ export function PracticeList({ lesson, summaries, state, failed, onStart }: Prop
                   {completed > 0 && (
                     <span
                       className="el-practices__count"
-                      title="从头到尾完整练习的次数"
+                      title="走到最后一句即算一次；跳过的句子只影响「已练」句数"
                     >
                       完成 {completed} 次
                     </span>

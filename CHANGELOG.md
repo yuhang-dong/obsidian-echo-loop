@@ -1,5 +1,35 @@
 # 更新日志
 
+## 未发布
+
+### 修复
+
+- 重载插件后「识别模型」回到 Whisper Base：配置改为按字段合并，本机的
+  Whisper / 推理后端选择不再被另一份较新的默认配置覆盖；读不到已保存配置时
+  不再用默认值回写；不在 catalog 里的模型/音色 id 会被丢弃，下拉不会显示成
+  另一项。诊断信息新增「配置来源」。详见
+  [settings-models.md](docs/design/settings-models.md)。
+
+### 小EI
+
+- 右下角入口可以拖开，不再只能挡住正文；位置只在本次会话保留，重载回到默认
+  角落。拖动超过 4px 才算拖动、不会误触打开面板；拖不出可视区域；
+  `Shift + 方向键` 可微调（WCAG 2.5.7 的非拖动替代）。
+
+### 课程详情
+
+- 改为「练习 / 内容」两个页签：句子列表进「内容」，练习入口不会被长课程推到
+  屏幕外；页签吸顶、左右方向键切换，切 tab 不中断整课/单句播放。
+- 明确「完成一次」的口径：走到最后一句就算，一轮完成后再开始从第 1 句起；
+  跳过的句子只影响「已练 X/Y 句」，完成次数的说明同步写清。不提供按句补练。
+
+### 文档
+
+- 新增 [lesson-detail-tabs.md](docs/design/lesson-detail-tabs.md)、
+  [ai-launcher-drag.md](docs/design/ai-launcher-drag.md) 和
+  [wrong-answer-book.md](docs/design/wrong-answer-book.md)（错题本设计，
+  尚未实现）。
+
 ## 0.7.3 — 2026-12-09
 
 ### 审阅修复（补 0.7.2）

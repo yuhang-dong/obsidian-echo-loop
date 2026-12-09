@@ -7,6 +7,7 @@ import { EnglishLearningSettingsTab } from './settings/tab'
 import type { AppHost } from './view'
 import type { Config } from './types'
 import { DEFAULT_CONFIG } from './types'
+import type { ConfigStatus } from './platform/config'
 import { ICON_ID, ICON_SVG } from './icon'
 import { runPracticeShortcut } from './app/practice/shortcuts'
 import type { PracticeShortcut } from './app/practice/shortcuts'
@@ -15,6 +16,7 @@ export default class EnglishLearningPlugin extends Plugin {
   private store!: Store
   private secrets!: Secrets
   private config: Config = { ...DEFAULT_CONFIG }
+  private configStatus: ConfigStatus = { source: 'default' }
   private configWrites: Promise<void> = Promise.resolve()
   private readonly apiKeyListeners = new Set<() => void>()
 
@@ -23,19 +25,19 @@ export default class EnglishLearningPlugin extends Plugin {
     this.store = new Store(this.app)
     this.secrets = new Secrets(this.app)
 
-    // 0.1.0 wrote the key into config.json; move it to the keychain and erase it.
     const stored = await this.store.loadConfig()
-    this.config = {
-      baseUrl: stored.baseUrl,
-      model: stored.model,
-      asrModel: stored.asrModel,
-      asrBackend: stored.asrBackend,
-      ttsBackend: stored.ttsBackend,
-      ttsVoice: stored.ttsVoice,
+    this.config = stored.config
+    this.configStatus = {
+      source: stored.source,
+      ...(stored.savedAt === undefined ? {} : { savedAt: stored.savedAt }),
+      ...(stored.incomplete ? { incomplete: true } : {}),
     }
+    // 0.1.0 wrote the key into config.json; move it to the keychain and erase it.
     if (typeof stored.apiKey === 'string' && stored.apiKey.trim() !== '') {
       this.secrets.set(stored.apiKey)
-      await this.store.saveConfig(this.config)
+      // The key already reached the keychain; a failed cleanup must not block
+      // the plugin, and the next load retries the write.
+      await this.store.saveConfig(this.config).catch(() => undefined)
     }
 
     const host: AppHost = {
@@ -91,13 +93,27 @@ export default class EnglishLearningPlugin extends Plugin {
     return this.config
   }
 
+  /** Where the current settings came from; diagnostics only, never secrets. */
+  getConfigStatus(): ConfigStatus {
+    return this.configStatus
+  }
+
   updateConfig(patch: Partial<Config>): Promise<void> {
     this.config = { ...this.config, ...patch }
     // Merge only this patch into the newest copy so a stale device cannot
     // overwrite the models it did not touch. Writes are queued so a slow vault
     // cannot apply an older patch after a newer one.
-    const write = this.configWrites.then(() => this.store.updateConfig(patch))
-    this.configWrites = write.catch(() => undefined)
+    const write = this.configWrites
+      .then(() => this.store.updateConfig(patch))
+      .catch((error: unknown) => {
+        // Keep the in-memory value so this session still works, and say clearly
+        // that the change will not survive a reload.
+        new Notice(
+          `设置没有保存成功：${error instanceof Error ? error.message : String(error)}`,
+          6000,
+        )
+      })
+    this.configWrites = write
     return write
   }
 

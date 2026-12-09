@@ -1,12 +1,12 @@
 import type { App } from 'obsidian'
 import { normalizePath } from 'obsidian'
 import type { Attempt, Config, Lesson, PracticeRun, PracticeState } from '../types'
-import type { StoredConfig } from '../types'
-import { DEFAULT_CONFIG } from '../types'
 import { parseAttempt } from '../core/practice/attempts'
 import { parsePracticeState, recordCompletion } from '../core/practice/runs'
 import { normalizePlaybackRate } from '../core/practice/dictation'
-import { newerConfig, normalizeStoredConfig, readConfigMirror, safeConfig, saveConfigMirror } from './config'
+import { mergeConfigCopies, parseVaultCopy, safeConfig } from './config'
+import type { ResolvedConfig, VaultCopy } from './config'
+import { readConfigMirror, saveConfigMirror } from './configMirror'
 
 /**
  * Everything the app owns lives under one synced folder in the vault. The
@@ -167,40 +167,47 @@ export class Store {
    * Reads the non-secret settings. `apiKey` may still be present in files
    * written by 0.1.0; the caller migrates it to the keychain and then calls
    * `saveConfig`, which drops it.
+   *
+   * The result is merged field by field (`platform/config.ts`): this device
+   * keeps its own Whisper/Kokoro choices, shared fields follow the newest
+   * copy. Nothing here writes defaults into the vault.
    */
-  async loadConfig(): Promise<StoredConfig> {
+  async loadConfig(): Promise<ResolvedConfig & { apiKey?: string }> {
+    const exists = await this.configFileExists()
     const fromVault = await this.readConfigFile()
-    const chosen = newerConfig(fromVault, readConfigMirror(this.app))
-    if (chosen === null) return { ...DEFAULT_CONFIG }
+    const merged = mergeConfigCopies(fromVault, readConfigMirror(this.app))
+    // Record what this device resolved, so a later unreadable vault cannot
+    // change it. The timestamp is the winner's, not "now": stamping now would
+    // make this device's copy outrank every future change from another device.
+    saveConfigMirror(this.app, merged.config, merged.savedAt)
+    const apiKey = fromVault?.apiKey
+    return {
+      ...merged,
+      // A legacy key in the vault file must still reach the keychain migration.
+      ...(apiKey === undefined ? {} : { apiKey }),
+      incomplete: exists && fromVault === null,
+    }
+  }
 
-    // Keep the mirror in step with the winner. Do not write the mirror back
-    // into the vault: a synced config may still be arriving, and overwriting
-    // it would make this stale device win. The next settings change writes
-    // both copies. An untimestamped file is stamped in the mirror, so a later
-    // reset-by-deletion cannot silently fall back to the default models.
-    saveConfigMirror(this.app, chosen, chosen.savedAt ?? new Date().toISOString())
-    // A legacy key in the vault file must still reach the keychain migration,
-    // even when the newer settings came from the mirror.
-    return fromVault?.apiKey === undefined ? chosen : { ...chosen, apiKey: fromVault.apiKey }
+  private async configFileExists(): Promise<boolean> {
+    try {
+      return await this.adapter.exists(CONFIG)
+    } catch {
+      return false
+    }
   }
 
   /**
    * The vault is the source of truth, but iCloud can briefly expose a file as
    * missing/empty while it downloads. Retry before falling back to the mirror.
    */
-  private async readConfigFile(): Promise<StoredConfig | null> {
-    let exists = false
-    try {
-      exists = await this.adapter.exists(CONFIG)
-    } catch {
-      exists = false
-    }
-    if (!exists) return null
+  private async readConfigFile(): Promise<VaultCopy | null> {
+    if (!(await this.configFileExists())) return null
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
         const raw = await this.adapter.read(CONFIG)
         if (raw.trim() === '') throw new Error('config is empty')
-        return normalizeStoredConfig(JSON.parse(raw) as Partial<StoredConfig>)
+        return parseVaultCopy(JSON.parse(raw) as unknown)
       } catch {
         if (attempt < 2) {
           await new Promise((resolve) => window.setTimeout(resolve, 200 * (attempt + 1)))
@@ -210,11 +217,17 @@ export class Store {
     return null
   }
 
-  /** Merge only the changed field(s) into the newest copy; a stale device must
-   * not overwrite model choices it did not edit. */
+  /**
+   * Merge only the changed field(s) into the newest copy; a stale device must
+   * not overwrite model choices it did not edit. An unreadable vault copy is
+   * never overwritten with in-memory defaults.
+   */
   async updateConfig(patch: Partial<Config>): Promise<void> {
     const latest = await this.loadConfig()
-    await this.saveConfig({ ...latest, ...patch })
+    if (latest.incomplete) {
+      throw new Error('读不到已保存的设置，这次改动没有写入；稍后再试。')
+    }
+    await this.saveConfig({ ...latest.config, ...patch })
   }
 
   loadPlaybackRate(): number {
@@ -227,12 +240,11 @@ export class Store {
 
   async saveConfig(config: Config): Promise<void> {
     const savedAt = new Date().toISOString()
-    const safe: StoredConfig = { ...safeConfig(config), savedAt }
+    const safe = { ...safeConfig(config), savedAt }
     // Synchronous, so a reload between the change and the vault write still
     // keeps the chosen models.
     saveConfigMirror(this.app, safe, savedAt)
     await this.ensureDirs()
     await this.adapter.write(CONFIG, JSON.stringify(safe, null, 2))
   }
-
 }

@@ -1,7 +1,14 @@
 import * as React from 'react'
-import { forwardRef } from 'react'
+import { useEffect } from 'react'
+import type { MutableRefObject } from 'react'
+import { useBubbleDrag } from './useBubbleDrag'
+import type { BubbleOffset } from './bubbleDrag'
 
 interface Props {
+  buttonRef: MutableRefObject<HTMLButtonElement | null>
+  /** Move away from the CSS corner; kept by the host for this session only. */
+  offset: BubbleOffset
+  onOffsetChange: (offset: BubbleOffset) => void
   onClick: () => void
 }
 
@@ -9,16 +16,35 @@ interface Props {
  * The launcher reuses the app mark (a speech bubble with three sound bars) as
  * a filled, juicy button: gradient body, echo rings, and bars that bounce on
  * hover. The name lives in the tooltip and the panel header, not on the button.
+ *
+ * It can be dragged out of the way of the lesson text. The offset is written
+ * as two custom properties on the element itself, which keeps the CSS corner
+ * (safe area, practice row) in charge of the default position.
  */
-export const AiBubble = forwardRef<HTMLButtonElement, Props>(function AiBubble({ onClick }, ref) {
+export function AiBubble({ buttonRef, offset, onOffsetChange, onClick }: Props) {
+  const { dragging, handlers } = useBubbleDrag(buttonRef, {
+    offset,
+    onOffsetChange,
+    onActivate: onClick,
+  })
+
+  useEffect(() => {
+    const element = buttonRef.current
+    if (element === null) return
+    element.setCssProps({
+      '--el-ai-dx': `${offset.x}px`,
+      '--el-ai-dy': `${offset.y}px`,
+    })
+  }, [buttonRef, offset.x, offset.y])
+
   return (
     <button
-      ref={ref}
+      ref={buttonRef}
       type="button"
-      className="el-ai__bubble"
+      className={`el-ai__bubble${dragging ? ' is-dragging' : ''}`}
       aria-label="打开小EI"
-      title="小EI"
-      onClick={onClick}
+      title="小EI · 拖动可移动，Shift + 方向键微调"
+      {...handlers}
     >
       <svg className="el-ai__mark" viewBox="10 12 80 74" width="30" height="28" aria-hidden="true" focusable="false">
         <path
@@ -33,4 +59,4 @@ export const AiBubble = forwardRef<HTMLButtonElement, Props>(function AiBubble({
       </svg>
     </button>
   )
-})
+}

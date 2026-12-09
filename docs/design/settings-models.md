@@ -95,3 +95,41 @@ Kokoro 模型。练习流程里的实际调用复用同一份缓存。
 - Blob worker 依赖 Obsidian WebView 的 CSP；桌面已用 headless Chrome 验证
   worker 可启动，移动端仍需真机确认。
 - 模型来自 Hugging Face，国内网络可能慢；后续可加镜像地址。
+
+## 模型选择为什么会被重置（2026-12-09）
+
+**现象**：重载插件后，设置 → Echo Loop →「识别模型」回到默认的 Whisper Base，
+但 API key 还在（keychain 不受影响）。怀疑「默认值和已保存值冲突」。
+
+**排查**：`renderAsr` 的下拉只读 `plugin.getConfig()`；Obsidian 的
+`DropdownComponent.setValue` 只写 `<select>` 的值，不会触发 `onChange`。所以
+下拉显示的就是配置值——问题在读配置，不在渲染。旧 `loadConfig` 按**整份副本**
+的 `savedAt` 选赢家，有三个坑：
+
+1. 另一台设备或一次同步写入只要 `savedAt` 更新，就会用它的整份配置覆盖本机的
+   Whisper/推理后端选择，即使那份是默认值；
+2. `loadConfig` 每次都用「现在」给设备镜像盖章，本机副本反而永远压过其他设备
+   后续的真实修改；
+3. 两份都读不到时直接返回默认值，之后任意一次设置修改都会把默认值写回
+   vault，重置被「固化」。
+
+**修复**：
+
+- **按字段合并**。共享字段（`baseUrl`、`model`、`ttsVoice`）跟随较新副本；
+  设备字段（`asrModel`、`asrBackend`、`ttsBackend`）**永远以本机镜像为准**，
+  vault 只作为新设备的种子。权重按字段而不是按整份文件，才符合「模型权重是
+  每台设备各自下载、WebGPU 支持各不相同」的事实。
+- **不再用默认值覆盖**。vault 里存在配置但读不出来时，`loadConfig` 标记
+  `incomplete`，`updateConfig` 拒绝写入并报「这次改动没有写入」，内存里的选择
+  本次会话继续生效。
+- **校验模型/音色 id**。不在当前 catalog 里的 id 在读取时就被丢弃；否则
+  `<select>` 找不到匹配项会显示第一项，看起来像「重置成了另一个模型」。
+- **镜像时间戳用赢家的 `savedAt`**，不再每次加载都盖「现在」。
+- **诊断信息**增加「配置来源: vault / mirror / both / default · savedAt」，下次
+  反馈能直接看出是哪一份在生效。
+
+未采用：整份配置都放设备本地（跨设备同步失效）；按设备 id 存多份配置
+（迁移和 UI 都复杂）；只在设置页做兜底（治标，vault 仍会被默认值写坏）。
+
+已知取舍：新设备第一次加载会从 vault 继承 `asrModel`，可能触发一次大模型下载；
+需要的话可以在后续版本让新设备忽略 vault 里的设备字段。

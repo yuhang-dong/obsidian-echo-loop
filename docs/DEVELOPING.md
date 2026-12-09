@@ -96,7 +96,7 @@ versions.json                  插件版本 → minAppVersion
 
 ```
 EnglishLearning/
-  config.json                 接口地址、模型和音色——可以安全同步
+  config.json                 接口地址、共享模型和音色（设备字段见下）
   lessons/<id>.json           课程正文：句子 + 时间戳
   media/<id>.<ext>            上传的 MP3 或合成的 WAV
   practice/<id>.jsonl         只追加的练习记录
@@ -104,8 +104,11 @@ EnglishLearning/
 ```
 
 - 生成的音频是 WAV：没有 MP3 编码依赖，浏览器可直接播放，时间点精确。
-- `config.json` 是同步副本；WebView 存储里还有一份设备本地镜像（不含 key），
-  两份以较新的 `savedAt` 为准，用于跨插件重载和 iCloud 短暂读不到文件的间隙。
+- `config.json` 是同步副本；WebView 存储里还有一份设备本地镜像（不含 key）。
+  读取时**按字段合并**：`baseUrl` / `model` / `ttsVoice` 跟随较新的副本，
+  `asrModel` / `asrBackend` / `ttsBackend` 以本机镜像为准（权重要各自下载、
+  WebGPU 支持各不相同，vault 只给新设备做种子）。vault 里存在配置但读不出来
+  时不会用默认值回写，改动会提示「没有保存」。
 - 练习进度是普通文件，没有合并逻辑；两台设备同时练同一课会互相覆盖。
 
 ## 密钥
