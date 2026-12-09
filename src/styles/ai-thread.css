@@ -56,7 +56,7 @@
   color: var(--text-on-accent);
 }
 
-.el-app .el-ai__text--md.is-streaming > :last-child::after {
+.el-app .el-md.is-streaming > :last-child::after {
   content: '';
   display: inline-block;
   width: 2px;
@@ -108,7 +108,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .el-app .el-ai__text--md.is-streaming > :last-child::after,
+  .el-app .el-md.is-streaming > :last-child::after,
   .el-app .el-ai__dots span {
     animation: none;
   }

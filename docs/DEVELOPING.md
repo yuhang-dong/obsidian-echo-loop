@@ -70,10 +70,12 @@ src/app/lesson/                学习页和只读课程行
 src/app/edit/                  来源编辑与重新载入课程
 src/app/review/                确认列表、时间戳字段、保存
 src/app/ai/                    小EI 入口、面板、流式状态与 Markdown
+src/app/wrongbook/             错题本白板：列表、贴一张、读文件 hook
 src/core/create/               LLM 计划、归一化、确定性对齐
 src/core/asr/                  Whisper 词分组
 src/core/audio/                WAV 编码、TTS 片段混音、扩展名
 src/core/diff.ts               词级 diff 与正确率
+src/core/wrongbook/            白板卡片 {id, content} 的解析、去重与撤销
 src/core/split.ts              确定性切句
 src/platform/store.ts          vault JSON / JSONL / 媒体存储
 src/platform/secrets.ts        钥匙串 / 设备本地密钥存储
@@ -101,8 +103,11 @@ EnglishLearning/
   media/<id>.<ext>            上传的 MP3 或合成的 WAV
   practice/<id>.jsonl         只追加的练习记录
   practice/<id>.runs.json     恢复游标 + 完整通过的次数
+  wrongbook.json              错题本白板：[{ id, content }]，content 是自由 markdown
 ```
 
+- `wrongbook.json` 只有 `id` 参与逻辑（列表 key、删除定位），`content` 一律原样
+  读写；读取失败时拒绝写入，不把坏文件覆盖成空文件。
 - 生成的音频是 WAV：没有 MP3 编码依赖，浏览器可直接播放，时间点精确。
 - `config.json` 是同步副本；WebView 存储里还有一份设备本地镜像（不含 key）。
   读取时**按字段合并**：`baseUrl` / `model` / `ttsVoice` 跟随较新的副本，

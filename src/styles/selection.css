@@ -6,7 +6,8 @@
 .el-app .el-study__zh,
 .el-app .el-result,
 .el-app .el-prompt,
-.el-app .el-ai__text {
+.el-app .el-ai__text,
+.el-app .el-wrongcard__body {
   -webkit-user-select: text;
   user-select: text;
 }

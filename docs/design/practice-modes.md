@@ -250,8 +250,8 @@ type PracticeState = {
 
 - **进度索引会漂移。** attempts 仍按句子下标统计，编辑课程后历史进度可能
   指到别的句子；续练 cursor 已用 `script` 指纹保护，不会续进不同文本。
-  彻底解决需要稳定 sentence id，和错题/复习一起做；错题本方案见
-  [wrong-answer-book.md](wrong-answer-book.md)。
+  彻底解决需要稳定 sentence id。错题本已经改为「手动贴的快照」，不再依赖
+  attempts 的下标，见 [wrong-answer-book.md](wrong-answer-book.md)。
 - **进度口径。** 「已练」按有记录算；「看答案」不算完成，但仍是记录。展示时
   只取最近一次非揭示的正确率。
 - **续练只到句子边界。** 半句输入和已提交结果不恢复；恢复后该句重新作答。

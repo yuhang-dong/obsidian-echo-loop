@@ -1,65 +1,66 @@
-/* Assistant answers are markdown. Every rule is scoped so Obsidian's global
-   code/pre/table rules do not leak in, and vice versa. */
+/* Any markdown the app renders: assistant answers and wrong-answer cards.
+   Every rule is scoped so Obsidian's global code/pre/table rules do not leak
+   in, and vice versa. */
 
-.el-app .el-ai__text--md > :first-child {
+.el-app .el-md > :first-child {
   margin-top: 0;
 }
 
-.el-app .el-ai__text--md > :last-child {
+.el-app .el-md > :last-child {
   margin-bottom: 0;
 }
 
-.el-app .el-ai__text--md p {
+.el-app .el-md p {
   margin: 0 0 8px;
 }
 
-.el-app .el-ai__text--md ul,
-.el-app .el-ai__text--md ol {
+.el-app .el-md ul,
+.el-app .el-md ol {
   margin: 0 0 8px;
   padding-left: 20px;
 }
 
-.el-app .el-ai__text--md ul {
+.el-app .el-md ul {
   list-style: disc;
 }
 
-.el-app .el-ai__text--md ol {
+.el-app .el-md ol {
   list-style: decimal;
 }
 
-.el-app .el-ai__text--md li {
+.el-app .el-md li {
   margin: 2px 0;
 }
 
-.el-app .el-ai__text--md ::marker {
+.el-app .el-md ::marker {
   color: var(--text-muted);
 }
 
-.el-app .el-ai__text--md li > p {
+.el-app .el-md li > p {
   margin: 0;
 }
 
-.el-app .el-ai__text--md h1,
-.el-app .el-ai__text--md h2,
-.el-app .el-ai__text--md h3 {
+.el-app .el-md h1,
+.el-app .el-md h2,
+.el-app .el-md h3 {
   margin: 12px 0 6px;
   font-weight: 600;
   line-height: 1.4;
 }
 
-.el-app .el-ai__text--md h1 {
+.el-app .el-md h1 {
   font-size: 1.12em;
 }
 
-.el-app .el-ai__text--md h2 {
+.el-app .el-md h2 {
   font-size: 1.04em;
 }
 
-.el-app .el-ai__text--md h3 {
+.el-app .el-md h3 {
   font-size: 1em;
 }
 
-.el-app .el-ai__text--md code {
+.el-app .el-md code {
   padding: 1px 4px;
   border-radius: 4px;
   background: var(--background-modifier-hover);
@@ -67,7 +68,7 @@
   font-size: 0.9em;
 }
 
-.el-app .el-ai__text--md pre {
+.el-app .el-md pre {
   margin: 0 0 8px;
   padding: 10px 12px;
   border: 1px solid var(--background-modifier-border);
@@ -76,51 +77,51 @@
   overflow-x: auto;
 }
 
-.el-app .el-ai__text--md pre code {
+.el-app .el-md pre code {
   padding: 0;
   background: transparent;
   font-size: 0.85em;
   white-space: pre;
 }
 
-.el-app .el-ai__text--md blockquote {
+.el-app .el-md blockquote {
   margin: 0 0 8px;
   padding-left: 10px;
   border-left: 3px solid var(--background-modifier-border);
   color: var(--text-muted);
 }
 
-.el-app .el-ai__text--md a {
+.el-app .el-md a {
   color: var(--text-accent);
   text-decoration: underline;
 }
 
-.el-app .el-ai__text--md hr {
+.el-app .el-md hr {
   margin: 10px 0;
   border: 0;
   border-top: 1px solid var(--background-modifier-border);
 }
 
-.el-app .el-ai__text--md table {
+.el-app .el-md table {
   width: 100%;
   margin: 0 0 8px;
   border-collapse: collapse;
   font-size: 0.95em;
 }
 
-.el-app .el-ai__text--md th,
-.el-app .el-ai__text--md td {
+.el-app .el-md th,
+.el-app .el-md td {
   padding: 4px 8px;
   border: 1px solid var(--background-modifier-border);
   text-align: left;
 }
 
-.el-app .el-ai__text--md th {
+.el-app .el-md th {
   background: var(--background-secondary);
   font-weight: 600;
 }
 
-.el-app .el-ai__text--md img {
+.el-app .el-md img {
   max-width: 100%;
   border-radius: var(--el-radius-sm);
 }

@@ -13,6 +13,8 @@ import { ReviewLesson } from './review/ReviewLesson'
 import { useHasApiKey } from './setup/useHasApiKey'
 import { useMobileInsets } from './useMobileInsets'
 import { AiHost } from './ai/AiHost'
+import { WrongBoard } from './wrongbook/WrongBoard'
+import { useWrongCards } from './wrongbook/useWrongCards'
 
 interface Props {
   store: Store
@@ -30,6 +32,7 @@ type Page =
   | { name: 'editDraft'; lesson: Lesson }
   | { name: 'review'; draft: DraftLesson; existing?: Lesson }
   | { name: 'practice'; lesson: Lesson; kind: PracticeKind; resume?: PracticeRun }
+  | { name: 'wrongbook' }
 
 export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings }: Props) {
   const [page, setPage] = useState<Page>({ name: 'library' })
@@ -37,6 +40,7 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const hasApiKey = useHasApiKey(getApiKey, subscribeApiKey)
+  const wrongCards = useWrongCards(store)
   // Publishes --el-safe-bottom / --el-keyboard-height for the whole app,
   // including the body-portaled 小EI panel.
   useMobileInsets()
@@ -69,8 +73,13 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
           onRetry={() => {
             void refresh()
           }}
+          wrongCount={wrongCards.cards.length}
           onOpen={(lesson) => setPage({ name: 'lesson', lesson })}
           onCreate={() => setPage({ name: 'create' })}
+          onOpenWrongBook={() => {
+            wrongCards.refresh()
+            setPage({ name: 'wrongbook' })
+          }}
           onDelete={async (lesson) => {
             await store.deleteLesson(lesson)
             await refresh()
@@ -150,6 +159,18 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
               saved: page.existing === undefined ? 'created' : 'updated',
             })
           }}
+        />
+      )}
+
+      {page.name === 'wrongbook' && (
+        <WrongBoard
+          cards={wrongCards.cards}
+          loading={wrongCards.loading}
+          error={wrongCards.error}
+          onAdd={wrongCards.add}
+          onMaster={wrongCards.master}
+          onRestore={wrongCards.restore}
+          onBack={() => setPage({ name: 'library' })}
         />
       )}
 

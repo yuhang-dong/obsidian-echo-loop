@@ -1,267 +1,233 @@
-# 错题本（wrong-answer book）
+# 错题本：一块白板（wrongboard）
 
-日期：2026-12-09
-状态：**设计方案，尚未实现**。实现前先确认文末「待确认」。
-范围：听写（以及以后的练习类型）产生的错句 → 汇总 → 复习 → 收口。
+日期：2026-12-10
+状态：**第 1–2 阶段已实现（2026-12-10）**，LLM 出题还没做。本版取代 2026-12-09 的
+「从 attempts 派生 + 自动收集」方案。
+范围：任何练习模式里答错的**一句话**都可以贴到白板上；白板用来喂给 LLM 出题；
+练会了就从板上擦掉。
+
+## 一句话
+
+> 错题本不是数据库，是一块白板：**你挑着贴上，练会了擦掉。**
 
 ## 目标
 
-1. **看得见**：学习者不用记得「哪节课的哪一句错了」，打开一个入口就能看到
-   所有还没掌握的句子。
-2. **练得准**：从错句直接重练那一句，而不是重跑整课；跨课也能连续复习。
-3. **收得掉**：答对后从列表消失，看答案或不想再练的句子可以忽略；状态改变
-   必须由真实练习记录驱动，不能靠手动勾选「我掌握了」。
-4. **可扩展**：以后加跟读、中译英、拼写等练习时，错题本不改数据结构和页面
-   骨架，只加一条「什么叫错」的规则。
+1. **有边界**：板上只有你主动贴上去的东西。几十张，一眼扫完，永远是「还没解决」的。
+2. **一句话一个单元**：不论来自听写、中译英还是以后的模式，单元永远是「一句英文」。
+3. **能直接喂 LLM**：一张卡的内容本身就是出题的原料，LLM 读得懂就够了，不需要
+   程序先把它解析成字段。
+4. **擦得掉**：掌握与否由你判断，点一下就从板上消失。
 
-## 非目标
+## 非目标（本版明确不做）
 
-- 不做题库、试卷、考试分数体系。
-- 不做完整间隔重复调度（SRS）——先做「最近出错 + 未掌握」排序，SRS 留作第 5 阶段。
-- 不改课程内容本身；错题本不复制、不改写句子和音频。
+- 不做自动收集、不做正确率阈值判定、不做 SRS 排期。
+- 不做错题统计、复习次数、掌握度分数。
+- 不在课程详情里放「本课错题」——白板只有一个，入口只有一个。
+- 不记录「这句来自哪节课第几句」：贴上来的是句子本身。
+
+## 与上一版的关键差异
+
+| 维度 | 2026-12-09 派生视图 | 本版白板 |
+| --- | --- | --- |
+| 收集 | 所有 `accuracy < 1` 的句子自动出现 | 只有你贴上去的才在板上 |
+| 数据 | 视图，从 attempts 实时派生 | 一段独立存在的内容 |
+| 掌握 | `accuracy ≥ 1` 自动判定 | 你点「已掌握」 |
+| 位置 | 每课一个 `review.json` + 课程内入口 | 一个文件，一个入口 |
+| 复习 | 重放听写卡片 | LLM 按题目模式出题 |
+
+改掉的原因：自动收集会让错题本变成「第二份练习记录」，数量上去了，价值下来了。
+真正有信号的是你当时心里那句「这句我老是错」——人工挑一次成本最低；机器去猜最贵。
+
+## 数据格式：`{ id, content }`
+
+一个 JSON 文件，数组里每项只有两个字段：
+
+```json
+[
+  {
+    "id": "k3f9a2",
+    "content": "**听写**\n\nThe streets are still wet.\n我写：the street are still wet.\n\n漏 `streets`，多 `street`。"
+  },
+  {
+    "id": "m8b1c4",
+    "content": "**中译英**\n\n讲座取消了。\n\nThe lecture was cancelled.\n我写：The lecture is cancelled.\n\n时态：说好的是过去发生的事。"
+  }
+]
+```
+
+- 程序只碰 `id`：做列表 key、定位删除。**不解析 `content` 里的任何字段。**
+- `content` 是自由文本（约定写 markdown）：插件按模板写一段、LLM 自己写一段、你手写
+  一段都行。要加音标、近义词、出题建议，直接写进 content，代码不动。
+- 没有 `mode / answer / input / ops / version` 这些字段。**这就是全部的 schema。**
+
+为什么这么切：
+
+- **信封用 JSON**：和插件里其他数据一致，读写不用自己发明格式；数组天生有序，
+  增删就是一行。删除按 `id`，永远不会误伤另一张卡。
+- **内容用自由文本**：卡片以后多半由 LLM 写进来，结构一定会变；只在正文上自由，
+  格式就不会逼着迁移旧数据。
+- **渲染免费**：content 里的 markdown 用现成的 `react-markdown` + `remark-gfm`
+  （`AiMarkdown` 已经在用），粗体、引用、代码、列表都能用。
+
+`id` 的规矩：
+
+- 写入方给：插件生成 6 位随机串（`k3f9a2`）；LLM 写卡时也给一个短串，别重复就行。
+- 读取时遇到**缺 id / id 重复**：内存里补一个，下次写入时就地修好，内容一个字不丢。
+- 顺序 = 数组顺序，新卡放最前，所以默认最近贴的在前。
+
+## 存储
+
+- **一个文件**：`EnglishLearning/wrongbook.json`。100 张卡约 20–30 KB。
+  一张卡一个文件会让目录里多出几百个小文件，同步也变成几百个条目，不值当。
+- 写入 = 读一次、改数组、整体写回；不重排、不重写别的卡的内容、不补格式。
+- 读取失败（JSON 坏了，或根本不是卡片数组）不当空板：不写、不显示空态，提示「白板文件读不出来，
+  暂时不能记录」，免得把坏文件覆盖成空文件。
+- 单项坏了（不是对象、content 不是字符串）逐项丢弃，不阻塞整块白板。
+- 不做迁移：白板是新数据，旧 attempts 不进板；白板也不写 attempts。
+
+## 交互
+
+### 入口：全局
+
+课程库顶栏 `[错题本 · 7]` 进白板；白板页里「贴一张」写一张卡。就这两处。
+
+- 课程库顶栏按钮是次级样式（`新建课程` 仍是主按钮），计数为 0 时不显示数字。
+- 空板时顶栏不出现「贴一张」，空态里给一个主按钮，两条路不重复。
+- 练习页里「答错时一键贴」的入口**留到下一轮**：它要先定位置（结果区底部？动作行？），
+  单独设计，不和白板本身混在一起。
+- 写入失败不打断操作，提示后可以再点；不丢输入框里的内容。
+- 同一句重复贴：内容一样的卡只留一张，新的盖住旧的并挪到最前，不叠两张。
+
+### 看：一块白板
+
+```
+英语练习                          [错题本 · 7] [新建课程]
+──────────────────────────────────────────────────────
+错题本                                         [出题（7 张）]
+──────────────────────────────────────────────────────
+听写
+The streets are still wet.
+我写：the street are still wet.
+漏 streets，多 street
+[已掌握]
+──────────────────────────────────────────────────────
+中译英
+讲座取消了。
+The lecture was cancelled.
+我写：The lecture is cancelled.
+[已掌握]
+──────────────────────────────────────────────────────
+（空态）白板是空的。
+```
+
+- 一列平铺，卡片之间只用分隔线：白板要平，不要一层层容器和阴影。
+- 卡片正文按 markdown 渲染，和 AI 回答用同一套样式规则（`el-ai__text--md` 抽成
+  通用组件）。
+- 每张卡只有一个可点区域：「已掌握」。卡片本身不可点（本版没有跳转目标）。
+- 「已掌握」= 按 id 从数组移除；页面底部出现 5 秒撤销条「已掌握 1 张 · 撤销」，
+  撤销就把这张卡原样插回原位置。
+- 触控目标 44×44，焦点可见；状态用文字，不靠颜色。
+- 从来没贴过和删到空用同一句空态文案；文件很小，不需要加载转圈。
+
+### 出题：LLM 拿卡片出题（第 3 阶段）
+
+- 输入：板上最近的卡（一次最多 10 张），给 `id + content` 原样——不解析、不重排，
+  模型自己看得懂「听写/中译英」和「我写错了什么」。
+- 输出：JSON 题目数组；题型由我们之后定义的「题目模式」决定，先做**填空**和
+  **选择**。每题带 `cardId` 回指卡片，对不上就丢。
+- 判分在本地做（比对答案文本），不让模型判自己的题；生成失败只提示，不自动重试，
+  避免重复付费（沿用现有 `parseJson` + 一次一调的约定）。
+- 答对后卡片上出现「已掌握」提示，**仍然由你点**才擦掉。答对一次不等于真的会了
+  （可能蒙对，或题出简单了）；这一下确认成本极低，却能让白板保持可信。
 
 ## 依据
 
-- **检索练习比重复阅读有效**，所以复习必须让学习者重新产出答案，而不是只看
-  答案。Roediger & Karpicke, _Test-enhanced learning_：
-  [Psychological Science 2006](https://journals.sagepub.com/doi/10.1111/j.1467-9280.2006.01693.x)；
-  Karpicke & Blunt, _Retrieval practice produces more learning than elaborative
-  studying_：[Science 2011](https://www.science.org/doi/10.1126/science.1199327)。
-- **错题复习是独立入口，不是课程内的附属列表**：Duolingo 把
-  [_Mistakes_ 放在 Practice Hub](https://blog.duolingo.com/guide-to-duolingo-practice-hub/)，
-  用户不需要先选课才能复习错题。
-- **识别比回忆容易**：列表直接给英文/中文和课程名，不让用户回忆错在哪。
-  [NN/g · Recognition and Recall](https://www.nngroup.com/articles/recognition-and-recall/)。
-- **一行只承载一个动作，状态用文字**：沿用现有练习列表的选择。
-  [Material 3 · Lists](https://m3.material.io/components/lists/guidelines)、
-  [GOV.UK · Task list](https://design-system.service.gov.uk/components/task-list/)。
-- 触控目标 ≥ 44px、焦点可见、状态不能只靠颜色：
-  [WCAG 2.2](https://www.w3.org/TR/WCAG22/)。
-- 代码事实：attempt 是**只追加**的记录，现有进度（已练句数、上次正确率）就是
-  从它派生的（[practice-modes.md](practice-modes.md) §3）；错题本沿用同一思路。
-- 已知风险：attempt 只用句子下标定位，编辑课程后历史下标会漂移
-  （[practice-modes.md](practice-modes.md) §风险）。本文用文本指纹兜底，
-  稳定 sentence id 留作后续迁移。
-
-## 核心决策
-
-| # | 决策 | 理由 |
+| 规则 | 来源 | 用在哪 |
 | --- | --- | --- |
-| 1 | 错题是**派生视图**，不是第二份记录 | 同一份 attempt 同时支撑进度和错题，不会出现两份数据不一致 |
-| 2 | 新存储只放**用户显式动作**（忽略）和文本指纹 | 数据量最小；删掉文件也能从 attempt 重新长出列表 |
-| 3 | 句子身份 = `(lessonId, index)` + 英文文本哈希 | 不迁移旧课程；编辑英文后旧错题自动失效，不会指到别的句子 |
-| 4 | 复习产生**普通听写 attempt**，带 `origin: 'review'` 标记 | 正确率、已练句数、最近成绩复用同一套统计，不新增练习类型 |
-| 5 | 「错 / 会」是**可替换纯函数** | 新练习类型只加一条规则，不改页面和存储 |
-| 6 | 入口分两层：课程库 → 错题本（全局），课程详情 → 本课错题 | 复习时先看「今天练什么」；单课场景不用跳出去 |
-| 7 | 存储按课拆文件，随课程删除 | 与现有 `practice/<lessonId>.*` 一致；同步冲突只影响一节课 |
-
-## 数据模型
-
-### 1. attempt 增加一个可选来源标记
-
-```ts
-// src/types.ts（现 AttemptBase 上追加）
-export interface AttemptBase {
-  kind: PracticeKind
-  at: string
-  index: number
-  runId?: string
-  /** review = 从错题本发起的复习；旧记录没有该字段，按 lesson 处理。 */
-  origin?: 'lesson' | 'review'
-}
-```
-
-- 复习**不新增** `PracticeKind`：它练的还是听写，评分和 diff 完全一样。
-- `origin` 只用于以后做统计/调度；错题状态不依赖它。
-
-### 2. 派生模型
-
-```ts
-// src/core/wrongbook/wrongbook.ts
-export type WrongStatus = 'open' | 'ignored' | 'mastered'
-
-export interface WrongItem {
-  lessonId: string
-  lessonTitle: string
-  index: number
-  /** 生成时的英文文本指纹；与当前课程不一致就不展示。 */
-  textHash: string
-  sentence: Sentence
-  status: WrongStatus
-  /** 出错次数（含 revealed）。 */
-  wrongCount: number
-  lastWrongAt: string
-  /** 最近一次「真正作答」的正确率；只有 revealed 时为空。 */
-  lastAccuracy?: number
-  /** 历史最好成绩。 */
-  bestAccuracy?: number
-  /** 最近一次是「看过答案」而不是作答。 */
-  lastWasRevealed: boolean
-}
-```
-
-派生算法（纯函数，输入一节课的 attempts + 忽略标记）：
-
-1. 只取 `index` 在课程句数范围内的 attempt；越界的按「课程被编辑过」丢弃。
-2. 按 `(kind, index)` 分组，记录：最近一次 attempt、最近一次**非 revealed**
-   attempt、最好正确率、错误次数。
-3. **错误** = `revealed` 或 `accuracy < 1`（可被规则替换）。
-4. **当前状态**：
-   - `ignored`：忽略时间晚于最近一次出错时间；之后又答错会自动回到 `open`。
-   - `open`：出过错，且最近一次非 revealed 作答不干净（或最近一次是看答案）。
-   - `mastered`：出过错，但最近一次非 revealed 作答干净（≥ 掌握阈值）。
-5. 英文文本哈希与当前句子不一致 → 不进入列表（旧记录保留，不删；课程改回
-   原文时会重新出现）。
-
-掌握阈值默认 `1.0`（听写按词比对，全对才是 1.0），常量放在规则里，以后可
-按练习类型调整。
-
-### 3. 忽略标记（唯一的持久化状态）
-
-```ts
-// EnglishLearning/practice/<lessonId>.review.json
-export interface ReviewFile {
-  version: 1
-  /** key = String(sentenceIndex)；同一句只存最新一次动作。 */
-  items: Record<string, { textHash: string; ignoredAt?: string }>
-}
-```
-
-- 解析容错：坏行/坏字段直接丢弃，不阻塞课程详情和错题本。
-- 写入时顺带清理「下标越界 / 文本哈希不一致 / 没有任何动作」的条目。
-- 删除课程时一并删除该文件。
-- 不存 `masteredAt`：掌握与否永远由 attempts 推导，避免两份状态打架。
-
-## 页面与路由
-
-### 全局错题本（新页面）
-
-```
-课程库  [新建课程] [错题本 · 7]
-─────────────────────────────────────────────
-错题本
-7 句待复习 · 覆盖 3 课                    [开始复习（7 句）]
-─────────────────────────────────────────────
-The Quiet City · 第 4 句      上次 82% · 2 小时前
-  The streets are still wet.          [重练] [忽略]
-  街道还是湿的。
-─────────────────────────────────────────────
-...
-─────────────────────────────────────────────
-（空态）还没有错题。听写里答错的句子会自动出现在这里。
-```
-
-- 排序：`open` 在前，按最近出错时间倒序；同课连续排列，用课程名做小标签。
-- 每行一个主操作「重练」，忽略是次级文字按钮；触控目标 44px。
-- 「开始复习」按当前排队顺序逐句复习（第 4 阶段）。
-- 忽略后可撤销（行内「已忽略 · 撤销」或页面底部「显示已忽略」开关）。
-- 加载：读全部课程 + 每课 attempts 有一次汇总；显示「统计中…」，失败给
-  非阻塞提示和重试，不影响课程库和练习。
-
-### 课程详情（练习 tab）
-
-- 有错题时，练习列表上方加一行：`错题复习 · 本课 3 句`，动作「复习」。
-- 没有错题不占位置（不显示空行）；练习列表的既有层级不变。
-
-### 复习会话（第 4 阶段）
-
-- 复用听写卡片：重播、语速、输入、diff、正确率；进度显示 `第 3 / 7 句`。
-- 答对后行内显示「已掌握」并把该句从队列移除；不自动跳到下一句（和现有
-  听写一致，推进由用户点）。
-- 记录 attempt：`kind: 'dictation'`, `origin: 'review'`, `index`,
-  `accuracy`, `ops`，写到该句所属课程的 JSONL。
-- 不使用 `PracticeRun`：错题队列每次都由「未掌握」重新推导，离开再进来不会
-  丢进度，也不需要维护易漂移的 cursor。代价是复现「上次练到第几句」——决定
-  接受，因为队列本身比位置更有意义。
+| 检索练习优于重读 | [Roediger & Karpicke 2006](https://journals.sagepub.com/doi/10.1111/j.1467-9280.2006.01693.x) | 复习是「出题让你产出答案」，不是「再看一遍」 |
+| 识别比回忆省力 | [NN/g · Recognition and Recall](https://www.nngroup.com/articles/recognition-and-recall/) | 卡片直接给原句、翻译、我写的，不让你回忆错在哪 |
+| 用户控制与撤销 | [NN/g · 10 Usability Heuristics #3](https://www.nngroup.com/articles/ten-usability-heuristics/) | 「已掌握」立即删除 + 5 秒撤销 |
+| 触控目标与焦点 | [WCAG 2.2 · 2.5.5 / 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) | 44px 目标（AA 只要求 24px，本仓库统一取 44）、焦点可见 |
 
 ## 文件与分层
 
 ```
-src/core/wrongbook/rules.ts             什么叫错 / 什么叫会 / 排序权重
-src/core/wrongbook/wrongbook.ts         派生列表、按课汇总、忽略标记合并
-src/core/wrongbook/wrongbook.test.ts    纯逻辑测试
-src/platform/store.ts                   loadReviewFile / saveReviewFile / deleteReviewFile
-src/app/wrongbook/WrongBookPage.tsx     全局页（列表 + 空态 + 错误态）
-src/app/wrongbook/WrongBookRow.tsx      单行（文字、状态、两个动作）
-src/app/wrongbook/ReviewSession.tsx     复习会话（第 4 阶段，复用 DictationCard）
-src/styles/wrongbook.css
+src/core/wrongbook/cards.ts        {id, content} 的解析 / 规范化 / 追加 / 移除 / 去重
+src/core/wrongbook/cards.test.ts   13 条纯逻辑测试
+src/app/wrongbook/WrongBoard.tsx   白板页：列表 / 空态 / 撤销条
+src/app/wrongbook/WrongCardRow.tsx 单张卡（正文 = 一段 markdown）
+src/app/wrongbook/CardComposer.tsx 「贴一张」的输入框
+src/app/wrongbook/useWrongCards.ts 读文件 + 三个动作（add / master / restore）
+src/app/Markdown.tsx               通用 markdown 渲染（从 AiMarkdown 抽出）
+src/platform/wrongbook.ts          读写 `EnglishLearning/wrongbook.json`
+src/platform/store.ts              两个薄方法转发给上面
+src/styles/wrongboard.css          平铺列表、撤销条、输入框
+src/styles/markdown.css            原 ai-markdown.css，从 `.el-ai__text--md` 改成 `.el-md`
 ```
 
-命名注意：`src/app/review/` 已经是「保存前确认 / 校对」页面，错题本统一用
-`wrongbook`，避免两个「review」混淆。
-
-路由：
-
-```ts
-type Page =
-  | ...
-  | { name: 'wrongbook'; lessonId?: string }
-```
-
-全局入口不带 `lessonId`；课程详情入口带 `lessonId`，页面只显示该课。
-
-## 可扩展性检查（以后加练习类型）
-
-新增「中译英」时只需要：
-
-1. 在 `rules.ts` 加一条 `PracticeRule`（哪些 attempt 算错、算干净）。
-2. attempt 变体自带正确率或可映射成 0–1 分。
-3. 错题本页面不改：行里的「上次成绩」按规则格式化。
-
-不需要改：存储格式、路由、全局页骨架、删除课程逻辑、课程详情结构。
-
-## 未采用方案
-
-- **复制一份错题 JSONL**：两份数据会分叉，编辑课程后更难对齐；现有 attempt
-  已经够用。
-- **把错题塞进课程 JSON**：全局页要跨文件读写课程文件，风险高。
-- **自动生成「错题课程」**：要复制音频/时间戳，课程库被派生数据污染。
-- **只做每课错题**：复习时仍要逐课翻，违背「先看今天练什么」。
-- **第一天就上 SRS**：排期算法需要稳定复习历史和稳定句子 id，先把派生列表
-  和复习闭环跑通。
-- **用 `kind: 'review'` 记录复习**：要在练习目录、进度、详情页都新增一种
-  练习，收益只是多一个筛选维度；用 `origin` 更便宜。
-- **手动勾选「已掌握」**：与「由真实作答驱动」冲突；真的不想练用「忽略」。
+路由：`{ name: 'wrongbook' }`，一个页面，不带 `lessonId`。命名统一用 `wrongboard`
+（`src/app/review/` 已经占用了 review 这个词）。
 
 ## 分阶段实现
 
-1. **纯逻辑**：`rules.ts` + `wrongbook.ts` + 测试（不改 UI，不写文件）。
-2. **存储**：`<lessonId>.review.json` 读写、解析容错、删课时清理。
-3. **入口**：课程详情「本课错题」行；课程库顶栏「错题本 · N」+ 全局页。
-4. **复习会话**：跨课队列 + 复用听写卡片 + `origin: 'review'` 记录。
-5. **可选**：间隔复习（Leitner 盒）、稳定 sentence id、按错误类型筛选
-   （漏词/多词/拼写）、按课程批量忽略。
+1. ✅ **能看**：纯函数 + 读写文件 + 白板页 + 已掌握/撤销。
+2. ✅ **能贴（手动）**：课程库入口 + 页面里「贴一张」。
+3. **能贴（练习里）**：听写答错时一键贴，入口位置待定。
+4. **能练**：LLM 出题（填空、选择）+ 答题 + 已掌握；喂几张、先做哪种题型都往后放。
+5. **能扩展**：中译英等新模式接入，只要它能在答错时写出一段 content。
 
-## 迁移与风险
+## 风险与取舍
 
-- **索引漂移**：文本哈希兜底；编辑英文后旧错题不出现，不会指到别的句子。
-- **旧 attempt**：没有 `origin` 一律视为 `lesson`；没有 `runId` 不影响派生。
-- **阈值争议**：`accuracy = 1.0` 才算掌握，少量标点/大小写差异在
-  `core/diff.ts` 里已经归一化；如果仍太严，改规则常量即可。
-- **数据量**：全局页要读所有课程和 attempts；当前量级很小，先直接读，出现
-  卡顿后加内存缓存/按课增量。
-- **多设备**：忽略标记按课文件、后写覆盖；错题列表由已同步的 attempts 派生，
-  两台设备结论一致。
-- **删除课程**：`deleteLesson` 增加 review 文件，避免孤儿数据。
-- **空态/错误/加载/深色/窄屏/键盘**：第 3 阶段随页面一起补齐。
-- **隐私**：不新增敏感数据；仍不写 vault 之外的密钥类内容。
+- **可能一张都不贴**：手动的代价是板上可能永远是空的。缓解：贴的入口要足够顺；
+  如果上线一周还是 0 张，说明这功能没价值，直接删掉，不要改成自动收集。
+- **可能空着擦**：板子会变成假的「我全会了」。缓解：撤销条 + 以后可以看「本周贴 N
+  张、擦 M 张」；不加拦截，拦截会把工具变成老师。
+- **手改 JSON 容易改坏**（漏引号、换行没转义）：读取失败就停止写入并提示，绝不覆盖；
+  真要手改，让 LLM 改比手打安全。
+- **content 没有结构**：将来想做「按模式筛选」「统计漏词」这类功能，得重新解析文本
+  或者给卡片补字段。接受——现在还没有人需要它们。
+- **单文件多设备**：两台设备同时贴，后写的会盖掉先写的。练习基本是单设备行为，
+  接受；要合并就得引入墓碑或按卡拆文件，那更复杂。
+- **出题质量**：LLM 可能出重复题、太简单的题。缓解：只喂最近的 10 张，答对不自动擦。
 
-## 待确认
+## 未采用方案
 
-1. 掌握阈值：1.0（全对）还是 ≥ 0.9（允许一个词）？
-2. 「看过答案」的句子算不算错题？建议算，行里标注「看过答案」。
-3. 复习答对的句子要不要计入课程「已练句数」？建议计入（它就是一次作答），
-   但**不计**完成次数。
-4. 全局入口放课程库顶栏，还是再加一个 Obsidian ribbon/命令？
-5. 第 4 阶段先做单课复习，还是直接做跨课队列？
+- **严格字段 schema**（`mode / answer / input / ops`）：卡片以后多半由 LLM 写，
+  结构一定会变，每变一次就要迁移旧数据；而程序其实只需要 `id` 和一段文本。
+- **纯 markdown 单文件 + 标记行**：删除要按字节切、手改后定位就对不上；JSON 信封
+  加 id 更稳。
+- **一张卡一个文件**：几百个小文件，目录噪音和同步条目都不值当。
+- **存 lessonId / 第几句 / 时间**：卡片要能独立存在，溯源只会带来「课程改了怎么办」
+  这类没人会用的分支。
+- **把错题写进 attempts / 从 attempts 派生**：两套数据要互相对齐，编辑课程后还得
+  处理下标漂移。
+- **「已掌握」需要先答对一次**：多一道门，收益是防止空着擦，代价是很多「我已经会了」
+  的句子擦不掉。
+- **忽略 / 归档 状态**：状态一多就要有筛选器、标签和空态分支；先只有「在板上」和
+  「不在板上」。
+- **卡片跳回原句重练**：需要给练习加 `startAt` 参数和新路由分支，等于第二套复习入口。
+- **每课一个错题入口**：违背「一个白板」的初衷，复习前还得先选课。
+
+## 实现记录（2026-12-10）
+
+- **入口**：课程库顶栏一个按钮进白板；白板页「贴一张」手写。练习里的一键贴没做。
+- **已掌握**：随时可点，不要求先答对；删掉后 5 秒内可以撤销，撤销插回原位置。
+- **去重**：正文相同就是同一张卡，新贴的盖住旧的挪到最前。
+- **坏文件**：读不出来时整块白板只显示一条提示，并且**拒绝写入**，不覆盖。
+- **共享渲染**：AI 回答的 markdown 规则从 `.el-ai__text--md` 抽成 `.el-md`，
+  白板卡片复用同一套排版，没有第二份 markdown CSS。
+- **测试**：`cards.test.ts` 13 条（解析容错、补 id、去重、撤销不重复）。
+- 预览：`playground/index.html` 加了白板与空态两块，`npm run preview -- --only wrong-answer`。
+
+## 下一步
+
+1. 练习页里答错时的记录入口（位置单独定）。
+2. LLM 出题：喂几张、先填空还是先选择，等真正做的时候再定。
 
 ## 参考
 
 - [Roediger & Karpicke 2006 · Test-enhanced learning](https://journals.sagepub.com/doi/10.1111/j.1467-9280.2006.01693.x)
-- [Karpicke & Blunt 2011 · Retrieval practice](https://www.science.org/doi/10.1126/science.1199327)
-- [Duolingo · Practice Hub（Mistakes）](https://blog.duolingo.com/guide-to-duolingo-practice-hub/)
 - [NN/g · Recognition and Recall](https://www.nngroup.com/articles/recognition-and-recall/)
-- [Material 3 · Lists](https://m3.material.io/components/lists/guidelines)
-- [GOV.UK · Task list](https://design-system.service.gov.uk/components/task-list/)
-- [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
-- 既有记录：[practice-modes.md](practice-modes.md)、[lesson-detail.md](lesson-detail.md)
+- [NN/g · 10 Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/)
+- [WCAG 2.2 · Understanding SC 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
+- 既有记录：[practice-modes.md](practice-modes.md)、[dictation-session.md](dictation-session.md)

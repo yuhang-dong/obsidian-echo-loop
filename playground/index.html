@@ -73,6 +73,16 @@
 
         <section class="pg-section">
           <h2 class="pg-title">Library</h2>
+          <header class="el-topbar">
+            <div>
+              <h1 class="el-title">英语练习</h1>
+              <p class="el-subtitle">3 课</p>
+            </div>
+            <div class="el-actions">
+              <button type="button" class="el-btn el-btn--ghost">错题本 · 3</button>
+              <button type="button" class="el-btn el-btn--primary">新建课程</button>
+            </div>
+          </header>
           <table class="el-courses" role="table">
             <caption class="el-sr-only">课程列表：课程名称、句数、时长、创建时间和删除操作。</caption>
             <thead class="el-courses__head" role="rowgroup">
@@ -665,6 +675,83 @@ The streets are still wet.</textarea>
                 </g>
               </svg>
             </button>
+          </div>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Wrong-answer whiteboard</h2>
+          <div class="el-page">
+            <header class="el-topbar">
+              <div>
+                <h1 class="el-title">错题本</h1>
+                <p class="el-subtitle">2 张</p>
+              </div>
+              <div class="el-actions">
+                <button type="button" class="el-btn el-btn--ghost">贴一张</button>
+                <button type="button" class="el-btn el-btn--ghost">← 课程库</button>
+              </div>
+            </header>
+            <div class="el-wrongboard__undo">
+              <span>已掌握 1 张</span>
+              <button type="button" class="el-btn el-btn--ghost">撤销</button>
+            </div>
+            <form class="el-wrongboard__composer">
+              <label class="el-field">
+                <span class="el-field__label">贴一张</span>
+                <textarea class="el-textarea" rows="3" placeholder="原句、我写的、错在哪，随便写；markdown 也行。">**听写**
+
+The streets are still wet.
+我写：the street are still wet.
+
+漏 `streets`，多 `street`。</textarea>
+              </label>
+              <p class="el-hint">⌘/Ctrl + Enter 贴上。写什么都不会被解析，正文原样留着。</p>
+              <div class="el-actions">
+                <button type="button" class="el-btn el-btn--primary">贴到板上</button>
+                <button type="button" class="el-btn el-btn--ghost">取消</button>
+              </div>
+            </form>
+            <ul class="el-wrongboard">
+              <li class="el-wrongcard">
+                <div class="el-md el-wrongcard__body">
+                  <p><strong>听写</strong></p>
+                  <blockquote>
+                    <p>The streets are still wet.<br />我写：the street are still wet.</p>
+                  </blockquote>
+                  <p>漏 <code>streets</code>，多 <code>street</code>。</p>
+                </div>
+                <button type="button" class="el-btn el-btn--ghost el-wrongcard__master">已掌握</button>
+              </li>
+              <li class="el-wrongcard">
+                <div class="el-md el-wrongcard__body">
+                  <p><strong>中译英</strong></p>
+                  <p>讲座取消了。</p>
+                  <p>The lecture was cancelled.</p>
+                  <p>我写：The lecture is cancelled.</p>
+                  <p>时态：说好的是过去发生的事。</p>
+                </div>
+                <button type="button" class="el-btn el-btn--ghost el-wrongcard__master">已掌握</button>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Wrong-answer whiteboard · empty</h2>
+          <div class="el-page">
+            <header class="el-topbar">
+              <div>
+                <h1 class="el-title">错题本</h1>
+                <p class="el-subtitle">空</p>
+              </div>
+              <div class="el-actions">
+                <button type="button" class="el-btn el-btn--ghost">← 课程库</button>
+              </div>
+            </header>
+            <div class="el-empty">
+              <p>白板是空的。把一句老是错的句子贴上来。</p>
+              <button type="button" class="el-btn el-btn--primary">贴一张</button>
+            </div>
           </div>
         </section>
 

@@ -1,0 +1,55 @@
+/* The whiteboard: a flat list of cards separated by rules, no boxes inside
+   boxes. The body is shared markdown typography (`el-md`). */
+
+.el-app .el-wrongboard {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.el-app .el-wrongcard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 18px 0;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.el-app .el-wrongcard:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.el-app .el-wrongcard__body {
+  flex: 1 1 240px;
+  min-width: 0;
+  font-size: 0.95em;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.el-app .el-wrongcard__master {
+  flex: 0 0 auto;
+}
+
+/* Undo sits above the list, where the card used to be. */
+.el-app .el-wrongboard__undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 4px 4px 4px 14px;
+  border-radius: var(--el-radius-sm);
+  background: var(--background-secondary);
+  font-size: 0.85em;
+}
+
+.el-app .el-wrongboard__composer {
+  margin: 0 0 20px;
+  padding: 16px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--el-radius);
+}

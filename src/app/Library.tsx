@@ -9,10 +9,12 @@ interface Props {
   loading: boolean
   error: string
   hasApiKey: boolean
+  wrongCount: number
   onOpenSettings: () => void
   onRetry: () => void
   onOpen: (lesson: Lesson) => void
   onCreate: () => void
+  onOpenWrongBook: () => void
   onDelete: (lesson: Lesson) => Promise<void>
 }
 
@@ -21,10 +23,12 @@ export function Library({
   loading,
   error,
   hasApiKey,
+  wrongCount,
   onOpenSettings,
   onRetry,
   onOpen,
   onCreate,
+  onOpenWrongBook,
   onDelete,
 }: Props) {
   const [pendingDelete, setPendingDelete] = useState<string | null>(null)
@@ -40,6 +44,9 @@ export function Library({
           </p>
         </div>
         <div className="el-actions">
+          <button className="el-btn el-btn--ghost" onClick={onOpenWrongBook}>
+            错题本{wrongCount === 0 ? '' : ` · ${wrongCount}`}
+          </button>
           <button className="el-btn el-btn--primary" onClick={onCreate}>
             新建课程
           </button>

@@ -7,6 +7,9 @@ import { normalizePlaybackRate } from '../core/practice/dictation'
 import { mergeConfigCopies, parseVaultCopy, safeConfig } from './config'
 import type { ResolvedConfig, VaultCopy } from './config'
 import { readConfigMirror, saveConfigMirror } from './configMirror'
+import { loadWrongCards as readBoard, updateWrongCards as writeBoard } from './wrongbook'
+import type { WrongCardsSnapshot } from './wrongbook'
+import type { WrongCard } from '../core/wrongbook/cards'
 
 /**
  * Everything the app owns lives under one synced folder in the vault. The
@@ -156,6 +159,15 @@ export class Store {
   private async writePracticeState(lessonId: string, state: PracticeState): Promise<void> {
     const path = normalizePath(`${PRACTICE}/${lessonId}.runs.json`)
     await this.adapter.write(path, JSON.stringify(state, null, 2))
+  }
+
+  /** The wrong-answer whiteboard: one file of `{ id, content }`, never parsed. */
+  loadWrongCards(): Promise<WrongCardsSnapshot> {
+    return readBoard(this.app)
+  }
+
+  updateWrongCards(change: (cards: WrongCard[]) => WrongCard[]): Promise<WrongCardsSnapshot> {
+    return writeBoard(this.app, change)
   }
 
   /** `app://…` URL the audio element can play, including on mobile. */
