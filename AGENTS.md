@@ -131,7 +131,58 @@ npm run build
 - 发现旧代码阻碍本次改动时：**直接重构**，行为保持不变，并在提交信息里写明
   `refactor: …` 与影响面。
 
-## 9. 例外
+## 9. 发版：一次做完整条链路
+
+**「发版」「发 release」「发布」= 把整条链路做完**，不是跑一下本地脚本就交差。
+`npm run release` 只是打包 `.release/*.zip`，它不会产生 GitHub Release；真正的发布
+是 tag 触发 CI、再手动补 notes 并 publish。
+
+发版时按顺序做完这七步，少一步都不算完成：
+
+```bash
+# 1) 质量门（先过，再谈发版）
+npm run check
+
+# 2) 更新 CHANGELOG.md：新版一节，写「变更 / 修复 / 设计」，对齐既有条目写法
+
+# 3) bump（会跑 version-bump.mjs 同步 manifest.json / versions.json / docs/pilot/README.md）
+npm version <x.y.z> --no-git-tag-version
+git add package.json package-lock.json manifest.json versions.json docs/pilot/README.md
+git commit -m "chore(release): <x.y.z>"
+
+# 4) 推主线
+git push origin main
+
+# 5) 打 tag 并推（触发 .github/workflows/release.yml：校验 tag 与 manifest 一致 → 构建 → 建 draft release + 上传产物）
+git tag <x.y.z>
+git push origin <x.y.z>
+
+# 6) 等 CI 跑完，确认 draft 与产物都在
+gh run list --limit 3
+gh release list --limit 3
+gh release view <x.y.z> --json isDraft,assets
+
+# 7) 填 notes 并正式发布（这一步最容易漏）
+gh release edit <x.y.z> --draft=false --latest --notes-file <notes.md>
+gh release view <x.y.z> --json name,isDraft,isPrerelease,assets
+```
+
+硬规则：
+
+- **不许停在 draft**：CI 建的 release 默认是 draft、notes 为空，必须由你补 notes 并
+  publish（`--draft=false --latest`），确认 `isDraft=false` 且成为 Latest 才算发完。
+- **tag 必须等 manifest 版本一致**：`release.yml` 会校验 `manifest.json` 的 version，
+  不一致直接失败；bump 与 tag 不能分开做。
+- **线上 sha256 以 CI 为准**：`.release/` 里本地 zip 的 sha 与线上产物不同（不同机器
+  构建），别把本地 sha 写进 release notes。
+- **release notes** 用中文，四五条，讲清「改了什么 / 修了什么」，末尾指向
+  `CHANGELOG.md` 与对应的 `docs/design/*.md`。
+- 不发 `--draft=true` 半成品；不 force push 已推送的 tag。
+
+授权范围：用户说「发版 / 发 release」时，即视为授权本节的 commit、push、tag 与
+publish（覆盖 §8「不要自行 commit」的默认限制）；只改代码时仍然按 §8 办。
+
+## 10. 例外
 
 平台限制或第三方 API 限制导致无法遵守时：在代码旁注释原因，在 commit / PR 里
 说明，仍然要保留可回退路径。
