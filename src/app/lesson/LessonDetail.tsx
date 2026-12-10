@@ -23,9 +23,14 @@ type Playing = number | 'all' | null
 
 /**
  * Two tabs, because reading the lesson and practising it are different jobs:
- * 练习 holds the familiarization guide and the practice list, 内容 holds the
- * playable sentence list. The tab bar is the page's navigation, so the
- * practice entry never sits below a 76-sentence list again.
+ * 练习 holds the practice list, 内容 holds the playable sentence list. The tab
+ * bar is the page's navigation, so the practice entry never sits below a
+ * 76-sentence list again.
+ *
+ * This page is visited every session, so it explains nothing and summarises
+ * nothing: no how-to guide, no lesson-wide progress figure. The only state it
+ * shows is each mode's own, and the emphasised card is the one you can
+ * continue or have practised least — see PracticeList.
  */
 export function LessonDetail({ store, lesson, saved, onBack, onEdit, onStart }: Props) {
   const audioPath = lesson.audio
@@ -84,26 +89,43 @@ export function LessonDetail({ store, lesson, saved, onBack, onEdit, onStart }: 
   return (
     <div className="el-page el-lesson-detail">
       <header className="el-topbar">
-        <div>
-          <h1 className="el-title">{lesson.title}</h1>
-          <p className="el-subtitle">
-            {lesson.sentences.length} 句
-            {lesson.duration > 0 ? ` · ${timecode(lesson.duration)}` : ''} ·{' '}
-            {sourceLabel(lesson.source)}
-          </p>
+        <div className="el-lesson__head">
+          <button
+            type="button"
+            className="el-iconbtn"
+            onClick={onBack}
+            aria-label="返回课程库"
+            title="返回课程库"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+              <path
+                d="M15 5 8 12l7 7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+          <div>
+            <h1 className="el-title">{lesson.title}</h1>
+            <p className="el-subtitle">
+              {lesson.sentences.length} 句
+              {lesson.duration > 0 ? ` · ${timecode(lesson.duration)}` : ''} ·{' '}
+              {sourceLabel(lesson.source)}
+            </p>
+          </div>
         </div>
         <div className="el-actions">
-          <button className="el-btn el-btn--ghost" onClick={onBack}>
-            ← 课程库
-          </button>
-          <button className="el-btn el-btn--ghost" onClick={onEdit}>
-            编辑
-          </button>
           {hasAudio && (
-            <button className="el-btn" aria-pressed={playing === 'all'} onClick={playAll}>
+            <button className="el-textbtn" aria-pressed={playing === 'all'} onClick={playAll}>
               {playing === 'all' ? '暂停整课' : '▶ 播放整课'}
             </button>
           )}
+          <button className="el-textbtn el-textbtn--muted" onClick={onEdit}>
+            编辑
+          </button>
         </div>
       </header>
 
@@ -122,16 +144,6 @@ export function LessonDetail({ store, lesson, saved, onBack, onEdit, onStart }: 
         aria-labelledby={detailTabId('practice')}
         hidden={tab !== 'practice'}
       >
-        <section className="el-card el-study__guide">
-          <p className="el-study__guide-title">先熟悉，再练习</p>
-          <ol className="el-study__steps">
-            <li>到「内容」里逐句听、看中文，先建立上下文。</li>
-            <li>准备好后在「练习方式」里开始：听写只给音频或中文，中译英只给中文。</li>
-            <li>提交后看反馈——听写给正确率和差异，中译英给语法和漏译的批注。</li>
-          </ol>
-          {!hasAudio && <p className="el-hint">本课没有音频，听写时会用中文提示。</p>}
-        </section>
-
         <PracticeList
           lesson={lesson}
           summaries={summaries}
