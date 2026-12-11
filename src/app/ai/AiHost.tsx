@@ -1,7 +1,14 @@
 import * as React from 'react'
-import { useEffect, useRef, useState } from 'react'
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react'
 import { createPortal } from 'react-dom'
 import type { Config } from '../../types'
+import type { AskFeedbackContext } from '../../core/practice/askContext'
 import { useHasApiKey } from '../setup/useHasApiKey'
 import { AiBubble } from './AiBubble'
 import { AiPanel } from './AiPanel'
@@ -18,18 +25,43 @@ interface Props {
   raised?: boolean
 }
 
+export interface AiHostHandle {
+  /** Open the panel on one check, without sending anything. */
+  askAbout: (context: AskFeedbackContext) => void
+  /** Drop the check; the thread stays, the quote goes. */
+  clearContext: () => void
+}
+
 /**
  * Owns the open state so the panel can stay mounted and keep the thread, and
  * owns the launcher offset so closing the panel does not move it. The offset
- * is intentionally session-only.
+ * is intentionally session-only. The snapshot lives here too: a page can hand
+ * one over, and it survives close/open until the page clears it or the learner
+ * removes it.
  */
-export function AiHost({ getConfig, getApiKey, subscribeApiKey, openSettings, raised }: Props) {
+export const AiHost = forwardRef<AiHostHandle, Props>(function AiHost(
+  { getConfig, getApiKey, subscribeApiKey, openSettings, raised },
+  ref,
+) {
   const [open, setOpen] = useState(false)
+  const [context, setContext] = useState<AskFeedbackContext | null>(null)
   const [offset, setOffset] = useState<BubbleOffset>({ x: 0, y: 0 })
   const bubbleRef = useRef<HTMLButtonElement | null>(null)
   const offsetRef = useRef(offset)
   const wasOpen = useRef(false)
   const hasKey = useHasApiKey(getApiKey, subscribeApiKey)
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      askAbout: (next) => {
+        setContext(next)
+        setOpen(true)
+      },
+      clearContext: () => setContext(null),
+    }),
+    [],
+  )
 
   useEffect(() => {
     offsetRef.current = offset
@@ -87,10 +119,12 @@ export function AiHost({ getConfig, getApiKey, subscribeApiKey, openSettings, ra
         hasKey={hasKey}
         getConfig={getConfig}
         getApiKey={getApiKey}
+        context={context}
+        onClearContext={() => setContext(null)}
         onClose={() => setOpen(false)}
         onOpenSettings={openSettings}
       />
     </div>,
     activeDocument.body,
   )
-}
+})

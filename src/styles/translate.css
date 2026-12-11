@@ -105,3 +105,8 @@
 .el-app .el-translate__actions .el-hint {
   margin: 0;
 }
+
+/* The secondary action of the feedback block; the primary one lives below. */
+.el-app .el-translate__ask {
+  margin-left: auto;
+}

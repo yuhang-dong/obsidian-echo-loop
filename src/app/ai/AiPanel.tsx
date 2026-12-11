@@ -1,9 +1,11 @@
 import * as React from 'react'
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import type { CSSProperties } from 'react'
 import type { Config } from '../../types'
+import type { AskFeedbackContext } from '../../core/practice/askContext'
 import { AiComposer } from './AiComposer'
 import { AiMessage } from './AiMessage'
+import { AiQuote } from './AiQuote'
 import { streamState } from './streamingState'
 import { useAiChat } from './useAiChat'
 import { usePanelViewport } from './usePanelViewport'
@@ -13,6 +15,9 @@ interface Props {
   hasKey: boolean
   getConfig: () => Config
   getApiKey: () => string
+  /** The check this thread is about; null means a plain English question. */
+  context: AskFeedbackContext | null
+  onClearContext: () => void
   onClose: () => void
   onOpenSettings: () => void
 }
@@ -22,12 +27,27 @@ interface Props {
  * phones. It stays mounted while closed so the conversation survives a
  * close/open, but never leaves memory.
  */
-export function AiPanel({ open, hasKey, getConfig, getApiKey, onClose, onOpenSettings }: Props) {
-  const chat = useAiChat(getConfig, getApiKey)
+export function AiPanel({
+  open,
+  hasKey,
+  getConfig,
+  getApiKey,
+  context,
+  onClearContext,
+  onClose,
+  onOpenSettings,
+}: Props) {
+  const contextRef = useRef(context)
+  const getContext = useCallback(() => contextRef.current, [])
+  const chat = useAiChat(getConfig, getApiKey, getContext)
   const viewport = usePanelViewport(open)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const logRef = useRef<HTMLOListElement>(null)
   const stickToBottom = useRef(true)
+
+  useEffect(() => {
+    contextRef.current = context
+  }, [context])
 
   useEffect(() => {
     if (!open) return
@@ -63,12 +83,16 @@ export function AiPanel({ open, hasKey, getConfig, getApiKey, onClose, onOpenSet
       <header className="el-ai__head">
         <div>
           <p className="el-ai__title">小EI</p>
-          <p className="el-ai__sub">英语学习助手</p>
+          <p className="el-ai__sub">
+            {context === null ? '英语学习助手' : `关于这次检查 · 第 ${context.checkNo} 次`}
+          </p>
         </div>
         <button type="button" className="el-ai__close" aria-label="关闭小EI" onClick={onClose}>
           ✕
         </button>
       </header>
+
+      {context !== null && <AiQuote context={context} onClear={onClearContext} />}
 
       {!hasKey && (
         <div className="el-ai__notice">
@@ -91,8 +115,17 @@ export function AiPanel({ open, hasKey, getConfig, getApiKey, onClose, onOpenSet
       >
         {chat.messages.length === 0 && hasKey && (
           <li className="el-ai__empty">
-            <p>关于英语，随便问。</p>
-            <p>也可以把课上的句子贴进来。</p>
+            {context === null ? (
+              <>
+                <p>关于英语，随便问。</p>
+                <p>也可以把课上的句子贴进来。</p>
+              </>
+            ) : (
+              <>
+                <p>这条反馈里，哪一块没看懂？</p>
+                <p>直接问就行，只解释这次检查。</p>
+              </>
+            )}
           </li>
         )}
         {chat.messages.map((message) => (

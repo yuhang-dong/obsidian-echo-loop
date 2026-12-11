@@ -11,6 +11,8 @@ interface Props {
   adding: boolean
   addError: string
   onAdd: () => void
+  /** Hand this check to 小EI; the answer is typed there. */
+  onAsk: () => void
 }
 
 /**
@@ -25,6 +27,7 @@ export function TranslateResult({
   adding,
   addError,
   onAdd,
+  onAsk,
 }: Props) {
   const stale = isStale(draft)
   const corrected = feedback.corrected
@@ -75,8 +78,8 @@ export function TranslateResult({
         {sentence.en}
       </p>
 
-      {feedback.verdict === 'needs_work' && (
-        <div className="el-translate__actions">
+      <div className="el-translate__actions">
+        {feedback.verdict === 'needs_work' && (
           <button
             type="button"
             className="el-btn el-btn--ghost"
@@ -85,14 +88,17 @@ export function TranslateResult({
           >
             {draft.added ? '已加入错题本' : adding ? '加入中…' : '加入错题本'}
           </button>
-          {draft.added && <span className="el-hint">在课程库顶栏的「错题本」里</span>}
-          {addError !== '' && (
-            <span className="el-error" role="alert">
-              {addError}
-            </span>
-          )}
-        </div>
-      )}
+        )}
+        {draft.added && <span className="el-hint">在课程库顶栏的「错题本」里</span>}
+        {addError !== '' && (
+          <span className="el-error" role="alert">
+            {addError}
+          </span>
+        )}
+        <button type="button" className="el-btn el-translate__ask" onClick={onAsk}>
+          追问
+        </button>
+      </div>
     </div>
   )
 }

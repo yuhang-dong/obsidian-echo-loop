@@ -20,6 +20,7 @@ interface Props {
   onChange: (value: string) => void
   onCheck: () => void
   onAddToBoard: () => void
+  onAsk: () => void
   onPrev: () => void
   onNext: () => void
   onOpenSettings: () => void
@@ -47,6 +48,7 @@ export function TranslateCard({
   onChange,
   onCheck,
   onAddToBoard,
+  onAsk,
   onPrev,
   onNext,
   onOpenSettings,
@@ -135,6 +137,7 @@ export function TranslateCard({
             adding={adding}
             addError={addError}
             onAdd={onAddToBoard}
+            onAsk={onAsk}
           />
         </div>
       )}

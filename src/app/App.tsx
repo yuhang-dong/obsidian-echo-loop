@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Config, Lesson, PracticeKind, PracticeRun } from '../types'
 import type { Store } from '../platform/store'
 import { Library } from './Library'
@@ -13,6 +13,9 @@ import { ReviewLesson } from './review/ReviewLesson'
 import { useHasApiKey } from './setup/useHasApiKey'
 import { useMobileInsets } from './useMobileInsets'
 import { AiHost } from './ai/AiHost'
+import type { AiHostHandle } from './ai/AiHost'
+import { AskEiProvider } from './ai/AskEiContext'
+import type { AskFeedbackContext } from '../core/practice/askContext'
 import { WrongBoard } from './wrongbook/WrongBoard'
 import { useWrongCards } from './wrongbook/useWrongCards'
 
@@ -41,6 +44,17 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
   const [loadError, setLoadError] = useState('')
   const hasApiKey = useHasApiKey(getApiKey, subscribeApiKey)
   const wrongCards = useWrongCards(store)
+  const aiRef = useRef<AiHostHandle | null>(null)
+  const askAbout = useCallback((context: AskFeedbackContext) => {
+    aiRef.current?.askAbout(context)
+  }, [])
+
+  // A check belongs to the sentence it came from; leaving the practice page
+  // must not leave a stale quote in a later conversation.
+  useEffect(() => {
+    if (page.name === 'practice') return
+    aiRef.current?.clearContext()
+  }, [page.name])
   // Publishes --el-safe-bottom / --el-keyboard-height for the whole app,
   // including the body-portaled 小EI panel.
   useMobileInsets()
@@ -179,23 +193,26 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
       )}
 
       {page.name === 'practice' && (
-        <PracticePage
-          store={store}
-          getConfig={getConfig}
-          getApiKey={getApiKey}
-          hasApiKey={hasApiKey}
-          openSettings={openSettings}
-          lesson={page.lesson}
-          kind={page.kind}
-          resume={page.resume}
-          onBack={() => {
-            void refresh().catch(() => undefined)
-            setPage({ name: 'lesson', lesson: page.lesson })
-          }}
-        />
+        <AskEiProvider askAbout={askAbout}>
+          <PracticePage
+            store={store}
+            getConfig={getConfig}
+            getApiKey={getApiKey}
+            hasApiKey={hasApiKey}
+            openSettings={openSettings}
+            lesson={page.lesson}
+            kind={page.kind}
+            resume={page.resume}
+            onBack={() => {
+              void refresh().catch(() => undefined)
+              setPage({ name: 'lesson', lesson: page.lesson })
+            }}
+          />
+        </AskEiProvider>
       )}
 
       <AiHost
+        ref={aiRef}
         getConfig={getConfig}
         getApiKey={getApiKey}
         subscribeApiKey={subscribeApiKey}

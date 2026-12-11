@@ -2,7 +2,8 @@ import { DirectChatTransport, ToolLoopAgent } from 'ai'
 import type { ChatTransport, UIMessage } from 'ai'
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
 import type { Config } from '../../types'
-import { ASK_SYSTEM_PROMPT } from './prompt'
+import type { AskFeedbackContext } from '../../core/practice/askContext'
+import { buildAskInstructions } from './prompt'
 
 /**
  * Text-only UI messages: this version renders no data or tool parts, and the
@@ -19,6 +20,7 @@ export type AskMessage = UIMessage<unknown, never, {}>
 export function createAskTransport(
   getConfig: () => Config,
   getApiKey: () => string,
+  getContext: () => AskFeedbackContext | null = () => null,
 ): ChatTransport<AskMessage> {
   return {
     async sendMessages(options) {
@@ -30,7 +32,7 @@ export function createAskTransport(
       })
       const agent = new ToolLoopAgent({
         model: provider(config.model),
-        instructions: ASK_SYSTEM_PROMPT,
+        instructions: buildAskInstructions(getContext()),
       })
       return new DirectChatTransport({ agent }).sendMessages(options)
     },

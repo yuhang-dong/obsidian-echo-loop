@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Attempt } from '../../types'
+import { buildAskContext } from '../../core/practice/askContext'
 import { addCard, newCardId } from '../../core/wrongbook/cards'
 import { translateCardText } from '../../core/wrongbook/cardText'
+import { useAskEi } from '../ai/AskEiContext'
 import { PracticeLayout } from './PracticeLayout'
 import { TranslateCard } from './TranslateCard'
 import { EMPTY_TRANSLATE_DRAFT, applyFeedback } from './translateState'
@@ -44,6 +46,7 @@ export function TranslateRunner({
   const cursor = useRef(indices[start] ?? 0)
   const run = usePracticeRun({ store, lesson, kind: 'translate', resume })
   const checker = useTranslateCheck(getConfig, getApiKey)
+  const askEi = useAskEi()
   const index = indices[position] ?? 0
   const sentence = lesson.sentences[index]
   const draft = drafts[index] ?? EMPTY_TRANSLATE_DRAFT
@@ -156,6 +159,23 @@ export function TranslateRunner({
       .finally(() => setAdding(false))
   }
 
+  /** Hand the check on screen to 小EI; nothing is sent until the learner asks. */
+  const askAboutFeedback = (): void => {
+    const feedback = draft.feedback
+    if (feedback === null) return
+    askEi(
+      buildAskContext({
+        lessonTitle: lesson.title,
+        sentenceIndex: index,
+        checkNo: draft.checks,
+        zh: sentence.zh,
+        reference: sentence.en,
+        answer: draft.checkedInput,
+        feedback,
+      }),
+    )
+  }
+
   const goTo = (next: number): void => {
     if (next < 0 || next >= total || next === position) return
     checker.clearError()
@@ -203,6 +223,7 @@ export function TranslateRunner({
           onChange={updateInput}
           onCheck={check}
           onAddToBoard={addToBoard}
+          onAsk={askAboutFeedback}
           onPrev={() => goTo(position - 1)}
           onNext={nextStep}
           onOpenSettings={openSettings}

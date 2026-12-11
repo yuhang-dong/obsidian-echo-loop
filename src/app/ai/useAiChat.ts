@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useChat } from '@ai-sdk/react'
 import type { Config } from '../../types'
+import type { AskFeedbackContext } from '../../core/practice/askContext'
 import { createAskTransport } from '../../platform/ai/ask'
 import type { AskMessage } from '../../platform/ai/ask'
 import { askErrorText } from './errorText'
@@ -18,8 +19,15 @@ export interface AiChat {
  * One in-memory conversation per mounted panel. Nothing is persisted: closing
  * the leaf drops the messages, which matches "helper, not a chat product".
  */
-export function useAiChat(getConfig: () => Config, getApiKey: () => string): AiChat {
-  const transport = useMemo(() => createAskTransport(getConfig, getApiKey), [getConfig, getApiKey])
+export function useAiChat(
+  getConfig: () => Config,
+  getApiKey: () => string,
+  getContext: () => AskFeedbackContext | null = () => null,
+): AiChat {
+  const transport = useMemo(
+    () => createAskTransport(getConfig, getApiKey, getContext),
+    [getConfig, getApiKey, getContext],
+  )
   const chat = useChat<AskMessage>({ transport, throttle: 60 })
 
   return {
