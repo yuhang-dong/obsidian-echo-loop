@@ -52,6 +52,15 @@ export function buildAskContext(input: AskContextInput): AskFeedbackContext {
 }
 
 /**
+ * One conversation belongs to one check. Two snapshots with the same key talk
+ * about the same sentence and the same attempt, so the thread can continue;
+ * any other pair starts a new thread instead of mixing two sentences.
+ */
+export function askScopeKey(context: AskFeedbackContext): string {
+  return `${context.lessonTitle}\u0000${context.sentenceIndex}\u0000${context.checkNo}`
+}
+
+/**
  * The one line the panel shows. The full context still goes to the model; this
  * is only the anchor the learner needs while typing their own question.
  */

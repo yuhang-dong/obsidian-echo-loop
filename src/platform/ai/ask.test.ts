@@ -85,3 +85,10 @@ test('asks for a stream and sends the configured model', () => {
   assert.equal(body.stream, true)
   assert.equal(body.model, 'deepseek-chat')
 })
+
+test('offers the knowledge card tool to the model', () => {
+  const body = JSON.parse(lastBody) as {
+    tools?: Array<{ function?: { name?: string } }>
+  }
+  assert.ok(body.tools?.some((tool) => tool.function?.name === 'suggest_knowledge_card'))
+})

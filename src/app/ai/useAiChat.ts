@@ -13,6 +13,8 @@ export interface AiChat {
   send: (text: string) => void
   stop: () => void
   retry: () => void
+  /** Forget the whole thread, including an in-flight answer and its error. */
+  reset: () => void
 }
 
 /**
@@ -43,6 +45,11 @@ export function useAiChat(
     },
     retry: () => {
       void chat.regenerate().catch(() => undefined)
+    },
+    reset: () => {
+      chat.stop()
+      chat.setMessages([])
+      chat.clearError()
     },
   }
 }

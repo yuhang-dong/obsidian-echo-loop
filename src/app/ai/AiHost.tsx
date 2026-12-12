@@ -1,6 +1,7 @@
 import * as React from 'react'
 import {
   forwardRef,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -8,6 +9,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import type { Config } from '../../types'
+import { askScopeKey } from '../../core/practice/askContext'
 import type { AskFeedbackContext } from '../../core/practice/askContext'
 import { useHasApiKey } from '../setup/useHasApiKey'
 import { AiBubble } from './AiBubble'
@@ -15,9 +17,12 @@ import { AiPanel } from './AiPanel'
 import { clampOffset } from './bubbleDrag'
 import type { BubbleOffset } from './bubbleDrag'
 import { readBubbleFrame, readBubbleViewport } from './bubbleDom'
+import { useAiChat } from './useAiChat'
 
 interface Props {
   getConfig: () => Config
+  /** Writes one knowledge card to the whiteboard; rejects on failure. */
+  onAddKnowledgeCard: (content: string) => Promise<void>
   getApiKey: () => string
   subscribeApiKey: (listener: () => void) => () => void
   openSettings: () => void
@@ -28,40 +33,56 @@ interface Props {
 export interface AiHostHandle {
   /** Open the panel on one check, without sending anything. */
   askAbout: (context: AskFeedbackContext) => void
-  /** Drop the check; the thread stays, the quote goes. */
-  clearContext: () => void
+  /** Drop the check and the conversation; a new sentence starts here. */
+  reset: () => void
 }
 
 /**
  * Owns the open state so the panel can stay mounted and keep the thread, and
  * owns the launcher offset so closing the panel does not move it. The offset
- * is intentionally session-only. The snapshot lives here too: a page can hand
- * one over, and it survives close/open until the page clears it or the learner
- * removes it.
+ * is intentionally session-only. The snapshot and the conversation live here
+ * too: a page hands one over, and a different sentence (or another check on
+ * the same sentence) starts a new thread instead of inheriting an answer that
+ * was about something else.
  */
 export const AiHost = forwardRef<AiHostHandle, Props>(function AiHost(
-  { getConfig, getApiKey, subscribeApiKey, openSettings, raised },
+  { getConfig, getApiKey, subscribeApiKey, openSettings, onAddKnowledgeCard, raised },
   ref,
 ) {
   const [open, setOpen] = useState(false)
   const [context, setContext] = useState<AskFeedbackContext | null>(null)
+  // Bumped on every new thread so the composer drops its draft too.
+  const [thread, setThread] = useState(0)
+  const contextRef = useRef<AskFeedbackContext | null>(null)
   const [offset, setOffset] = useState<BubbleOffset>({ x: 0, y: 0 })
   const bubbleRef = useRef<HTMLButtonElement | null>(null)
   const offsetRef = useRef(offset)
   const wasOpen = useRef(false)
   const hasKey = useHasApiKey(getApiKey, subscribeApiKey)
+  const getContext = useCallback(() => contextRef.current, [])
+  const chat = useAiChat(getConfig, getApiKey, getContext)
 
-  useImperativeHandle(
-    ref,
-    () => ({
-      askAbout: (next) => {
-        setContext(next)
-        setOpen(true)
-      },
-      clearContext: () => setContext(null),
-    }),
-    [],
-  )
+  const applyContext = (next: AskFeedbackContext | null): void => {
+    contextRef.current = next
+    setContext(next)
+  }
+
+  useImperativeHandle(ref, () => ({
+    askAbout: (next) => {
+      const current = contextRef.current
+      if (current !== null && askScopeKey(current) !== askScopeKey(next)) {
+        chat.reset()
+        setThread((value) => value + 1)
+      }
+      applyContext(next)
+      setOpen(true)
+    },
+    reset: () => {
+      applyContext(null)
+      chat.reset()
+      setThread((value) => value + 1)
+    },
+  }))
 
   useEffect(() => {
     offsetRef.current = offset
@@ -117,10 +138,11 @@ export const AiHost = forwardRef<AiHostHandle, Props>(function AiHost(
       <AiPanel
         open={open}
         hasKey={hasKey}
-        getConfig={getConfig}
-        getApiKey={getApiKey}
+        chat={chat}
+        thread={thread}
         context={context}
-        onClearContext={() => setContext(null)}
+        onAddKnowledgeCard={onAddKnowledgeCard}
+        onClearContext={() => applyContext(null)}
         onClose={() => setOpen(false)}
         onOpenSettings={openSettings}
       />

@@ -15,6 +15,7 @@ import { useMobileInsets } from './useMobileInsets'
 import { AiHost } from './ai/AiHost'
 import type { AiHostHandle } from './ai/AiHost'
 import { AskEiProvider } from './ai/AskEiContext'
+import type { AskEiApi } from './ai/AskEiContext'
 import type { AskFeedbackContext } from '../core/practice/askContext'
 import { WrongBoard } from './wrongbook/WrongBoard'
 import { useWrongCards } from './wrongbook/useWrongCards'
@@ -48,12 +49,24 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
   const askAbout = useCallback((context: AskFeedbackContext) => {
     aiRef.current?.askAbout(context)
   }, [])
+  const resetAsk = useCallback(() => {
+    aiRef.current?.reset()
+  }, [])
+  const askApi: AskEiApi = { askAbout, reset: resetAsk }
+  // 小EI only proposes; this is the one write path, and it runs on the click.
+  const addKnowledgeCard = useCallback(
+    async (content: string): Promise<void> => {
+      const added = await wrongCards.add(content)
+      if (!added) throw new Error('没有写进错题本，再试一次。')
+    },
+    [wrongCards.add],
+  )
 
-  // A check belongs to the sentence it came from; leaving the practice page
-  // must not leave a stale quote in a later conversation.
+  // The thread belongs to the sentence on screen; leaving the practice page
+  // must not leave a stale quote or an answer about another exercise.
   useEffect(() => {
     if (page.name === 'practice') return
-    aiRef.current?.clearContext()
+    aiRef.current?.reset()
   }, [page.name])
   // Publishes --el-safe-bottom / --el-keyboard-height for the whole app,
   // including the body-portaled 小EI panel.
@@ -193,7 +206,7 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
       )}
 
       {page.name === 'practice' && (
-        <AskEiProvider askAbout={askAbout}>
+        <AskEiProvider value={askApi}>
           <PracticePage
             store={store}
             getConfig={getConfig}
@@ -214,6 +227,7 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
       <AiHost
         ref={aiRef}
         getConfig={getConfig}
+        onAddKnowledgeCard={addKnowledgeCard}
         getApiKey={getApiKey}
         subscribeApiKey={subscribeApiKey}
         openSettings={openSettings}

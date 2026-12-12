@@ -46,11 +46,17 @@ export function TranslateRunner({
   const cursor = useRef(indices[start] ?? 0)
   const run = usePracticeRun({ store, lesson, kind: 'translate', resume })
   const checker = useTranslateCheck(getConfig, getApiKey)
-  const askEi = useAskEi()
+  const askAi = useAskEi()
   const index = indices[position] ?? 0
   const sentence = lesson.sentences[index]
   const draft = drafts[index] ?? EMPTY_TRANSLATE_DRAFT
   const isLast = position + 1 >= total
+
+  // 小EI's quote and conversation belong to one sentence. Moving on (or back)
+  // starts a new thread, so no answer about the previous sentence survives.
+  useEffect(() => {
+    askAi.reset()
+  }, [index, askAi.reset])
 
   // Same rule as dictation: focus the box on a desktop, never on a phone where
   // the keyboard would cover the card the learner is still reading.
@@ -163,7 +169,7 @@ export function TranslateRunner({
   const askAboutFeedback = (): void => {
     const feedback = draft.feedback
     if (feedback === null) return
-    askEi(
+    askAi.askAbout(
       buildAskContext({
         lessonTitle: lesson.title,
         sentenceIndex: index,

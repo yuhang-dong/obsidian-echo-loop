@@ -32,3 +32,10 @@ test('a snapshot is rendered as the only allowed context', () => {
   assert.match(instructions, /「wake」缺少第三人称单数 → wakes/)
   assert.match(instructions, /不要重新批改/)
 })
+
+test('offers the knowledge card tool as a proposal, at most one per answer', () => {
+  const instructions = buildAskInstructions(null)
+  assert.match(instructions, /suggest_knowledge_card/)
+  assert.match(instructions, /最多一张/)
+  assert.match(instructions, /不要说「已加入错题本」/)
+})

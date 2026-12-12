@@ -1,22 +1,24 @@
 import * as React from 'react'
-import { useCallback, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import type { CSSProperties } from 'react'
-import type { Config } from '../../types'
 import type { AskFeedbackContext } from '../../core/practice/askContext'
 import { AiComposer } from './AiComposer'
 import { AiMessage } from './AiMessage'
 import { AiQuote } from './AiQuote'
 import { streamState } from './streamingState'
-import { useAiChat } from './useAiChat'
+import type { AiChat } from './useAiChat'
 import { usePanelViewport } from './usePanelViewport'
 
 interface Props {
   open: boolean
   hasKey: boolean
-  getConfig: () => Config
-  getApiKey: () => string
+  /** The thread lives in the host so a sentence change can clear it. */
+  chat: AiChat
+  /** Changes with the thread so the composer drops a draft from the old one. */
+  thread: number
   /** The check this thread is about; null means a plain English question. */
   context: AskFeedbackContext | null
+  onAddKnowledgeCard: (content: string) => Promise<void>
   onClearContext: () => void
   onClose: () => void
   onOpenSettings: () => void
@@ -30,24 +32,18 @@ interface Props {
 export function AiPanel({
   open,
   hasKey,
-  getConfig,
-  getApiKey,
+  chat,
+  thread,
   context,
+  onAddKnowledgeCard,
   onClearContext,
   onClose,
   onOpenSettings,
 }: Props) {
-  const contextRef = useRef(context)
-  const getContext = useCallback(() => contextRef.current, [])
-  const chat = useAiChat(getConfig, getApiKey, getContext)
   const viewport = usePanelViewport(open)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const logRef = useRef<HTMLOListElement>(null)
   const stickToBottom = useRef(true)
-
-  useEffect(() => {
-    contextRef.current = context
-  }, [context])
 
   useEffect(() => {
     if (!open) return
@@ -133,6 +129,8 @@ export function AiPanel({
             key={message.id}
             message={message}
             streaming={message.id === stream.streamingId}
+            context={context}
+            onAddKnowledgeCard={onAddKnowledgeCard}
           />
         ))}
         {stream.waiting && (
@@ -168,6 +166,7 @@ export function AiPanel({
       </p>
 
       <AiComposer
+        key={thread}
         hasKey={hasKey}
         streaming={chat.streaming}
         inputRef={inputRef}

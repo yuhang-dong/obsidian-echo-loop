@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { askQuote, buildAskContext } from './askContext'
+import { askQuote, askScopeKey, buildAskContext } from './askContext'
 import type { AskFeedbackContext } from './askContext'
 
 const feedback = {
@@ -72,4 +72,16 @@ test('truncates a long quote to one line', () => {
   const quote = askQuote(context)
   assert.ok(quote.length <= 44)
   assert.ok(quote.endsWith('…'))
+})
+
+test('keeps the thread for the same check and splits it for another', () => {
+  const context = buildAskContext(base)
+  const same = buildAskContext(base)
+  assert.equal(askScopeKey(context), askScopeKey(same))
+
+  const rechecked = buildAskContext({ ...base, checkNo: 3 })
+  assert.notEqual(askScopeKey(context), askScopeKey(rechecked))
+
+  const nextSentence = buildAskContext({ ...base, sentenceIndex: 1 })
+  assert.notEqual(askScopeKey(context), askScopeKey(nextSentence))
 })
