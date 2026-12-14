@@ -1,5 +1,14 @@
 # 更新日志
 
+## 0.12.1 — 2026-12-14
+
+### 修复
+
+- macOS 上打开 Echo Loop 后无法拖动窗口：小EI 的 portal 根节点原来铺满整个窗口，
+  被 Obsidian 的 `body.is-frameless > .app-container ~ * { -webkit-app-region: no-drag }`
+  标成 no-drag，盖住了标题栏的拖拽区；根节点改为零尺寸，气泡与面板仍固定在视口，
+  见 [ask-ei.md](docs/design/ask-ei.md)。
+
 ## 0.12.0 — 2026-12-12
 
 ### 小EI
