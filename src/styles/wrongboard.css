@@ -30,8 +30,16 @@
   overflow-wrap: anywhere;
 }
 
-.el-app .el-wrongcard__master {
+.el-wrongcard__side {
+  display: flex;
   flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.el-app .el-wrongcard__remove {
+  flex: none;
 }
 
 /* Undo sits above the list, where the card used to be. */

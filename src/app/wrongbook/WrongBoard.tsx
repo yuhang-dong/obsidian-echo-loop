@@ -10,8 +10,9 @@ interface Props {
   loading: boolean
   error: string
   onAdd: (content: string) => Promise<boolean>
-  onMaster: (id: string) => Promise<boolean>
+  onRemove: (id: string) => Promise<boolean>
   onRestore: (card: WrongCard, index: number) => Promise<boolean>
+  onLearn: () => void
   onBack: () => void
 }
 
@@ -20,11 +21,20 @@ interface Undo {
   index: number
 }
 
-/** Undo is a 5 second inline bar, not a dialog: mastering a card is cheap to
+/** Undo is a 5 second inline bar, not a dialog: removing a card is cheap to
     reverse and the board should never block on a confirmation. */
 const UNDO_MS = 5000
 
-export function WrongBoard({ cards, loading, error, onAdd, onMaster, onRestore, onBack }: Props) {
+export function WrongBoard({
+  cards,
+  loading,
+  error,
+  onAdd,
+  onRemove,
+  onRestore,
+  onLearn,
+  onBack,
+}: Props) {
   const [composing, setComposing] = useState(false)
   const [undo, setUndo] = useState<Undo | null>(null)
 
@@ -34,11 +44,11 @@ export function WrongBoard({ cards, loading, error, onAdd, onMaster, onRestore, 
     return () => window.clearTimeout(timer)
   }, [undo])
 
-  const master = async (id: string): Promise<void> => {
+  const remove = async (id: string): Promise<void> => {
     const index = cardIndex(cards, id)
     const card = cards[index]
     if (card === undefined) return
-    if (await onMaster(id)) setUndo({ card, index })
+    if (await onRemove(id)) setUndo({ card, index })
   }
 
   const restore = async (): Promise<void> => {
@@ -58,6 +68,11 @@ export function WrongBoard({ cards, loading, error, onAdd, onMaster, onRestore, 
           </p>
         </div>
         <div className="el-actions">
+          {cards.length > 0 && (
+            <button className="el-btn el-btn--primary" onClick={onLearn}>
+              逐个学 →
+            </button>
+          )}
           {cards.length > 0 && (
             <button className="el-btn el-btn--ghost" onClick={() => setComposing(true)}>
               贴一张
@@ -88,7 +103,7 @@ export function WrongBoard({ cards, loading, error, onAdd, onMaster, onRestore, 
 
       {undo !== null && (
         <div className="el-wrongboard__undo" role="status">
-          <span>已掌握 1 张</span>
+          <span>已移出 1 张</span>
           <button className="el-btn el-btn--ghost" onClick={() => void restore()}>
             撤销
           </button>
@@ -105,7 +120,7 @@ export function WrongBoard({ cards, loading, error, onAdd, onMaster, onRestore, 
       ) : (
         <ul className="el-wrongboard">
           {cards.map((card) => (
-            <WrongCardRow key={card.id} card={card} onMaster={(id) => void master(id)} />
+            <WrongCardRow key={card.id} card={card} onRemove={(id) => void remove(id)} />
           ))}
         </ul>
       )}

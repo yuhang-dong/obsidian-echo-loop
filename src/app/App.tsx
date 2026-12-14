@@ -18,6 +18,7 @@ import { AskEiProvider } from './ai/AskEiContext'
 import type { AskEiApi } from './ai/AskEiContext'
 import type { AskFeedbackContext } from '../core/practice/askContext'
 import { WrongBoard } from './wrongbook/WrongBoard'
+import { WrongLearnPage } from './wrongbook/WrongLearnPage'
 import { useWrongCards } from './wrongbook/useWrongCards'
 
 interface Props {
@@ -37,6 +38,7 @@ type Page =
   | { name: 'review'; draft: DraftLesson; existing?: Lesson }
   | { name: 'practice'; lesson: Lesson; kind: PracticeKind; resume?: PracticeRun }
   | { name: 'wrongbook' }
+  | { name: 'wrongLearn' }
 
 export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings }: Props) {
   const [page, setPage] = useState<Page>({ name: 'library' })
@@ -199,9 +201,23 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
           loading={wrongCards.loading}
           error={wrongCards.error}
           onAdd={wrongCards.add}
-          onMaster={wrongCards.master}
+          onRemove={wrongCards.remove}
           onRestore={wrongCards.restore}
+          onLearn={() => setPage({ name: 'wrongLearn' })}
           onBack={() => setPage({ name: 'library' })}
+        />
+      )}
+
+      {page.name === 'wrongLearn' && (
+        <WrongLearnPage
+          cards={wrongCards.cards}
+          error={wrongCards.error}
+          getConfig={getConfig}
+          getApiKey={getApiKey}
+          hasApiKey={hasApiKey}
+          openSettings={openSettings}
+          onMaster={wrongCards.incrementTrained}
+          onExit={() => setPage({ name: 'wrongbook' })}
         />
       )}
 

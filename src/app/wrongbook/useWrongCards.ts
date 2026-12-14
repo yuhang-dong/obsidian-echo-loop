@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Store } from '../../platform/store'
-import { addCard, insertCard, newCardId, removeCard } from '../../core/wrongbook/cards'
+import {
+  addCard,
+  incrementTrained,
+  insertCard,
+  newCardId,
+  removeCard,
+} from '../../core/wrongbook/cards'
 import type { WrongCard } from '../../core/wrongbook/cards'
 
 const UNREADABLE = '白板文件读不出来，改动没有写入。修好 EnglishLearning/wrongbook.json 再试。'
@@ -12,7 +18,8 @@ export interface WrongCards {
   error: string
   refresh: () => void
   add: (content: string) => Promise<boolean>
-  master: (id: string) => Promise<boolean>
+  remove: (id: string) => Promise<boolean>
+  incrementTrained: (id: string) => Promise<boolean>
   restore: (card: WrongCard, index: number) => Promise<boolean>
 }
 
@@ -69,12 +76,27 @@ export function useWrongCards(store: Store): WrongCards {
     [commit],
   )
 
-  const master = useCallback((id: string) => commit((current) => removeCard(current, id)), [commit])
+  const remove = useCallback((id: string) => commit((current) => removeCard(current, id)), [commit])
+
+  const train = useCallback(
+    (id: string) => commit((current) => incrementTrained(current, id)),
+    [commit],
+  )
 
   const restore = useCallback(
     (card: WrongCard, index: number) => commit((current) => insertCard(current, card, index)),
     [commit],
   )
 
-  return { cards, loading, unreadable, error, refresh, add, master, restore }
+  return {
+    cards,
+    loading,
+    unreadable,
+    error,
+    refresh,
+    add,
+    remove,
+    incrementTrained: train,
+    restore,
+  }
 }

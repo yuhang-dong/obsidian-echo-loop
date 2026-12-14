@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   addCard,
   cardIndex,
+  incrementTrained,
   insertCard,
   newCardId,
   normalizeContent,
@@ -11,7 +12,7 @@ import {
 } from './cards'
 import type { WrongCard } from './cards'
 
-const card = (id: string, content: string): WrongCard => ({ id, content })
+const card = (id: string, content: string, trained = 0): WrongCard => ({ id, content, trained })
 
 /** Deterministic stand-in for Math.random: cycles through 0, .2, .4 … */
 function countingRandom(): () => number {
@@ -24,7 +25,7 @@ function countingRandom(): () => number {
 
 test('reads a bare array of cards', () => {
   const cards = parseCards([{ id: 'abc123', content: 'He walks to school.' }])
-  assert.deepEqual(cards, [{ id: 'abc123', content: 'He walks to school.' }])
+  assert.deepEqual(cards, [{ id: 'abc123', content: 'He walks to school.', trained: 0 }])
 })
 
 test('reads a { cards: [...] } wrapper as well', () => {
@@ -103,6 +104,37 @@ test('undo puts the card back at its old index', () => {
 test('undo of a body that came back meanwhile does not duplicate it', () => {
   const restored = insertCard([card('z', 'two')], card('b', 'two'), 0)
   assert.deepEqual(restored, [card('b', 'two')])
+})
+
+test('keeps a usable training count and treats bad counts as zero', () => {
+  const cards = parseCards([
+    { id: 'a', content: 'one', trained: 3 },
+    { id: 'b', content: 'two', trained: -2 },
+    { id: 'c', content: 'three', trained: 1.9 },
+    { id: 'd', content: 'four', trained: '7' },
+    { id: 'e', content: 'five' },
+  ])
+  assert.deepEqual(
+    cards.map((entry) => entry.trained),
+    [3, 0, 1, 0, 0],
+  )
+})
+
+test('incrementing a card records one training and leaves the rest alone', () => {
+  const cards = [card('a', 'one'), card('b', 'two', 2)]
+  const next = incrementTrained(cards, 'b')
+  assert.deepEqual(next.map((entry) => entry.trained), [0, 3])
+  assert.equal(cards[1]?.trained, 2)
+})
+
+test('incrementing a missing id is a no-op', () => {
+  const cards = [card('a', 'one')]
+  assert.deepEqual(incrementTrained(cards, 'missing'), cards)
+})
+
+test('re-pasting the same body keeps its training history', () => {
+  const cards = addCard([card('a', 'one', 4)], 'b', ' one ')
+  assert.deepEqual(cards, [card('b', 'one', 4)])
 })
 
 test('cardIndex reports the row the board clicked', () => {

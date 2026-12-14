@@ -23,3 +23,7 @@
 @import './safe-area.css';
 @import './translate.css';
 @import './wrongboard.css';
+@import './wronglearn.css';
+@import './wronglearn-question.css';
+@import './wronglearn-audio.css';
+@import './wronglearn-actions.css';
