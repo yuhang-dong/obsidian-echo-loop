@@ -112,7 +112,7 @@ export function useWrongTraining(
       runRef.current += 1
     }
     // The initial batch belongs to this mounted card; retries call generate.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- generate reads the latest refs and must run once per mounted card.
   }, [])
 
   const select = (index: number): void => {
