@@ -1,5 +1,12 @@
 # 更新日志
 
+## 0.13.1 — 2026-12-14
+
+### 修复
+
+- 为 `useWrongTraining` 的 ESLint 禁用指令补上原因说明，修复社区审阅的
+  `Unexpected undescribed directive comment` 报错；无行为变化。
+
 ## 0.13.0 — 2026-12-14
 
 ### 错题本
