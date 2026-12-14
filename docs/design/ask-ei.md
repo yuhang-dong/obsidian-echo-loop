@@ -48,7 +48,11 @@
 另外 Obsidian 的 `.workspace-leaf` 带 `contain: strict`，`position: fixed` 会被它
 当成包含块，而 leaf 的高度已经扣掉了键盘——如果再用键盘高度去抬面板就会抬两次。
 所以面板和入口都 portal 到 `document.body`，让 fixed 重新相对视口。
-所以 sheet 的底部偏移读这个变量（再用 `visualViewport` 兜底），而不是按 `100dvh`
+portal 的根节点保持零尺寸：Obsidian 给 `body.is-frameless > .app-container ~ *`
+统一写了 `-webkit-app-region: no-drag`，一个铺满窗口的 portal 根节点会把 macOS
+标题栏的拖拽区整个盖掉，Echo Loop 打开时窗口就拖不动了；而 `pointer-events: none`
+并不能豁免 app-region。入口与面板各自 fixed 到视口，不需要根节点占位。
+sheet 的底部偏移读这个变量（再用 `visualViewport` 兜底），而不是按 `100dvh`
 自己算键盘：
 
 - 键盘收起：56% 屏高、最高 440px 的半屏 sheet，上面还能看到课程；

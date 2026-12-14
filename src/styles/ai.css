@@ -2,11 +2,21 @@
    behind it on desktop, and it becomes a bottom sheet on phones. */
 
 /* The panel is portaled to body: `.workspace-leaf` uses `contain: strict`,
-   which would otherwise make `position: fixed` relative to the leaf. */
+   which would otherwise make `position: fixed` relative to the leaf.
+   The root stays zero-sized and out of the way: Obsidian paints
+   `body.is-frameless > .app-container ~ *` as `-webkit-app-region: no-drag`,
+   so a full-window root would swallow the macOS window's drag surface while
+   the view is open. The bubble and panel position themselves against the
+   viewport. */
 .el-app.el-ai-portal {
   position: fixed;
-  inset: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  width: 0;
+  height: 0;
   min-height: 0;
+  overflow: visible;
   pointer-events: none;
 }
 
