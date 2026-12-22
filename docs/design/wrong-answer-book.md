@@ -1,7 +1,8 @@
 # 错题本：一块白板（wrongboard）
 
-> 2026-12-14 起，白板新增「逐个学」和 `trained` 次数：训练完成由学习页的
-> 「已掌握」记一次，列表的删除动作改名「移出」。字段与交互以
+> 2026-12-14 起，白板新增「逐个学」和 `trained` 次数；2026-12-19 起又新增
+> `mastered`、按次数排序和「测试」入口，「已掌握」不再等于删除。字段与交互以
+> [wrongbook-test-mastery.md](wrongbook-test-mastery.md) 与
 > [wrongbook-learn.md](wrongbook-learn.md) 为准；下面保留的是初版白板的上下文。
 
 日期：2026-12-09

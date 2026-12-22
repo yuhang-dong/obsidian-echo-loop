@@ -161,7 +161,7 @@ export class Store {
     await this.adapter.write(path, JSON.stringify(state, null, 2))
   }
 
-  /** The wrong-answer whiteboard: one file of `{ id, content }`, never parsed. */
+  /** The wrong-answer whiteboard: one file of `{ id, content, trained, mastered }`. */
   loadWrongCards(): Promise<WrongCardsSnapshot> {
     return readBoard(this.app)
   }

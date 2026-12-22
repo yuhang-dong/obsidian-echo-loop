@@ -1,18 +1,28 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  activeCards,
   addCard,
   cardIndex,
   incrementTrained,
   insertCard,
+  masteredCards,
   newCardId,
   normalizeContent,
   parseCards,
   removeCard,
+  sessionQueue,
+  setMastered,
+  sortByTrained,
 } from './cards'
 import type { WrongCard } from './cards'
 
-const card = (id: string, content: string, trained = 0): WrongCard => ({ id, content, trained })
+const card = (
+  id: string,
+  content: string,
+  trained = 0,
+  mastered = false,
+): WrongCard => ({ id, content, trained, mastered })
 
 /** Deterministic stand-in for Math.random: cycles through 0, .2, .4 … */
 function countingRandom(): () => number {
@@ -25,7 +35,9 @@ function countingRandom(): () => number {
 
 test('reads a bare array of cards', () => {
   const cards = parseCards([{ id: 'abc123', content: 'He walks to school.' }])
-  assert.deepEqual(cards, [{ id: 'abc123', content: 'He walks to school.', trained: 0 }])
+  assert.deepEqual(cards, [
+    { id: 'abc123', content: 'He walks to school.', trained: 0, mastered: false },
+  ])
 })
 
 test('reads a { cards: [...] } wrapper as well', () => {
@@ -118,6 +130,50 @@ test('keeps a usable training count and treats bad counts as zero', () => {
     cards.map((entry) => entry.trained),
     [3, 0, 1, 0, 0],
   )
+})
+
+test('reads mastery only when the field is exactly true', () => {
+  const cards = parseCards([
+    { id: 'a', content: 'one', mastered: true },
+    { id: 'b', content: 'two', mastered: false },
+    { id: 'c', content: 'three', mastered: 'true' },
+    { id: 'd', content: 'four' },
+  ])
+  assert.deepEqual(
+    cards.map((entry) => entry.mastered),
+    [true, false, false, false],
+  )
+})
+
+test('re-pasting a mastered body reopens the card and keeps its count', () => {
+  const cards = addCard([card('a', 'one', 4, true)], 'b', ' one ')
+  assert.deepEqual(cards, [card('b', 'one', 4)])
+})
+
+test('setMastered only changes the named card and keeps its training count', () => {
+  const cards = [card('a', 'one', 2), card('b', 'two', 5, true)]
+  assert.deepEqual(setMastered(cards, 'a', true), [card('a', 'one', 2, true), card('b', 'two', 5, true)])
+  assert.deepEqual(setMastered(cards, 'b', false), [card('a', 'one', 2), card('b', 'two', 5, false)])
+  assert.deepEqual(setMastered(cards, 'missing', true), cards)
+})
+
+test('active and mastered lists split the board without reordering', () => {
+  const cards = [card('a', 'one', 1, true), card('b', 'two', 0), card('c', 'three', 2)]
+  assert.deepEqual(activeCards(cards).map((entry) => entry.id), ['b', 'c'])
+  assert.deepEqual(masteredCards(cards).map((entry) => entry.id), ['a'])
+})
+
+test('sortByTrained puts the least trained first and keeps stored order on ties', () => {
+  const cards = [card('a', 'one', 2), card('b', 'two', 0), card('c', 'three', 0), card('d', 'four', 5)]
+  assert.deepEqual(sortByTrained(cards).map((entry) => entry.id), ['b', 'c', 'a', 'd'])
+  assert.deepEqual(sortByTrained(cards, 'desc').map((entry) => entry.id), ['d', 'a', 'b', 'c'])
+  assert.deepEqual(cards.map((entry) => entry.id), ['a', 'b', 'c', 'd'])
+})
+
+test('sessionQueue learns least-trained first, tests most-trained first and skips mastered', () => {
+  const cards = [card('a', 'one', 2, true), card('b', 'two', 0), card('c', 'three', 3), card('d', 'four', 1)]
+  assert.deepEqual(sessionQueue(cards, 'learn').map((entry) => entry.id), ['b', 'd', 'c'])
+  assert.deepEqual(sessionQueue(cards, 'test').map((entry) => entry.id), ['c', 'd', 'b'])
 })
 
 test('incrementing a card records one training and leaves the rest alone', () => {

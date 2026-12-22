@@ -14,6 +14,12 @@
   border-radius: var(--el-radius-lg);
   background: var(--background-primary);
   box-shadow: var(--el-shadow-card);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.el-app .el-learn-card > * {
+  min-width: 0;
 }
 
 .el-learn-card__head {

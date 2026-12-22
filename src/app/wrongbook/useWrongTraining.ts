@@ -1,58 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Config } from '../../types'
 import { makeChat } from '../../platform/llm'
-import {
-  QUESTIONS_MAX_TOKENS,
-  QUESTIONS_PER_BATCH,
-  parseQuestions,
-  questionMessages,
-} from '../../core/wrongbook/questions'
-import type { WrongQuestion } from '../../core/wrongbook/questions'
-
-type Phase = 'loading' | 'error' | 'question' | 'batchEnd'
-
-interface TrainingState {
-  phase: Phase
-  batch: WrongQuestion[]
-  questionIndex: number
-  selected: number | null
-  checked: boolean
-  results: boolean[]
-  error: string
-}
-
-const LOADING: TrainingState = {
-  phase: 'loading',
-  batch: [],
-  questionIndex: 0,
-  selected: null,
-  checked: false,
-  results: [],
-  error: '',
-}
-
-export interface WrongTraining {
-  phase: Phase
-  batch: WrongQuestion[]
-  question: WrongQuestion | null
-  questionIndex: number
-  total: number
-  selected: number | null
-  checked: boolean
-  results: boolean[]
-  correctCount: number
-  error: string
-  retry: () => void
-  more: () => void
-  select: (index: number) => void
-  check: () => void
-  next: () => void
-}
+import { parseQuestions } from '../../core/wrongbook/questions'
+import { QUESTIONS_MAX_TOKENS, questionMessages } from '../../core/wrongbook/questionPrompt'
+import { QUESTIONS_PER_BATCH, isChoiceQuestion } from '../../core/wrongbook/questionTypes'
+import { gradeQuestion } from '../../core/wrongbook/grading'
+import { translatePassed } from '../../core/wrongbook/translateGrade'
+import type { TranslateFeedback } from '../../core/practice/translate'
+import type { TrainingState, WrongTraining } from './trainingTypes'
+import { LOADING } from './trainingTypes'
+import { useWrongTranslateGrader } from './useWrongTranslateGrader'
 
 /**
  * One card's training session: generate a batch only on entry or when the
- * learner asks for more, then keep answers and grading local. Nothing here is
- * persisted; closing the page drops the questions.
+ * learner asks for more, grade locally except translate (one model call on
+ * check), and keep everything in memory. Closing the page drops the questions.
  */
 export function useWrongTraining(
   cardContent: string,
@@ -60,6 +22,8 @@ export function useWrongTraining(
   getApiKey: () => string,
 ): WrongTraining {
   const [state, setState] = useState<TrainingState>(LOADING)
+  const [translateFeedback, setTranslateFeedback] = useState<TranslateFeedback | null>(null)
+  const grader = useWrongTranslateGrader(getConfig, getApiKey)
   const contentRef = useRef(cardContent)
   contentRef.current = cardContent
   const getConfigRef = useRef(getConfig)
@@ -74,6 +38,8 @@ export function useWrongTraining(
     if (busyRef.current) return
     busyRef.current = true
     const run = ++runRef.current
+    setTranslateFeedback(null)
+    grader.clearError()
     setState(LOADING)
     try {
       const chat = makeChat(getKeyRef.current(), getConfigRef.current())
@@ -85,11 +51,13 @@ export function useWrongTraining(
       if (!aliveRef.current || run !== runRef.current) return
       setState({
         phase: 'question',
-        batch,
+        analysis: batch.analysis,
+        batch: batch.questions,
         questionIndex: 0,
         selected: null,
+        input: '',
         checked: false,
-        results: batch.map(() => false),
+        results: batch.questions.map(() => false),
         error: '',
       })
     } catch (failure) {
@@ -119,25 +87,70 @@ export function useWrongTraining(
     setState((previous) => {
       if (previous.phase !== 'question' || previous.checked) return previous
       const question = previous.batch[previous.questionIndex]
-      if (question === undefined || index < 0 || index >= question.options.length) return previous
+      if (question === undefined || !isChoiceQuestion(question)) return previous
+      if (index < 0 || index >= question.options.length) return previous
       return { ...previous, selected: index }
     })
   }
 
-  const check = (): void => {
+  const setInput = (value: string): void => {
+    if (grader.busy) return
+    if (grader.error !== '') grader.clearError()
     setState((previous) => {
-      if (previous.phase !== 'question' || previous.checked || previous.selected === null) {
+      if (previous.phase !== 'question' || previous.checked) return previous
+      return { ...previous, input: value }
+    })
+  }
+
+  const check = (): void => {
+    if (state.phase !== 'question' || state.checked || grader.busy) return
+    const question = state.batch[state.questionIndex]
+    if (question === undefined) return
+    if (isChoiceQuestion(question)) {
+      if (state.selected === null) return
+    } else if (state.input.trim() === '') {
+      return
+    }
+    const index = state.questionIndex
+    if (question.kind === 'translate') {
+      const answer = state.input
+      void grader.check(question, answer).then((feedback) => {
+        if (feedback === null || !aliveRef.current) return
+        setTranslateFeedback(feedback)
+        setState((previous) => {
+          if (
+            previous.phase !== 'question' ||
+            previous.checked ||
+            previous.questionIndex !== index
+          ) {
+            return previous
+          }
+          const results = [...previous.results]
+          results[index] = translatePassed(feedback)
+          return { ...previous, checked: true, results }
+        })
+      })
+      return
+    }
+    const answer = { selected: state.selected, text: state.input }
+    setState((previous) => {
+      if (
+        previous.phase !== 'question' ||
+        previous.checked ||
+        previous.questionIndex !== index
+      ) {
         return previous
       }
-      const question = previous.batch[previous.questionIndex]
-      if (question === undefined) return previous
       const results = [...previous.results]
-      results[previous.questionIndex] = previous.selected === question.answer
+      results[index] = gradeQuestion(question, answer)
       return { ...previous, checked: true, results }
     })
   }
 
   const next = (): void => {
+    if (state.phase !== 'question' || !state.checked) return
+    setTranslateFeedback(null)
+    grader.clearError()
     setState((previous) => {
       if (previous.phase !== 'question' || !previous.checked) return previous
       if (previous.questionIndex + 1 < previous.batch.length) {
@@ -145,6 +158,7 @@ export function useWrongTraining(
           ...previous,
           questionIndex: previous.questionIndex + 1,
           selected: null,
+          input: '',
           checked: false,
         }
       }
@@ -161,7 +175,11 @@ export function useWrongTraining(
     retry: () => void generate(),
     more: () => void generate(),
     select,
+    setInput,
     check,
     next,
+    checking: grader.busy,
+    checkError: grader.error,
+    translateFeedback,
   }
 }

@@ -37,7 +37,7 @@ export function WrongAudioPlayer({ text, getConfig }: Props) {
       </div>
       {audio.error !== '' && (
         <p className="el-error el-learn-audio__error" role="alert">
-          <span>音频没播出来：{audio.error}</span>
+          <span>{audio.error}</span>
           <button type="button" className="el-btn el-btn--ghost" onClick={audio.play}>
             重试
           </button>

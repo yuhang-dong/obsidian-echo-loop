@@ -1,9 +1,10 @@
 import * as React from 'react'
 import { useEffect, useState } from 'react'
+import { activeCards, cardIndex, sortByTrained } from '../../core/wrongbook/cards'
 import type { WrongCard } from '../../core/wrongbook/cards'
-import { cardIndex } from '../../core/wrongbook/cards'
 import { CardComposer } from './CardComposer'
 import { WrongCardRow } from './WrongCardRow'
+import { WrongMasteredSection } from './WrongMasteredSection'
 
 interface Props {
   cards: WrongCard[]
@@ -12,7 +13,9 @@ interface Props {
   onAdd: (content: string) => Promise<boolean>
   onRemove: (id: string) => Promise<boolean>
   onRestore: (card: WrongCard, index: number) => Promise<boolean>
+  onSetMastered: (id: string, mastered: boolean) => Promise<boolean>
   onLearn: () => void
+  onTest: () => void
   onBack: () => void
 }
 
@@ -32,11 +35,15 @@ export function WrongBoard({
   onAdd,
   onRemove,
   onRestore,
+  onSetMastered,
   onLearn,
+  onTest,
   onBack,
 }: Props) {
   const [composing, setComposing] = useState(false)
   const [undo, setUndo] = useState<Undo | null>(null)
+  const active = sortByTrained(activeCards(cards), 'asc')
+  const mastered = cards.filter((card) => card.mastered)
 
   useEffect(() => {
     if (undo === null) return
@@ -58,19 +65,34 @@ export function WrongBoard({
     await onRestore(card, index)
   }
 
+  const restoreMastered = async (id: string): Promise<void> => {
+    await onSetMastered(id, false)
+  }
+
   return (
     <div className="el-page">
       <header className="el-topbar">
         <div>
           <h1 className="el-title">错题本</h1>
           <p className="el-subtitle">
-            {loading ? '加载中…' : cards.length === 0 ? '空' : `${cards.length} 张`}
+            {loading
+              ? '加载中…'
+              : active.length > 0
+                ? `${active.length} 张`
+                : mastered.length > 0
+                  ? '错题都掌握了'
+                  : '空'}
           </p>
         </div>
         <div className="el-actions">
-          {cards.length > 0 && (
+          {active.length > 0 && (
             <button className="el-btn el-btn--primary" onClick={onLearn}>
               逐个学 →
+            </button>
+          )}
+          {active.length > 0 && (
+            <button className="el-btn" onClick={onTest}>
+              测试
             </button>
           )}
           {cards.length > 0 && (
@@ -110,19 +132,31 @@ export function WrongBoard({
         </div>
       )}
 
-      {!loading && cards.length === 0 ? (
+      {!loading && active.length === 0 ? (
         <div className="el-empty">
-          <p>白板是空的。把一句老是错的句子贴上来。</p>
+          <p>
+            {mastered.length > 0
+              ? '错题都掌握了。新的错句还可以贴上来。'
+              : '白板是空的。把一句老是错的句子贴上来。'}
+          </p>
           <button className="el-btn el-btn--primary" onClick={() => setComposing(true)}>
             贴一张
           </button>
         </div>
       ) : (
         <ul className="el-wrongboard">
-          {cards.map((card) => (
+          {active.map((card) => (
             <WrongCardRow key={card.id} card={card} onRemove={(id) => void remove(id)} />
           ))}
         </ul>
+      )}
+
+      {mastered.length > 0 && (
+        <WrongMasteredSection
+          cards={mastered}
+          onRestore={(id) => void restoreMastered(id)}
+          onRemove={(id) => void remove(id)}
+        />
       )}
     </div>
   )

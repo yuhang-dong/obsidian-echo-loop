@@ -1,5 +1,9 @@
 # 错题逐个学：AI 出题、答完即看、已掌握 +1
 
+> 2026-12-19 起，排序、测试模式和「已掌握」归档语义以
+> [wrongbook-test-mastery.md](wrongbook-test-mastery.md) 为准；卡片新增 `mastered` 字段，
+> 原来的「已掌握 · 训练 +1」改名为「训练 +1」。本文保留初版逐个学的上下文。
+
 日期：2026-12-14
 状态：已实现（2026-12-14）
 范围：错题本顶栏入口、逐张学习、AI 训练题、已掌握次数。
@@ -42,8 +46,34 @@
    两个动作语义分开，移出仍保留 5 秒撤销。
 7. **中途退出不计数、不确认。** 已生成的题丢弃，卡片和已有次数不动；学习是低风险
    过程，不需要拦截。已掌握写回失败时就地提示，不前进。
-8. **听力用本机 Kokoro 合成。** 朗读文本随题返回，只在用户点播放时加载/合成；
-   TTS 模型和音频不落 vault；播放失败在播放区重试。
+8. **听力用本机 Kokoro 合成。** 朗读文本随题返回，TTS 模型和音频不落 vault；
+   播放失败在播放区重试。模型已缓存时题目挂载就在后台准备音频，未缓存时仍只在
+   点击播放后加载/合成（见下方修复记录）。
+
+## 修复记录
+
+### 2026-12-15 · 听力播放失败与题面不换行
+
+- **问题 1：听力点击播放失败。** 原实现把 `audio.play()` 放在合成完成后的 effect 里：
+  首次点击要先加载/合成，播放发生在异步回调里。WebKit/iOS 要求 `play()` 直接来自
+  `click` 等用户手势的同步调用栈，`canplaythrough`/Promise 回调里再 `play()` 会被
+  拒绝并抛出 `NotAllowedError`；模型加载的等待也会让用户以为点击无效。
+  - 现在：`isModelCached()` 为真时，题目挂载即在本机准备音频（不调用模型 API、
+    不产生网络费用），点击播放时音频已就绪，`play()` 直接在点击处理函数里同步执行。
+  - 模型未缓存时仍只在点击后开始加载/下载；若异步完成后的自动播放被 WebView 拦下，
+    不把它当作失败展示，已生成的音频留在原地等下一次点击。
+  - 合成失败与播放失败分别给出可读原因并在原处重试；错误在成功播放后清掉。
+  - 依据：[MDN · Autoplay guide](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay)
+    （浏览器把非用户手势触发的 `play()` 视为自动播放并可能拦截）、
+    [WebKit · New video policies for iOS](https://webkit.org/blog/6784/new-video-policies-for-ios/)
+    （`play()` 必须直接由 click/touchend 等事件处理器调用，`canplaythrough` 里调用不算）。
+- **问题 2：训练题题面/选项不换行、长文本溢出。** 题面、题目指令、选项、解析和
+  错题卡正文补上 `overflow-wrap: anywhere` + `white-space: pre-wrap`，并把卡片
+  的 flex 子项设为 `min-width: 0`：长英文串（URL、无空格长词）会在任意位置断开，
+  模型返回的换行也会保留，窄屏不再横向溢出。
+  - 依据：[MDN · overflow-wrap](https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-wrap)、
+    [CSS Text Module Level 4 · Overflow Wrapping](https://www.w3.org/TR/css-text-4/#overflow-wrap)。
+  - 视觉核对：390px 宽度下长单词题面、选项、解析无横向滚动，见手动验证清单。
 
 ## 数据
 
@@ -102,4 +132,8 @@ AI 请求经验仍走 `platform/llm.ts` 的 `makeChat`（`requestUrl`、JSON 模
   再出 3 题 → 已掌握 → 下一张 → 次数 +1；移出仍可撤销。
 - 错误路径：无 key、模型失败、只读/坏白板文件、音频播放失败、中途退出不计数。
 - 窄屏和深色：手机宽度下选项、操作按钮和原错题展开都可用；深色跟随 Obsidian。
+- 换行：题面含超长英文/URL 和人为换行时，390px 宽度下全部折行且不出现横向滚动。
+- 听力：Kokoro 已缓存时进入听力题后先显示「正在准备音频…」，就绪后点击立即播放；
+  未缓存时点击才开始准备；准备失败/播放失败显示原因并可重试；被 WebView 拦下的
+  延迟自动播放不报错，再点一次可播放。
 - iOS/iPadOS 还需在真机走一遍听力播放与安全区。

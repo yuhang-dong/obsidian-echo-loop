@@ -35,7 +35,7 @@ export function WrongStudyView({ card, hasApiKey, openSettings, onStart }: Props
       )}
 
       <footer className="el-learn-card__foot">
-        <p className="el-hint">点开始后会调用模型，出 3 道训练题。</p>
+        <p className="el-hint">点开始后会调用模型：先分析错在哪，再出 3 道针对性训练题。</p>
         <div className="el-learn-card__actions">
           <button
             type="button"

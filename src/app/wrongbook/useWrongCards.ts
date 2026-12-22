@@ -6,6 +6,7 @@ import {
   insertCard,
   newCardId,
   removeCard,
+  setMastered as applyMastered,
 } from '../../core/wrongbook/cards'
 import type { WrongCard } from '../../core/wrongbook/cards'
 
@@ -20,6 +21,7 @@ export interface WrongCards {
   add: (content: string) => Promise<boolean>
   remove: (id: string) => Promise<boolean>
   incrementTrained: (id: string) => Promise<boolean>
+  setMastered: (id: string, mastered: boolean) => Promise<boolean>
   restore: (card: WrongCard, index: number) => Promise<boolean>
 }
 
@@ -83,6 +85,12 @@ export function useWrongCards(store: Store): WrongCards {
     [commit],
   )
 
+  const setMastered = useCallback(
+    (id: string, mastered: boolean) =>
+      commit((current) => applyMastered(current, id, mastered)),
+    [commit],
+  )
+
   const restore = useCallback(
     (card: WrongCard, index: number) => commit((current) => insertCard(current, card, index)),
     [commit],
@@ -97,6 +105,7 @@ export function useWrongCards(store: Store): WrongCards {
     add,
     remove,
     incrementTrained: train,
+    setMastered,
     restore,
   }
 }

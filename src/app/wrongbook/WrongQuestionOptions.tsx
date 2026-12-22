@@ -5,6 +5,8 @@ interface Props {
   answer: number
   selected: number | null
   checked: boolean
+  /** Locked while the model grades a previous answer. */
+  locked?: boolean
   onSelect: (index: number) => void
 }
 
@@ -13,7 +15,14 @@ function letter(index: number): string {
 }
 
 /** One choice list; after checking it keeps the chosen and correct answers. */
-export function WrongQuestionOptions({ options, answer, selected, checked, onSelect }: Props) {
+export function WrongQuestionOptions({
+  options,
+  answer,
+  selected,
+  checked,
+  locked = false,
+  onSelect,
+}: Props) {
   return (
     <div className="el-learn-options">
       {options.map((option, index) => {
@@ -26,7 +35,7 @@ export function WrongQuestionOptions({ options, answer, selected, checked, onSel
             type="button"
             className={`el-learn-option${chosen ? ' is-selected' : ''}${correct ? ' is-correct' : ''}${wrong ? ' is-wrong' : ''}`}
             aria-pressed={chosen}
-            disabled={checked}
+            disabled={checked || locked}
             onClick={() => onSelect(index)}
           >
             <span className="el-learn-option__letter">{letter(index)}</span>

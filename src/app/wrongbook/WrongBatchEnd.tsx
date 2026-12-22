@@ -1,24 +1,20 @@
 import * as React from 'react'
 import type { WrongCard } from '../../core/wrongbook/cards'
+import type { WrongAnalysis } from '../../core/wrongbook/questionTypes'
+import { WrongAnalysisNote } from './WrongAnalysisNote'
 
 interface Props {
   card: WrongCard
+  analysis: WrongAnalysis
   results: boolean[]
-  mastering: boolean
-  masterError: string
+  busy: boolean
+  error: string
   onMore: () => void
-  onMaster: () => void
+  onTrain: () => void
 }
 
-/** A finished batch: ask the model for more, or mark this card mastered. */
-export function WrongBatchEnd({
-  card,
-  results,
-  mastering,
-  masterError,
-  onMore,
-  onMaster,
-}: Props) {
+/** A finished study batch: ask for more, or record one training and move on. */
+export function WrongBatchEnd({ card, analysis, results, busy, error, onMore, onTrain }: Props) {
   const correct = results.filter(Boolean).length
   const wrong = results.length - correct
 
@@ -39,14 +35,15 @@ export function WrongBatchEnd({
             答对 {correct} 题 · 答错 {wrong} 题
           </p>
         </div>
-        <span className="el-chip">本批 {results.length} / {results.length}</span>
       </div>
+
+      <WrongAnalysisNote analysis={analysis} />
 
       <div className="el-learn-actions">
         <button
           type="button"
           className="el-learn-action el-learn-action--primary"
-          disabled={mastering}
+          disabled={busy}
           onClick={onMore}
         >
           <span className="el-learn-action__title">＋ 再出 3 题</span>
@@ -55,19 +52,19 @@ export function WrongBatchEnd({
         <button
           type="button"
           className="el-learn-action"
-          disabled={mastering}
-          onClick={onMaster}
+          disabled={busy}
+          onClick={onTrain}
         >
           <span className="el-learn-action__title">
-            {mastering ? '正在记录…' : '已掌握 · 训练 +1'}
+            {busy ? '正在记录…' : '训练 +1 · 下一张'}
           </span>
-          <span className="el-learn-action__meta">卡片留在白板 · 进入下一张</span>
+          <span className="el-learn-action__meta">卡片留在错题本 · 进入下一张</span>
         </button>
       </div>
 
-      {masterError !== '' && (
+      {error !== '' && (
         <p className="el-error" role="alert">
-          {masterError}
+          {error}
         </p>
       )}
     </article>

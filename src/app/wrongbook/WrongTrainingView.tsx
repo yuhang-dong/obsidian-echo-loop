@@ -5,9 +5,11 @@ import type { WrongCard } from '../../core/wrongbook/cards'
 import { WrongBatchEnd } from './WrongBatchEnd'
 import { WrongCardContext } from './WrongCardContext'
 import { WrongQuestionCard } from './WrongQuestionCard'
+import { WrongTestEnd } from './WrongTestEnd'
 import { useWrongTraining } from './useWrongTraining'
 
 interface Props {
+  mode: 'learn' | 'test'
   card: WrongCard
   getConfig: () => Config
   getApiKey: () => string
@@ -15,8 +17,11 @@ interface Props {
   openSettings: () => void
   /** Last write failure from the whiteboard file, if any. */
   writeError: string
+  /** Learn mode: record one completed training session. */
+  onTrain: (id: string) => Promise<boolean>
+  /** Test mode: move the card into the mastered archive. */
   onMaster: (id: string) => Promise<boolean>
-  onMastered: () => void
+  onAdvance: () => void
 }
 
 /**
@@ -24,35 +29,37 @@ interface Props {
  * and the batch end. Questions quit the page with the component.
  */
 export function WrongTrainingView({
+  mode,
   card,
   getConfig,
   getApiKey,
   hasApiKey,
   openSettings,
   writeError,
+  onTrain,
   onMaster,
-  onMastered,
+  onAdvance,
 }: Props) {
   const training = useWrongTraining(card.content, getConfig, getApiKey)
-  const [mastering, setMastering] = useState(false)
-  const [masterError, setMasterError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [actionError, setActionError] = useState('')
+  const shownError = actionError || writeError || training.checkError
 
-  const master = async (): Promise<void> => {
-    if (mastering) return
-    setMastering(true)
-    setMasterError('')
+  const run = async (write: (id: string) => Promise<boolean>): Promise<void> => {
+    if (busy) return
+    setBusy(true)
+    setActionError('')
     try {
-      if (await onMaster(card.id)) {
-        onMastered()
+      if (await write(card.id)) {
+        onAdvance()
         return
       }
-      // The whiteboard hook records the concrete write error; it is shown
-      // through `writeError` in the card, not duplicated here.
+      // A false result means the whiteboard hook recorded the concrete write
+      // error; it is shown through `writeError`, not duplicated here.
     } catch (failure) {
-      setMasterError(failure instanceof Error ? failure.message : String(failure))
-    } finally {
-      setMastering(false)
+      setActionError(failure instanceof Error ? failure.message : String(failure))
     }
+    setBusy(false)
   }
 
   if (training.phase === 'loading') {
@@ -69,7 +76,7 @@ export function WrongTrainingView({
         <div className="el-learn-loading">
           <p className="el-learn-loading__text">
             <span className="el-learn-loading__dot" aria-hidden="true" />
-            正在根据这张错题出 3 道题…
+            正在先分析错在哪，再出 3 道题…
           </p>
           <span className="el-learn-skeleton" />
           <span className="el-learn-skeleton el-learn-skeleton--short" />
@@ -117,14 +124,26 @@ export function WrongTrainingView({
   }
 
   if (training.phase === 'batchEnd') {
-    return (
+    return mode === 'test' ? (
+      <WrongTestEnd
+        card={card}
+        analysis={training.analysis}
+        results={training.results}
+        busy={busy}
+        error={shownError}
+        onMore={training.more}
+        onMaster={() => void run(onMaster)}
+        onSkip={onAdvance}
+      />
+    ) : (
       <WrongBatchEnd
         card={card}
+        analysis={training.analysis}
         results={training.results}
-        mastering={mastering}
-        masterError={masterError || writeError}
+        busy={busy}
+        error={shownError}
         onMore={training.more}
-        onMaster={() => void master()}
+        onTrain={() => void run(onTrain)}
       />
     )
   }
@@ -139,16 +158,21 @@ export function WrongTrainingView({
       total={training.total}
       trained={card.trained}
       selected={training.selected}
+      input={training.input}
       checked={training.checked}
+      checking={training.checking}
+      translateFeedback={training.translateFeedback}
       nextLabel={remaining > 0 ? '下一题 →' : '本批做完 →'}
       remaining={remaining}
-      mastering={mastering}
-      masterError={masterError || writeError}
+      canTrain={mode === 'learn'}
+      busy={busy}
+      error={shownError}
       getConfig={getConfig}
       onSelect={training.select}
+      onInput={training.setInput}
       onCheck={training.check}
       onNext={training.next}
-      onMaster={() => void master()}
+      onTrain={() => void run(onTrain)}
     />
   )
 }

@@ -1,8 +1,13 @@
 import * as React from 'react'
 import type { Config } from '../../types'
-import type { WrongQuestion } from '../../core/wrongbook/questions'
+import type { TranslateFeedback } from '../../core/practice/translate'
+import { isChoiceQuestion } from '../../core/wrongbook/questionTypes'
+import type { WrongQuestion, WrongQuestionKind } from '../../core/wrongbook/questionTypes'
+import { gradeQuestion } from '../../core/wrongbook/grading'
 import { WrongAudioPlayer } from './WrongAudioPlayer'
+import { WrongQuestionFeedback } from './WrongQuestionFeedback'
 import { WrongCardContext } from './WrongCardContext'
+import { WrongQuestionInput } from './WrongQuestionInput'
 import { WrongQuestionOptions } from './WrongQuestionOptions'
 
 interface Props {
@@ -12,21 +17,49 @@ interface Props {
   total: number
   trained: number
   selected: number | null
+  input: string
   checked: boolean
+  checking: boolean
+  translateFeedback: TranslateFeedback | null
   nextLabel: string
   remaining: number
-  mastering: boolean
-  masterError: string
+  /** Learn mode shows the train +1 shortcut; test mode decides at batch end. */
+  canTrain: boolean
+  busy: boolean
+  error: string
   getConfig: () => Config
   onSelect: (index: number) => void
+  onInput: (value: string) => void
   onCheck: () => void
   onNext: () => void
-  onMaster: () => void
+  onTrain: () => void
 }
 
-const KIND_LABEL = { choice: '选择', listening: '听力' } as const
+const KIND_LABEL: Record<WrongQuestionKind, string> = {
+  choice: '选择',
+  listening: '听力',
+  fill: '填空',
+  translate: '中译英',
+  correct: '改错',
+  dictation: '听写',
+}
 
-/** The question, its options, then the immediate answer and explanation. */
+function placeholderFor(question: WrongQuestion): string {
+  switch (question.kind) {
+    case 'fill':
+      return '只写空格里的词或短语'
+    case 'translate':
+      return '写完整的英文句子'
+    case 'correct':
+      return '写改正后的完整句子'
+    case 'dictation':
+      return '听录音，写出整句'
+    default:
+      return ''
+  }
+}
+
+/** The question, its answer control, then the immediate answer and explanation. */
 export function WrongQuestionCard({
   cardContent,
   question,
@@ -34,21 +67,32 @@ export function WrongQuestionCard({
   total,
   trained,
   selected,
+  input,
   checked,
+  checking,
+  translateFeedback,
   nextLabel,
   remaining,
-  mastering,
-  masterError,
+  canTrain,
+  busy,
+  error,
   getConfig,
   onSelect,
+  onInput,
   onCheck,
   onNext,
-  onMaster,
+  onTrain,
 }: Props) {
-  const correct = checked && selected === question.answer
+  const choice = isChoiceQuestion(question)
+  const correct =
+    checked &&
+    (question.kind === 'translate'
+      ? translateFeedback?.verdict === 'pass'
+      : gradeQuestion(question, { selected, text: input }))
+  const canCheck = choice ? selected !== null : input.trim() !== ''
 
   return (
-    <article className="el-learn-card">
+    <article className="el-learn-card" aria-busy={checking}>
       <header className="el-learn-card__head">
         <div>
           <p className="el-learn-card__eyebrow">AI 训练题 · {KIND_LABEL[question.kind]}</p>
@@ -63,68 +107,82 @@ export function WrongQuestionCard({
 
       <div className="el-learn-question__prompt">
         <p className="el-learn-question__label">{question.prompt}</p>
-        {question.stem !== '' && <p className="el-learn-question__stem">{question.stem}</p>}
+        {question.stem !== '' && question.kind !== 'dictation' && (
+          <p className="el-learn-question__stem">{question.stem}</p>
+        )}
+        {question.focus !== '' && (
+          <p className="el-learn-question__focus">考点：{question.focus}</p>
+        )}
       </div>
 
       {question.kind === 'listening' && (
         <WrongAudioPlayer key={position} text={question.audioText} getConfig={getConfig} />
       )}
+      {question.kind === 'dictation' && (
+        <WrongAudioPlayer key={position} text={question.audioText} getConfig={getConfig} />
+      )}
 
-      <WrongQuestionOptions
-        options={question.options}
-        answer={question.answer}
-        selected={selected}
-        checked={checked}
-        onSelect={onSelect}
-      />
+      {choice ? (
+        <WrongQuestionOptions
+          options={question.options}
+          answer={question.answer}
+          selected={selected}
+          checked={checked}
+          locked={checking}
+          onSelect={onSelect}
+        />
+      ) : (
+        <WrongQuestionInput
+          value={input}
+          disabled={checked || checking}
+          placeholder={placeholderFor(question)}
+          onChange={onInput}
+          onCheck={onCheck}
+        />
+      )}
 
-      {checked && selected !== null && (
-        <div
-          className={`el-learn-feedback${correct ? ' is-correct' : ' is-wrong'}`}
-          role="status"
-        >
-          <div className="el-learn-feedback__head">
-            <span className="el-learn-feedback__dot" aria-hidden="true" />
-            <strong>{correct ? '答对了' : '答错了'}</strong>
-            <span className="el-learn-feedback__note">检查后立刻判分</span>
-          </div>
-          <p className="el-learn-feedback__text">
-            正确答案 {String.fromCharCode(65 + question.answer)}.{' '}
-            {question.options[question.answer]}
-          </p>
-          {question.explanation !== '' && (
-            <p className="el-learn-feedback__text">{question.explanation}</p>
-          )}
-        </div>
+      {checked && (
+        <WrongQuestionFeedback
+          question={question}
+          input={input}
+          correct={correct}
+          translateFeedback={translateFeedback}
+        />
       )}
 
       <footer className="el-learn-card__foot">
         <p className="el-hint">
-          {checked
-            ? remaining > 0
-              ? `本批还剩 ${remaining} 题`
-              : '本批最后一题'
-            : '选一个答案，检查后立即判分并显示解析。'}
+          {checking
+            ? '模型正在批改这句翻译…'
+            : checked
+              ? remaining > 0
+                ? `本批还剩 ${remaining} 题`
+                : '本批最后一题'
+              : choice
+                ? '选一个答案，检查后立即判分并显示解析。'
+                : question.kind === 'translate'
+                  ? '写完答案后交给模型批改；批改会用到这道题的必用表达。'
+                  : '写完答案后检查，立即判分并显示参考答案。'}
         </p>
         <div className="el-learn-card__actions">
-          {checked && (
-            <button type="button" className="el-btn" disabled={mastering} onClick={onMaster}>
-              {mastering ? '正在记录…' : '已掌握 · 训练 +1'}
+          {checked && canTrain && (
+            <button type="button" className="el-btn" disabled={busy} onClick={onTrain}>
+              {busy ? '正在记录…' : '训练 +1 · 下一张'}
             </button>
           )}
           <button
             type="button"
             className="el-btn el-btn--primary"
-            disabled={!checked && selected === null}
+            disabled={checking || (!checked && !canCheck)}
             onClick={checked ? onNext : onCheck}
           >
-            {checked ? nextLabel : '检查'}
+            {checking ? '批改中…' : checked ? nextLabel : '检查'}
           </button>
         </div>
       </footer>
-      {masterError !== '' && (
+      {error !== '' && (
         <p className="el-error" role="alert">
-          {masterError}
+          {error}
         </p>
       )}
     </article>

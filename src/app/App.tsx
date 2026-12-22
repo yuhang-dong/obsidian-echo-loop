@@ -38,7 +38,7 @@ type Page =
   | { name: 'review'; draft: DraftLesson; existing?: Lesson }
   | { name: 'practice'; lesson: Lesson; kind: PracticeKind; resume?: PracticeRun }
   | { name: 'wrongbook' }
-  | { name: 'wrongLearn' }
+  | { name: 'wrongLearn'; mode: 'learn' | 'test' }
 
 export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings }: Props) {
   const [page, setPage] = useState<Page>({ name: 'library' })
@@ -102,7 +102,7 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
           onRetry={() => {
             void refresh()
           }}
-          wrongCount={wrongCards.cards.length}
+          wrongCount={wrongCards.cards.filter((card) => !card.mastered).length}
           onOpen={(lesson) => setPage({ name: 'lesson', lesson })}
           onCreate={() => setPage({ name: 'create' })}
           onOpenWrongBook={() => {
@@ -203,20 +203,24 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
           onAdd={wrongCards.add}
           onRemove={wrongCards.remove}
           onRestore={wrongCards.restore}
-          onLearn={() => setPage({ name: 'wrongLearn' })}
+          onSetMastered={wrongCards.setMastered}
+          onLearn={() => setPage({ name: 'wrongLearn', mode: 'learn' })}
+          onTest={() => setPage({ name: 'wrongLearn', mode: 'test' })}
           onBack={() => setPage({ name: 'library' })}
         />
       )}
 
       {page.name === 'wrongLearn' && (
         <WrongLearnPage
+          mode={page.mode}
           cards={wrongCards.cards}
           error={wrongCards.error}
           getConfig={getConfig}
           getApiKey={getApiKey}
           hasApiKey={hasApiKey}
           openSettings={openSettings}
-          onMaster={wrongCards.incrementTrained}
+          onTrain={wrongCards.incrementTrained}
+          onMaster={(id) => wrongCards.setMastered(id, true)}
           onExit={() => setPage({ name: 'wrongbook' })}
         />
       )}

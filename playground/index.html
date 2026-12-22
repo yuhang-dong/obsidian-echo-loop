@@ -710,31 +710,35 @@ The streets are still wet.</textarea>
                 <p class="el-subtitle">2 张</p>
               </div>
               <div class="el-actions">
+                <button type="button" class="el-btn el-btn--primary">逐个学 →</button>
+                <button type="button" class="el-btn">测试</button>
                 <button type="button" class="el-btn el-btn--ghost">贴一张</button>
                 <button type="button" class="el-btn el-btn--ghost">← 课程库</button>
               </div>
             </header>
             <div class="el-wrongboard__undo">
-              <span>已掌握 1 张</span>
+              <span>已移出 1 张</span>
               <button type="button" class="el-btn el-btn--ghost">撤销</button>
             </div>
-            <form class="el-wrongboard__composer">
-              <label class="el-field">
-                <span class="el-field__label">贴一张</span>
-                <textarea class="el-textarea" rows="3" placeholder="原句、我写的、错在哪，随便写；markdown 也行。">**听写**
-
-The streets are still wet.
-我写：the street are still wet.
-
-漏 `streets`，多 `street`。</textarea>
-              </label>
-              <p class="el-hint">⌘/Ctrl + Enter 贴上。写什么都不会被解析，正文原样留着。</p>
-              <div class="el-actions">
-                <button type="button" class="el-btn el-btn--primary">贴到板上</button>
-                <button type="button" class="el-btn el-btn--ghost">取消</button>
-              </div>
-            </form>
             <ul class="el-wrongboard">
+              <li class="el-wrongcard">
+                <div class="el-md el-wrongcard__body">
+                  <p><strong>中译英</strong></p>
+                  <p>这些方面有很多应用。</p>
+                  <ul>
+                    <li>我写：There are lots of apps about these aspects.</li>
+                    <li>参考：There are lots of apps for that.</li>
+                    <li>最小修改：There are lots of apps for that.</li>
+                  </ul>
+                  <p>about these aspects 是生造搭配，表示“为此 / 针对那件事”要用 <code>for that</code>。</p>
+                </div>
+                <div class="el-wrongcard__side">
+                  <span class="el-chip">已训练 2 次</span>
+                  <div class="el-wrongcard__actions">
+                    <button type="button" class="el-btn el-btn--ghost el-wrongcard__remove">移出</button>
+                  </div>
+                </div>
+              </li>
               <li class="el-wrongcard">
                 <div class="el-md el-wrongcard__body">
                   <p><strong>听写</strong></p>
@@ -743,27 +747,142 @@ The streets are still wet.
                   </blockquote>
                   <p>漏 <code>streets</code>，多 <code>street</code>。</p>
                 </div>
-                <button type="button" class="el-btn el-btn--ghost el-wrongcard__master">已掌握</button>
-              </li>
-              <li class="el-wrongcard">
-                <div class="el-md el-wrongcard__body">
-                  <p><strong>中译英</strong></p>
-                  <p>他每天走路上学，所以鞋子总是脏的。</p>
-                  <ul>
-                    <li>我写：He walk to school every day, so his shoes are always dirty.</li>
-                    <li>参考：He walks to school, so his shoes are always dirty.</li>
-                    <li>最小修改：He walks to school every day, so his shoes are always dirty.</li>
-                  </ul>
-                  <p><strong>问题</strong></p>
-                  <ul>
-                    <li>语法：「He walk」第三人称单数 → He walks</li>
-                    <li>意思：「so …」中文说的是原因，这里把因果写成了并列 → That's why …</li>
-                  </ul>
-                  <p>主谓一致有问题；「每天」和「走路」两个信息点都在，但因果写成了并列。</p>
+                <div class="el-wrongcard__side">
+                  <div class="el-wrongcard__actions">
+                    <button type="button" class="el-btn el-btn--ghost el-wrongcard__remove">移出</button>
+                  </div>
                 </div>
-                <button type="button" class="el-btn el-btn--ghost el-wrongcard__master">已掌握</button>
               </li>
             </ul>
+            <details class="el-wrongboard__mastered" open>
+              <summary class="el-wrongboard__mastered-summary">
+                <span class="el-wrongboard__mastered-title">已掌握</span>
+                <span class="el-chip">1</span>
+              </summary>
+              <ul class="el-wrongboard">
+                <li class="el-wrongcard">
+                  <div class="el-md el-wrongcard__body">
+                    <p><strong>中译英</strong></p>
+                    <p>讲座取消了。</p>
+                    <ul>
+                      <li>我写：The lecture is cancelled.</li>
+                      <li>参考：The lecture was cancelled.</li>
+                    </ul>
+                  </div>
+                  <div class="el-wrongcard__side">
+                    <span class="el-chip">已训练 5 次</span>
+                    <div class="el-wrongcard__actions">
+                      <button type="button" class="el-btn el-btn--ghost">移回</button>
+                      <button type="button" class="el-btn el-btn--ghost el-wrongcard__remove">移出</button>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </details>
+          </div>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Wrongbook · question card</h2>
+          <div class="el-page el-page--practice el-learn-page">
+            <article class="el-learn-card">
+              <header class="el-learn-card__head">
+                <div>
+                  <p class="el-learn-card__eyebrow">AI 训练题 · 中译英</p>
+                  <h2 class="el-learn-card__title">第 2 题 / 本批 3 题</h2>
+                </div>
+                <span class="el-chip">已训练 0 次</span>
+              </header>
+
+              <div class="el-learn-context">
+                <button type="button" class="el-learn-context__toggle" aria-expanded="false">
+                  <span>原错题</span>
+                  <span class="el-learn-context__action">查看</span>
+                </button>
+              </div>
+
+              <div class="el-learn-question__prompt">
+                <p class="el-learn-question__label">把下面的中文翻译成英文，必须用到 for that</p>
+                <p class="el-learn-question__stem">这些方面有很多应用。</p>
+                <p class="el-learn-question__focus">考点：for that</p>
+              </div>
+
+              <div class="el-learn-answer">
+                <label class="el-field__label" for="pg-wrong-answer">你的答案</label>
+                <textarea id="pg-wrong-answer" class="el-textarea el-learn-answer__input" rows="2" disabled>There are lots of apps about these aspects.</textarea>
+                <p class="el-hint el-learn-answer__hint">⌘/Ctrl + Enter 检查</p>
+              </div>
+
+              <div class="el-learn-feedback is-wrong" role="status">
+                <div class="el-learn-feedback__head">
+                  <span class="el-learn-feedback__dot" aria-hidden="true"></span>
+                  <strong>还需要改一改</strong>
+                  <span class="el-learn-feedback__note">模型批改</span>
+                </div>
+                <p class="el-learn-feedback__text">参考答案：There are lots of apps for that.</p>
+                <p class="el-learn-feedback__text">必须用到：for that</p>
+                <p class="el-learn-feedback__text">句子语法没问题，但没有用上必须用到的 for that。</p>
+                <p class="el-learn-feedback__text">语法：「about these aspects」是生造搭配，这里应改为 for that → about these aspects → for that</p>
+                <p class="el-learn-feedback__text">最小修改：There are lots of apps for that.</p>
+              </div>
+
+              <footer class="el-learn-card__foot">
+                <p class="el-hint">本批还剩 1 题</p>
+                <div class="el-learn-card__actions">
+                  <button type="button" class="el-btn el-btn--primary">下一题 →</button>
+                </div>
+              </footer>
+            </article>
+          </div>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Wrongbook · test end</h2>
+          <div class="el-page el-page--practice el-learn-page">
+            <article class="el-learn-card">
+              <header class="el-learn-card__head">
+                <div>
+                  <p class="el-learn-card__eyebrow">测试</p>
+                  <h2 class="el-learn-card__title">本批全部答对</h2>
+                </div>
+                <span class="el-chip">已训练 2 次</span>
+              </header>
+
+              <div class="el-learn-summary">
+                <div>
+                  <p class="el-learn-summary__label">这一批</p>
+                  <p class="el-learn-summary__value">答对 3 题 · 答错 0 题</p>
+                </div>
+              </div>
+
+              <div class="el-learn-analysis">
+                <p class="el-learn-analysis__label">诊断</p>
+                <p class="el-learn-analysis__note">about these aspects 是生造搭配，表示“为此”要用 for that。</p>
+                <div class="el-learn-analysis__focus">
+                  <span class="el-chip">for that</span>
+                </div>
+              </div>
+
+              <div class="el-learn-test__ask">
+                <p class="el-learn-test__question">要把这张卡标记为已掌握吗？</p>
+                <p class="el-hint">已掌握的卡会移到「已掌握」，不再出现在错题本和逐个学里。</p>
+              </div>
+
+              <div class="el-learn-actions">
+                <button type="button" class="el-learn-action el-learn-action--primary">
+                  <span class="el-learn-action__title">标记为已掌握</span>
+                  <span class="el-learn-action__meta">移出错题本 · 放进「已掌握」</span>
+                </button>
+                <button type="button" class="el-learn-action">
+                  <span class="el-learn-action__title">再测一次</span>
+                  <span class="el-learn-action__meta">调用模型 · 换一批新题</span>
+                </button>
+              </div>
+
+              <footer class="el-learn-test__skip">
+                <button type="button" class="el-btn el-btn--ghost">先不标记，下一张 →</button>
+              </footer>
+            </article>
           </div>
         </section>
 
