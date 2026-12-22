@@ -1,16 +1,17 @@
 /**
- * One transferable rule the model offers to save. It is not a mistake card:
+ * One thing the model offers to save for later review: a transferable rule, or
+ * an unfamiliar word / phrase the learner asked about. It is not a mistake card:
  * the sentence the learner got wrong stays in the practice feedback, while this
  * card keeps only the part that will be useful next time.
  */
 export interface KnowledgePoint {
   /** Short name, used as the card heading and the future search anchor. */
   title: string
-  /** One sentence: when to use it, or why it works that way. */
+  /** One sentence: meaning, when to use it, or why it works that way. */
   rule: string
   /** A short example, possibly the sentence that was just checked. */
   example: string
-  /** Optional wrong → right contrast. */
+  /** Optional wrong → right contrast, or a confusable word. */
   contrast?: string
 }
 

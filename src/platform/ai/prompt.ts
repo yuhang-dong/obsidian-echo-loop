@@ -11,8 +11,8 @@ const WITH_SNAPSHOT = '用户这次把一条练习反馈带给了你（见下）
 
 /** The tool is a proposal: the learner's click is the only write path. */
 const TOOL_RULES = [
-  '你有一个 suggest_knowledge_card 工具：当一条规则值得以后复习时，把它压成 title / rule / example，先回答完再调用一次。',
-  '一次回答最多一张；没有值得记的规则就不调用。调用后不要在正文里重复卡片内容，也不要说「已加入错题本」——卡片由界面展示，加不加入由学习者决定。',
+  '你有一个 suggest_knowledge_card 工具：当回答里出现以后还值得复习的一点——可以迁移的规则（语法、搭配、用法），或用户正在问的生词、短语、表达（词义、词性、用法、易混词）——把它压成 title / rule / example，在正文回答完之后再调用。',
+  '回答里有多条值得复习的点时，就多次调用这个工具，每条一张卡；不要把两个点塞进一张卡。生词、短语、固定表达也可以出卡，不要因为只是问一个词就不调用；没有值得复习的点才不调用。调用后不要在正文里重复卡片内容，也不要说「已加入错题本」——卡片由界面展示，加不加入由学习者决定。',
 ].join('\n')
 
 export const ASK_SYSTEM_PROMPT = [

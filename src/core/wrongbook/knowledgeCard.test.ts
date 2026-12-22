@@ -29,6 +29,16 @@ test('omits the source line when there is no check behind the card', () => {
   assert.match(text, /例：The city wakes slowly\./)
 })
 
+test('a vocabulary point writes the same markdown shape as a rule card', () => {
+  const text = knowledgeCardText({
+    title: 'abandon：放弃',
+    rule: '动词，表示“放弃、抛弃”，常用 abandon doing sth。',
+    example: 'They abandoned the plan.',
+  })
+  assert.match(text, /^\*\*知识点 · abandon：放弃\*\*/)
+  assert.match(text, /- 例：They abandoned the plan\./)
+})
+
 test('adds the optional contrast as its own line', () => {
   const text = knowledgeCardText({ ...point, contrast: '× The city wake slowly.' })
   assert.match(text, /- 易错：× The city wake slowly\./)
