@@ -1,0 +1,97 @@
+/* Shared quiz choices: wrongbook questions and listening comprehension use the
+   same control so selecting an answer feels identical in both. */
+
+.el-choice-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.el-app .el-choice-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font: inherit;
+  font-size: 0.95em;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.el-app .el-choice-option:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--interactive-accent) 45%, var(--background-modifier-border));
+  background: color-mix(in srgb, var(--interactive-accent) 5%, var(--background-primary));
+}
+
+.el-app .el-choice-option.is-selected {
+  border-color: var(--interactive-accent);
+  background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-primary));
+}
+
+.el-app .el-choice-option.is-correct {
+  border-color: var(--text-success);
+  background: color-mix(in srgb, var(--text-success) 10%, var(--background-primary));
+}
+
+.el-app .el-choice-option.is-wrong {
+  border-color: var(--text-error);
+  background: color-mix(in srgb, var(--text-error) 10%, var(--background-primary));
+}
+
+.el-app .el-choice-option:disabled {
+  cursor: default;
+}
+
+.el-choice-option__letter {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 0.8em;
+  font-weight: 600;
+}
+
+.el-choice-option.is-selected .el-choice-option__letter {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.el-choice-option.is-correct .el-choice-option__letter {
+  background: var(--text-success);
+  color: var(--text-on-accent);
+}
+
+.el-choice-option.is-wrong .el-choice-option__letter {
+  background: var(--text-error);
+  color: var(--text-on-accent);
+}
+
+.el-choice-option__text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.el-choice-option__tag {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 0.72em;
+  font-weight: 600;
+}

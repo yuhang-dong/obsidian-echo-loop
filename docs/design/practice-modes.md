@@ -4,6 +4,9 @@
 范围：课程详情 → 练习方式 → 单个练习；练习记录与进度。
 状态：已实现（2026-12-07）。它取代 [lesson-detail.md](lesson-detail.md) 中
 「主操作只有一个」和「详情页不做逐句完成状态」两条。
+后续：2026-12-28 新增「预学 / 听力理解 / 讨论」三种模型辅助模式，标记为
+`tracksProgress: false` 的一次性会话，不计入逐句进度；见
+[prelearn-listen-discuss.md](prelearn-listen-discuss.md)。
 
 ## 目标
 

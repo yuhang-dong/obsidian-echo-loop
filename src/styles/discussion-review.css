@@ -1,0 +1,113 @@
+/* Sidecar output: the one learner bubble it belongs to gets a suggestion
+   block, never a second chat turn. */
+
+.el-app .el-chat__review {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 100%;
+  padding: 10px 12px;
+  border-left: 3px solid var(--text-warning, var(--text-muted));
+  border-radius: var(--el-radius-sm);
+  background: color-mix(in srgb, var(--text-warning, var(--text-muted)) 8%, var(--background-primary));
+  text-align: left;
+}
+
+.el-chat__review-title {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.7em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.el-chat__corrected {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 0.88em;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.el-chat__issues {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.el-chat__issue {
+  display: flex;
+  gap: 6px;
+  color: var(--text-normal);
+  font-size: 0.8em;
+  line-height: 1.5;
+}
+
+.el-chat__issue-type {
+  flex: none;
+  color: var(--text-warning, var(--text-muted));
+  font-weight: 600;
+}
+
+.el-chat__issue-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+
+
+
+
+/* Pre-send sidecar result: it sits between the chat log and the composer. */
+.el-app .el-chat__draft {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+}
+
+.el-chat__draft-label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.el-chat__draft-checking,
+.el-chat__draft-error,
+.el-chat__draft-stale,
+.el-chat__draft-ok {
+  margin: 0;
+  font-size: 0.82em;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.el-chat__draft-checking,
+.el-chat__draft-stale {
+  color: var(--text-muted);
+}
+
+.el-chat__draft-error {
+  color: var(--text-error);
+}
+
+.el-chat__draft-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-success);
+}
+
+.el-chat__draft + .el-chat__composer {
+  border-top: 0;
+}

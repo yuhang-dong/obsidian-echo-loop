@@ -1,0 +1,79 @@
+/* Chat composer: one expanding textarea and a 44px send control. */
+
+.el-app .el-chat__composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+}
+
+.el-app .el-chat__input {
+  box-sizing: border-box;
+  flex: 1;
+  height: var(--el-chat-input-height, auto);
+  min-height: 44px;
+  max-height: 120px;
+  padding: 11px 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--el-radius);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-family: inherit;
+  font-size: 0.92em;
+  line-height: 1.4;
+  resize: none;
+  overflow-y: auto;
+}
+
+.el-app .el-chat__input.is-measuring {
+  height: auto;
+}
+
+.el-app .el-chat__input:focus {
+  border-color: var(--interactive-accent);
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+}
+
+.el-app .el-chat__send {
+  box-sizing: border-box;
+  flex: none;
+  min-width: 60px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--interactive-accent);
+  border-radius: var(--el-radius);
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-size: 0.85em;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.el-app .el-chat__send:hover:not(:disabled) {
+  background: var(--interactive-accent-hover);
+  color: var(--text-on-accent);
+}
+
+.el-app .el-chat__send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.el-app .el-chat__send:focus-visible,
+.el-app .el-chat__input:focus-visible,
+
+.el-app .el-chat__send:focus-visible,
+.el-app .el-chat__input:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .el-app .el-chat__input {
+    font-size: 16px;
+  }
+}

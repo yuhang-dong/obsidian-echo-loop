@@ -1,0 +1,119 @@
+/* 预学: the article is the surface; words are lookup targets, phrases use a
+   custom long-press range so a mobile long press never opens a system menu. */
+
+.el-prelearn {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.el-prelearn__hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.84em;
+  line-height: 1.55;
+}
+
+.el-prelearn__list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.el-prelearn__sentence {
+  margin: 0;
+}
+
+.el-prelearn__text {
+  margin: 0;
+  font-size: 1.1em;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.el-prelearn__number {
+  display: inline-block;
+  min-width: 1.7em;
+  margin-right: 4px;
+  color: var(--text-faint);
+  font-size: 0.72em;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.el-app .el-prelearn__word {
+  display: inline;
+  padding: 1px 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-normal);
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.el-app .el-prelearn__word:hover {
+  background: var(--background-modifier-hover);
+}
+
+.el-app .el-prelearn__word.is-selected {
+  background: color-mix(in srgb, var(--interactive-accent) 20%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--interactive-accent) 45%, transparent);
+}
+
+.el-app .el-prelearn__word:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.el-prelearn__selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--interactive-accent) 35%, var(--background-modifier-border));
+  border-radius: var(--el-radius-sm);
+  background: var(--background-secondary);
+}
+
+.el-prelearn__selection-text {
+  flex: 1 1 180px;
+  min-width: 0;
+  color: var(--text-normal);
+  font-size: 0.88em;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.el-prelearn__selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .el-prelearn__text {
+    font-size: 1.04em;
+    line-height: 1.85;
+  }
+
+  .el-prelearn__selection-actions {
+    width: 100%;
+  }
+
+  .el-prelearn__selection-actions .el-btn {
+    flex: 1;
+  }
+}

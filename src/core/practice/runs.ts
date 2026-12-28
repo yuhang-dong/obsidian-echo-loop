@@ -55,7 +55,13 @@ function parseRun(value: unknown, kind: PracticeKind): PracticeRun | null {
 }
 
 /** Every kind the app can read back; anything else in the file is ignored. */
-const KINDS: readonly PracticeKind[] = ['dictation', 'translate']
+const KINDS: readonly PracticeKind[] = [
+  'dictation',
+  'translate',
+  'prelearn',
+  'listen',
+  'discuss',
+]
 
 function parseRuns(value: unknown): PracticeRuns {
   if (!isRecord(value)) return {}

@@ -1,0 +1,86 @@
+/* Prelearn meaning sheet and its loading/error states. */
+
+.el-prelearn__lookup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--interactive-accent);
+  border-radius: var(--el-radius-sm);
+  background: var(--background-secondary);
+}
+
+.el-prelearn__lookup.is-loading,
+.el-prelearn__lookup.is-error {
+  border-left-color: var(--text-muted);
+}
+
+.el-prelearn__lookup.is-loading {
+  color: var(--text-muted);
+}
+
+.el-prelearn__lookup.is-error {
+  border-left-color: var(--text-error);
+}
+
+.el-prelearn__lookup-loading,
+.el-prelearn__lookup-error {
+  margin: 0;
+  font-size: 0.86em;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.el-prelearn__lookup-error {
+  color: var(--text-error);
+}
+
+.el-prelearn__lookup-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 10px;
+}
+
+.el-prelearn__term {
+  font-size: 1.05em;
+  overflow-wrap: anywhere;
+}
+
+.el-prelearn__phonetic {
+  color: var(--text-muted);
+  font-size: 0.8em;
+}
+
+.el-prelearn__pos {
+  margin-left: auto;
+}
+
+.el-prelearn__meaning {
+  margin: 0;
+  color: var(--text-normal);
+  font-size: 0.95em;
+  font-weight: 600;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.el-prelearn__usage,
+.el-prelearn__example {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.84em;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.el-prelearn__example-zh {
+  color: var(--text-faint);
+}
+
+.el-app .el-prelearn__lookup .el-btn {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+

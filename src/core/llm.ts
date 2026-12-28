@@ -7,6 +7,8 @@ export interface ChatOptions {
   maxTokens?: number
   /** Defaults to true; the connection test asks for a plain JSON answer. */
   json?: boolean
+  /** Defaults to the app's low-variance 0.2; a chat partner can ask for more. */
+  temperature?: number
 }
 
 /**
@@ -14,6 +16,9 @@ export interface ChatOptions {
  * receives this function so it stays free of Obsidian imports.
  */
 export type ChatFn = <T>(messages: ChatMessage[], options?: ChatOptions) => Promise<T>
+
+/** A chat function that returns the assistant's text as-is. */
+export type ChatTextFn = (messages: ChatMessage[], options?: ChatOptions) => Promise<string>
 
 /** Models sometimes wrap JSON in prose or a fenced block; take the object. */
 export function parseJson<T>(content: string): T {

@@ -1,0 +1,75 @@
+/* Chat retry, typing indicator and error strip. */
+
+.el-app .el-chat__retry {
+  flex: none;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.el-chat__typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border-bottom-left-radius: 4px;
+  background: var(--background-secondary);
+}
+
+.el-chat__typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: el-chat-pulse 1.2s ease-in-out infinite;
+}
+
+.el-chat__typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.el-chat__typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.el-app .el-chat__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 12px 8px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--text-error) 35%, transparent);
+  border-radius: var(--el-radius-sm);
+  background: color-mix(in srgb, var(--text-error) 8%, transparent);
+  color: var(--text-error);
+  font-size: 0.8em;
+}
+
+.el-app .el-chat__retry:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+@keyframes el-chat-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-chat__typing span {
+    animation: none;
+  }
+}
+

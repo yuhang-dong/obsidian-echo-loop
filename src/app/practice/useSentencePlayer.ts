@@ -6,6 +6,8 @@ export interface SentencePlayer {
   audioRef: RefObject<HTMLAudioElement>
   /** Play one sentence range at the current speed; a repeat restarts it. */
   play: (index: number) => void
+  /** Play an arbitrary start/end range, e.g. one listening cut. */
+  playRange: (start: number, end: number) => void
   stop: () => void
   onTimeUpdate: () => void
 }
@@ -24,14 +26,19 @@ export function useSentencePlayer(lesson: Lesson, rate: number): SentencePlayer 
     if (audio !== null) audio.playbackRate = rate
   }, [rate])
 
-  const play = (index: number): void => {
+  const playRange = (start: number, end: number): void => {
     const audio = audioRef.current
-    const sentence = lesson.sentences[index]
-    if (audio === null || sentence === undefined || sentence.end <= sentence.start) return
-    rangeRef.current = { end: sentence.end }
-    audio.currentTime = sentence.start
+    if (audio === null || end <= start) return
+    rangeRef.current = { end }
+    audio.currentTime = start
     audio.playbackRate = rate
     void audio.play().catch(() => undefined)
+  }
+
+  const play = (index: number): void => {
+    const sentence = lesson.sentences[index]
+    if (sentence === undefined) return
+    playRange(sentence.start, sentence.end)
   }
 
   const stop = (): void => {
@@ -48,5 +55,5 @@ export function useSentencePlayer(lesson: Lesson, rate: number): SentencePlayer 
     }
   }
 
-  return { audioRef, play, stop, onTimeUpdate }
+  return { audioRef, play, playRange, stop, onTimeUpdate }
 }

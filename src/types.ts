@@ -38,7 +38,7 @@ export interface Lesson {
 }
 
 /** Practice modes a lesson offers; each mode files its attempts under this id. */
-export type PracticeKind = 'dictation' | 'translate'
+export type PracticeKind = 'dictation' | 'translate' | 'prelearn' | 'listen' | 'discuss'
 
 export interface AttemptBase {
   kind: PracticeKind

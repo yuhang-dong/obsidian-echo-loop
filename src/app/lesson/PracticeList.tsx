@@ -20,6 +20,8 @@ interface Mode {
   completed: number
   disabled: boolean
   ratio: number
+  /** One-off model sessions hide a coverage bar that never advances. */
+  tracked: boolean
 }
 
 /**
@@ -33,27 +35,33 @@ export function PracticeList({ lesson, summaries, state, failed, onStart }: Prop
   const loading = state === null && !failed
 
   const modes: Mode[] = practiceOptions(lesson).map((option) => {
-    const summary = summaries?.find((item) => item.kind === option.definition.kind)
+    const tracked = option.definition.tracksProgress
+    const summary = tracked
+      ? summaries?.find((item) => item.kind === option.definition.kind)
+      : undefined
     const total = summary?.total ?? 0
     const attempted = summary?.attempted ?? 0
     return {
       option,
       summary,
       resume:
-        state === null
-          ? null
-          : resumableRun(state.runs, option.definition.kind, lesson.sentences),
-      completed: state?.completed[option.definition.kind] ?? 0,
+        tracked && state !== null
+          ? resumableRun(state.runs, option.definition.kind, lesson.sentences)
+          : null,
+      completed: tracked ? (state?.completed[option.definition.kind] ?? 0) : 0,
       disabled: option.blockedReason !== null,
       ratio: total === 0 ? 0 : attempted / total,
+      tracked,
     }
   })
 
   // Emphasis follows state, not identity: a resumable run first, otherwise the
   // mode with the least coverage — and nobody when no mode has been practised
-  // yet, so a fresh lesson shows two equal choices.
+  // yet, so a fresh lesson gives no mode extra emphasis.
   const running = modes.find((mode) => !mode.disabled && mode.resume !== null)
-  const practised = modes.filter((mode) => !mode.disabled && (mode.summary?.attempted ?? 0) > 0)
+  const practised = modes.filter(
+    (mode) => mode.tracked && !mode.disabled && (mode.summary?.attempted ?? 0) > 0,
+  )
   const weakest =
     running === undefined && practised.length > 0
       ? [...practised].sort((a, b) => a.ratio - b.ratio)[0]
@@ -62,6 +70,7 @@ export function PracticeList({ lesson, summaries, state, failed, onStart }: Prop
 
   const statusOf = (mode: Mode): string | null => {
     if (mode.option.blockedReason !== null) return mode.option.blockedReason
+    if (!mode.tracked) return null
     if (failed) return null
     if (mode.resume !== null) {
       return `继续上次：第 ${mode.resume.cursor + 1} / ${lesson.sentences.length} 句`
@@ -73,6 +82,7 @@ export function PracticeList({ lesson, summaries, state, failed, onStart }: Prop
   }
 
   const metaOf = (mode: Mode): string | null => {
+    if (!mode.tracked) return null
     const summary = mode.summary
     if (summary === undefined) return null
     if (summary.lastAccuracy !== undefined) {
@@ -96,11 +106,13 @@ export function PracticeList({ lesson, summaries, state, failed, onStart }: Prop
           const emphasised = definition.kind === primaryKind
           const practised = (mode.summary?.attempted ?? 0) > 0
           const action =
-            mode.resume !== null
-              ? `继续${definition.label}`
-              : practised
-                ? '再练一次'
-                : `开始${definition.label}`
+            !mode.tracked
+              ? `开始${definition.label}`
+              : mode.resume !== null
+                ? `继续${definition.label}`
+                : practised
+                  ? '再练一次'
+                  : `开始${definition.label}`
           const label =
             mode.resume !== null
               ? `继续${definition.label}练习，第 ${mode.resume.cursor + 1} 句`
@@ -131,16 +143,18 @@ export function PracticeList({ lesson, summaries, state, failed, onStart }: Prop
 
               {status !== null && <span className="el-practices__status">{status}</span>}
 
-              <span
-                className="el-practices__bar"
-                role="progressbar"
-                aria-label={`${definition.label}覆盖度`}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={percent}
-              >
-                <span className="el-practices__bar-fill" style={{ width: `${percent}%` }} />
-              </span>
+              {mode.tracked && (
+                <span
+                  className="el-practices__bar"
+                  role="progressbar"
+                  aria-label={`${definition.label}覆盖度`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={percent}
+                >
+                  <span className="el-practices__bar-fill" style={{ width: `${percent}%` }} />
+                </span>
+              )}
 
               <span className="el-practices__summary">{definition.summary}</span>
 
@@ -148,7 +162,7 @@ export function PracticeList({ lesson, summaries, state, failed, onStart }: Prop
                 <button
                   type="button"
                   className={emphasised ? 'el-btn el-btn--primary' : 'el-btn'}
-                  disabled={mode.disabled || loading}
+                  disabled={mode.disabled || (loading && mode.tracked)}
                   aria-label={label}
                   onClick={() => onStart(definition.kind, mode.resume)}
                 >

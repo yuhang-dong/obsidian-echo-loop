@@ -1,0 +1,134 @@
+/* 文章讨论: a WhatsApp-like in-app conversation. The chat model writes the
+   bubbles; the sidecar attaches a check or a correction to the learner's own
+   bubble without turning the chat into a lesson screen. */
+
+.el-app .el-chat {
+  display: flex;
+  flex-direction: column;
+  height: clamp(320px, 66dvh, 680px);
+  min-width: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--el-radius-lg);
+  background: var(--background-primary);
+  box-shadow: var(--el-shadow-card);
+  overflow: hidden;
+}
+
+.el-app .el-chat__log {
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.el-app .el-chat__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.el-chat__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.el-chat__row--user {
+  justify-content: flex-end;
+}
+
+.el-chat__row--assistant {
+  justify-content: flex-start;
+}
+
+.el-chat__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 0.62em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.el-chat__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  max-width: min(82%, 560px);
+}
+
+.el-chat__row--user .el-chat__content {
+  align-items: flex-end;
+}
+
+.el-chat__line {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.el-chat__bubble {
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 0.93em;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.el-chat__row--assistant .el-chat__bubble {
+  border-bottom-left-radius: 4px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+}
+
+.el-chat__row--user .el-chat__bubble {
+  border-bottom-right-radius: 4px;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.el-chat__check {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 0.72em;
+  font-weight: 700;
+}
+
+.el-chat__check {
+  background: color-mix(in srgb, var(--text-success) 16%, transparent);
+  color: var(--text-success);
+}
+
+@media (max-width: 600px) {
+  .el-app .el-chat {
+    height: clamp(300px, 60dvh, 560px);
+  }
+
+  .el-chat__content {
+    max-width: 88%;
+  }
+}

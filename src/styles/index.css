@@ -4,6 +4,13 @@
 @import './components.css';
 @import './setup.css';
 @import './practice.css';
+@import './choice.css';
+@import './session.css';
+@import './listening.css';
+@import './discussion.css';
+@import './discussion-composer.css';
+@import './discussion-status.css';
+@import './discussion-review.css';
 @import './sentence-card.css';
 @import './result.css';
 @import './voice.css';
@@ -27,3 +34,5 @@
 @import './wronglearn-question.css';
 @import './wronglearn-audio.css';
 @import './wronglearn-actions.css';
+@import './prelearn.css';
+@import './prelearn-lookup.css';
