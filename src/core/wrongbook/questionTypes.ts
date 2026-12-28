@@ -1,4 +1,4 @@
-/** Kinds of training question the wrongbook can ask and grade locally. */
+/** Kinds of training question the wrongbook can ask; translate is graded by AI. */
 export type WrongQuestionKind =
   | 'choice'
   | 'listening'

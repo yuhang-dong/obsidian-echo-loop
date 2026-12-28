@@ -22,109 +22,6 @@
   white-space: pre-wrap;
 }
 
-.el-learn-options {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.el-app .el-learn-option {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 52px;
-  padding: 8px 14px;
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 10px;
-  background: var(--background-primary);
-  color: var(--text-normal);
-  font: inherit;
-  font-size: 0.95em;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color 120ms ease,
-    background-color 120ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.el-app .el-learn-option:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--interactive-accent) 45%, var(--background-modifier-border));
-  background: color-mix(in srgb, var(--interactive-accent) 5%, var(--background-primary));
-}
-
-.el-app .el-learn-option.is-selected {
-  border-color: var(--interactive-accent);
-  background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-primary));
-}
-
-.el-app .el-learn-option.is-correct {
-  border-color: var(--text-success);
-  background: color-mix(in srgb, var(--text-success) 10%, var(--background-primary));
-}
-
-.el-app .el-learn-option.is-wrong {
-  border-color: var(--text-error);
-  background: color-mix(in srgb, var(--text-error) 10%, var(--background-primary));
-}
-
-.el-app .el-learn-option:disabled {
-  cursor: default;
-}
-
-.el-learn-option__letter {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--background-secondary);
-  color: var(--text-muted);
-  font-size: 0.8em;
-  font-weight: 600;
-}
-
-.el-learn-option.is-selected .el-learn-option__letter {
-  background: var(--interactive-accent);
-  color: var(--text-on-accent);
-}
-
-.el-learn-option.is-correct .el-learn-option__letter {
-  background: var(--text-success);
-  color: var(--text-on-accent);
-}
-
-.el-learn-option.is-wrong .el-learn-option__letter {
-  background: var(--text-error);
-  color: var(--text-on-accent);
-}
-
-.el-learn-option__text {
-  flex: 1;
-  min-width: 0;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-.el-learn-option__tag {
-  flex: none;
-  color: var(--text-muted);
-  font-size: 0.72em;
-  font-weight: 600;
-}
-
-.el-learn-option__tag--correct {
-  color: var(--text-success);
-}
-
-.el-learn-option__tag--wrong {
-  color: var(--text-error);
-}
-
 .el-learn-feedback {
   --el-learn-tone: var(--text-muted);
   display: flex;
@@ -177,9 +74,33 @@
   white-space: pre-wrap;
 }
 
-.el-learn-question__focus {
-  margin: 0;
+
+.el-app .el-learn-feedback__add {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--interactive-accent);
-  font-size: 0.78em;
+  font: inherit;
+  font-size: 0.82em;
   font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.el-app .el-learn-feedback__add:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.el-app .el-learn-feedback__add:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.el-learn-feedback__added {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.78em;
 }

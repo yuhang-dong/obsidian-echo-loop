@@ -16,6 +16,7 @@ interface Props {
   openSettings: () => void
   onTrain: (id: string) => Promise<boolean>
   onMaster: (id: string) => Promise<boolean>
+  onAddCard: (content: string) => Promise<boolean>
   onExit: () => void
 }
 
@@ -39,6 +40,7 @@ export function WrongLearnPage({
   openSettings,
   onTrain,
   onMaster,
+  onAddCard,
   onExit,
 }: Props) {
   const [sessionCards] = useState(() => sessionQueue(cards, mode))
@@ -150,6 +152,7 @@ export function WrongLearnPage({
             writeError={error}
             onTrain={onTrain}
             onMaster={onMaster}
+            onAddCard={onAddCard}
             onAdvance={advance}
           />
         )

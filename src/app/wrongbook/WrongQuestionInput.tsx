@@ -5,17 +5,26 @@ interface Props {
   value: string
   disabled: boolean
   placeholder: string
+  /** A correction question edits its own stem, so the label names that job. */
+  label?: string
   onChange: (value: string) => void
   onCheck: () => void
 }
 
 /** Typed answer for fill, translation, correction and dictation questions. */
-export function WrongQuestionInput({ value, disabled, placeholder, onChange, onCheck }: Props) {
+export function WrongQuestionInput({
+  value,
+  disabled,
+  placeholder,
+  label = '你的答案',
+  onChange,
+  onCheck,
+}: Props) {
   const id = useId()
   return (
     <div className="el-learn-answer">
       <label className="el-field__label" htmlFor={id}>
-        你的答案
+        {label}
       </label>
       <textarea
         id={id}

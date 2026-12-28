@@ -111,6 +111,16 @@ export function addCard(cards: readonly WrongCard[], id: string, content: string
   ]
 }
 
+/** Adds several cards in one write; repeat bodies still keep their training. */
+export function addCards(
+  cards: readonly WrongCard[],
+  entries: readonly { id: string; content: string }[],
+): WrongCard[] {
+  let next = [...cards]
+  for (const entry of [...entries].reverse()) next = addCard(next, entry.id, entry.content)
+  return next
+}
+
 export function removeCard(cards: readonly WrongCard[], id: string): WrongCard[] {
   return cards.filter((card) => card.id !== id)
 }

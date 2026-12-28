@@ -221,6 +221,7 @@ export function App({ store, getConfig, getApiKey, subscribeApiKey, openSettings
           openSettings={openSettings}
           onTrain={wrongCards.incrementTrained}
           onMaster={(id) => wrongCards.setMastered(id, true)}
+          onAddCard={wrongCards.add}
           onExit={() => setPage({ name: 'wrongbook' })}
         />
       )}

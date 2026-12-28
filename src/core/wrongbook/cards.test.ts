@@ -17,12 +17,7 @@ import {
 } from './cards'
 import type { WrongCard } from './cards'
 
-const card = (
-  id: string,
-  content: string,
-  trained = 0,
-  mastered = false,
-): WrongCard => ({ id, content, trained, mastered })
+const card = (id: string, content: string, trained = 0, mastered = false): WrongCard => ({ id, content, trained, mastered })
 
 /** Deterministic stand-in for Math.random: cycles through 0, .2, .4 … */
 function countingRandom(): () => number {

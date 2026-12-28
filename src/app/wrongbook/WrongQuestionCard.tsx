@@ -8,7 +8,7 @@ import { WrongAudioPlayer } from './WrongAudioPlayer'
 import { WrongQuestionFeedback } from './WrongQuestionFeedback'
 import { WrongCardContext } from './WrongCardContext'
 import { WrongQuestionInput } from './WrongQuestionInput'
-import { WrongQuestionOptions } from './WrongQuestionOptions'
+import { ChoiceOptions } from '../practice/ChoiceOptions'
 
 interface Props {
   cardContent: string
@@ -33,6 +33,7 @@ interface Props {
   onCheck: () => void
   onNext: () => void
   onTrain: () => void
+  onAddCard: (content: string) => Promise<boolean>
 }
 
 const KIND_LABEL: Record<WrongQuestionKind, string> = {
@@ -51,7 +52,7 @@ function placeholderFor(question: WrongQuestion): string {
     case 'translate':
       return '写完整的英文句子'
     case 'correct':
-      return '写改正后的完整句子'
+      return '直接改原句里的错误'
     case 'dictation':
       return '听录音，写出整句'
     default:
@@ -82,6 +83,7 @@ export function WrongQuestionCard({
   onCheck,
   onNext,
   onTrain,
+  onAddCard,
 }: Props) {
   const choice = isChoiceQuestion(question)
   const correct =
@@ -103,16 +105,13 @@ export function WrongQuestionCard({
         <span className="el-chip">已训练 {trained} 次</span>
       </header>
 
-      <WrongCardContext content={cardContent} />
-
       <div className="el-learn-question__prompt">
         <p className="el-learn-question__label">{question.prompt}</p>
-        {question.stem !== '' && question.kind !== 'dictation' && (
-          <p className="el-learn-question__stem">{question.stem}</p>
-        )}
-        {question.focus !== '' && (
-          <p className="el-learn-question__focus">考点：{question.focus}</p>
-        )}
+        {question.stem !== '' &&
+          question.kind !== 'dictation' &&
+          question.kind !== 'correct' && (
+            <p className="el-learn-question__stem">{question.stem}</p>
+          )}
       </div>
 
       {question.kind === 'listening' && (
@@ -123,7 +122,7 @@ export function WrongQuestionCard({
       )}
 
       {choice ? (
-        <WrongQuestionOptions
+        <ChoiceOptions
           options={question.options}
           answer={question.answer}
           selected={selected}
@@ -136,6 +135,7 @@ export function WrongQuestionCard({
           value={input}
           disabled={checked || checking}
           placeholder={placeholderFor(question)}
+          label={question.kind === 'correct' ? '在原句上改' : '你的答案'}
           onChange={onInput}
           onCheck={onCheck}
         />
@@ -147,8 +147,10 @@ export function WrongQuestionCard({
           input={input}
           correct={correct}
           translateFeedback={translateFeedback}
+          onAddCard={onAddCard}
         />
       )}
+      {checked && <WrongCardContext key={position} content={cardContent} />}
 
       <footer className="el-learn-card__foot">
         <p className="el-hint">

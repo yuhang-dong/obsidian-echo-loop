@@ -69,7 +69,9 @@
 ## 数据
 
 - 错题本：点「加入错题本」才写 `EnglishLearning/wrongbook.json`，不是自动的；卡片正文
-  由 `core/wrongbook/cardText.ts` 生成，正文重复则合并。
+  由 `core/wrongbook/cardText.ts` 生成：每个 `issue` 一张卡（没有 issue 时一张总卡），
+  一次写回全部；正文重复则合并。2026-12-28 的错误点拆卡细节见
+  [wrongbook-feedback-fixes.md](wrongbook-feedback-fixes.md)。
 - 记录：`practice/<lessonId>.jsonl` 一行一次检查，`kind: 'translate'`，存
   `input / verdict / issues / corrected? / summary?`。只追加，不改写。
 - 断点：`practice/<lessonId>.runs.json` 的 `runs.translate`，和听写各自一个 cursor；
@@ -115,9 +117,10 @@
 - 改过输入后反馈还在，但注明「改过了，再检查一次」，不会假装是最新的。
 - 检查中按钮变「批改中…」并禁用；失败只显示一行可操作的错误，不自动重试（一次一付费）。
 - 没有 API key 时提示「中译英要模型批改」并给「去设置」，检查按钮禁用。
-- `needs_work` 的结果底部有「加入错题本」：把中文、我写的、参考写法、最小修改和问题
-  列表写成一张卡片放进白板（见 [wrong-answer-book.md](wrong-answer-book.md)）。
-  加入后按钮变「已加入错题本」，重新检查会重置；写入失败只提示，不影响继续练习。
+- `needs_work` 的结果底部有「加入错题本」：中文、我写的、参考写法、最小修改作为共同
+  上下文，每个 issue 单独成一张卡放进白板（见 [wrong-answer-book.md](wrong-answer-book.md)）。
+  加入后按钮显示「已加入错题本」或「已加入 N 张错题卡」，重新检查会重置；
+  写入失败只提示，不影响继续练习。
 - ⌘/Ctrl + Enter 检查；Enter 仍是换行（这里写的是句子，不是单号）。
 
 ## 文件与分层

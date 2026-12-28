@@ -83,13 +83,19 @@ export function TranslateResult({
           <button
             type="button"
             className="el-btn el-btn--ghost"
-            disabled={adding || draft.added}
+            disabled={adding || draft.added > 0}
             onClick={onAdd}
           >
-            {draft.added ? '已加入错题本' : adding ? '加入中…' : '加入错题本'}
+            {draft.added > 0
+              ? draft.added > 1
+                ? `已加入 ${draft.added} 张错题卡`
+                : '已加入错题本'
+              : adding
+                ? '加入中…'
+                : '加入错题本'}
           </button>
         )}
-        {draft.added && <span className="el-hint">在课程库顶栏的「错题本」里</span>}
+        {draft.added > 0 && <span className="el-hint">在课程库顶栏的「错题本」里</span>}
         {addError !== '' && (
           <span className="el-error" role="alert">
             {addError}

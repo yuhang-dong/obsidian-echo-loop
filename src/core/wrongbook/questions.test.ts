@@ -71,6 +71,7 @@ test('prompt asks for diagnosis first, a varied batch and a production question'
   assert.match(system, /至少用 2 种题型/)
   assert.match(system, /产出型/)
   assert.match(system, /translate 中译英/)
+  assert.match(system, /不要直接透露答案或 focus/)
   assert.equal(messages[1]?.role, 'user')
   assert.match(messages[1]?.content ?? '', /\*\*中译英\*\*/)
 })

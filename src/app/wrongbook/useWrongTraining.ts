@@ -4,7 +4,7 @@ import { makeChat } from '../../platform/llm'
 import { parseQuestions } from '../../core/wrongbook/questions'
 import { QUESTIONS_MAX_TOKENS, questionMessages } from '../../core/wrongbook/questionPrompt'
 import { QUESTIONS_PER_BATCH, isChoiceQuestion } from '../../core/wrongbook/questionTypes'
-import { gradeQuestion } from '../../core/wrongbook/grading'
+import { gradeQuestion, initialAnswer } from '../../core/wrongbook/grading'
 import { translatePassed } from '../../core/wrongbook/translateGrade'
 import type { TranslateFeedback } from '../../core/practice/translate'
 import type { TrainingState, WrongTraining } from './trainingTypes'
@@ -55,7 +55,7 @@ export function useWrongTraining(
         batch: batch.questions,
         questionIndex: 0,
         selected: null,
-        input: '',
+        input: initialAnswer(batch.questions[0]),
         checked: false,
         results: batch.questions.map(() => false),
         error: '',
@@ -154,11 +154,12 @@ export function useWrongTraining(
     setState((previous) => {
       if (previous.phase !== 'question' || !previous.checked) return previous
       if (previous.questionIndex + 1 < previous.batch.length) {
+        const nextQuestion = previous.batch[previous.questionIndex + 1]
         return {
           ...previous,
           questionIndex: previous.questionIndex + 1,
           selected: null,
-          input: '',
+          input: nextQuestion === undefined ? '' : initialAnswer(nextQuestion),
           checked: false,
         }
       }

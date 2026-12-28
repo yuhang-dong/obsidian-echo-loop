@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { gradeQuestion, normalizeAnswer, questionAnswers } from './grading'
+import { gradeQuestion, initialAnswer, normalizeAnswer, questionAnswers } from './grading'
 import type { WrongQuestion } from './questionTypes'
 
 const choice: WrongQuestion = {
@@ -88,4 +88,30 @@ test('questionAnswers shows the lettered option, reference or accepted text', ()
   assert.deepEqual(questionAnswers(fill), ['for that', 'For that'])
   assert.deepEqual(questionAnswers(translate), ['There are lots of apps for that.'])
   assert.deepEqual(questionAnswers(correct), ['There are lots of apps for that.'])
+})
+
+
+test('a correction question starts with its wrong sentence; other kinds start empty', () => {
+  assert.equal(
+    initialAnswer({
+      kind: 'correct',
+      prompt: '改错',
+      stem: 'He walk to school.',
+      explanation: '',
+      focus: 'walks',
+      answers: ['He walks to school.'],
+    }),
+    'He walk to school.',
+  )
+  assert.equal(
+    initialAnswer({
+      kind: 'fill',
+      prompt: '填空',
+      stem: 'He ___ to school.',
+      explanation: '',
+      focus: 'walks',
+      answers: ['walks'],
+    }),
+    '',
+  )
 })

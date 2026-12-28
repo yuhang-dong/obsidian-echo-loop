@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Attempt } from '../../types'
 import { buildAskContext } from '../../core/practice/askContext'
-import { addCard, newCardId } from '../../core/wrongbook/cards'
-import { translateCardText } from '../../core/wrongbook/cardText'
+import { addCards, newCardId } from '../../core/wrongbook/cards'
+import { translateCardTexts } from '../../core/wrongbook/cardText'
 import { useAskEi } from '../ai/AskEiContext'
 import { PracticeLayout } from './PracticeLayout'
 import { TranslateCard } from './TranslateCard'
@@ -129,26 +129,32 @@ export function TranslateRunner({
   }
 
   /**
-   * The whiteboard is one file of `{ id, content }`; put the answer, the
-   * reference, the minimal fix and the model's notes on it as one card.
-   * A repeated body moves the existing card to the front instead of adding a
-   * second copy.
+   * One issue becomes one card. The same write covers every issue on this
+   * sentence, so a multi-error attempt leaves several focused cards behind,
+   * never one card carrying all of them. Repeated bodies still move the
+   * existing card to the front instead of adding copies.
    */
   const addToBoard = (): void => {
     const feedback = draft.feedback
-    if (feedback === null || draft.added || adding) return
+    if (feedback === null || draft.added > 0 || adding) return
     setAdding(true)
     setAddError('')
-    const content = translateCardText({
+    const contents = translateCardTexts({
       zh: sentence.zh,
       en: sentence.en,
       answer: draft.checkedInput,
       feedback,
     })
     void store
-      .updateWrongCards((cards) =>
-        addCard(cards, newCardId(new Set(cards.map((card) => card.id))), content),
-      )
+      .updateWrongCards((cards) => {
+        const taken = new Set(cards.map((card) => card.id))
+        const entries = contents.map((content) => {
+          const id = newCardId(taken)
+          taken.add(id)
+          return { id, content }
+        })
+        return addCards(cards, entries)
+      })
       .then((snapshot) => {
         if (snapshot.unreadable) {
           setAddError('白板文件读不出来，这次没有记上。')
@@ -156,7 +162,7 @@ export function TranslateRunner({
         }
         setDrafts((previous) => ({
           ...previous,
-          [index]: { ...(previous[index] ?? EMPTY_TRANSLATE_DRAFT), added: true },
+          [index]: { ...(previous[index] ?? EMPTY_TRANSLATE_DRAFT), added: contents.length },
         }))
       })
       .catch((failure: unknown) => {

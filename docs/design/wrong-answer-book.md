@@ -1,8 +1,10 @@
 # 错题本：一块白板（wrongboard）
 
 > 2026-12-14 起，白板新增「逐个学」和 `trained` 次数；2026-12-19 起又新增
-> `mastered`、按次数排序和「测试」入口，「已掌握」不再等于删除。字段与交互以
-> [wrongbook-test-mastery.md](wrongbook-test-mastery.md) 与
+> `mastered`、按次数排序和「测试」入口，「已掌握」不再等于删除。2026-12-28 起，
+> 题卡答题前不显示答案，中译英一错一卡，解析也可加入白板；交互以
+> [wrongbook-test-mastery.md](wrongbook-test-mastery.md)、
+> [wrongbook-feedback-fixes.md](wrongbook-feedback-fixes.md) 与
 > [wrongbook-learn.md](wrongbook-learn.md) 为准；下面保留的是初版白板的上下文。
 
 日期：2026-12-09

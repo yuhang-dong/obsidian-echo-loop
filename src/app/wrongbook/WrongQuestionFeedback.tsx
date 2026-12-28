@@ -3,16 +3,24 @@ import type { TranslateFeedback } from '../../core/practice/translate'
 import { questionAnswers } from '../../core/wrongbook/grading'
 import { isChoiceQuestion } from '../../core/wrongbook/questionTypes'
 import type { WrongQuestion } from '../../core/wrongbook/questionTypes'
+import { WrongExplanationSave } from './WrongExplanationSave'
 
 interface Props {
   question: WrongQuestion
   input: string
   correct: boolean
   translateFeedback: TranslateFeedback | null
+  onAddCard: (content: string) => Promise<boolean>
 }
 
 /** Immediate result: answer, required expression, model or local rationale. */
-export function WrongQuestionFeedback({ question, input, correct, translateFeedback }: Props) {
+export function WrongQuestionFeedback({
+  question,
+  input,
+  correct,
+  translateFeedback,
+  onAddCard,
+}: Props) {
   const choice = isChoiceQuestion(question)
   const answers = questionAnswers(question)
 
@@ -32,6 +40,9 @@ export function WrongQuestionFeedback({ question, input, correct, translateFeedb
       </p>
       {question.kind === 'translate' && question.mustUse.length > 0 && (
         <p className="el-learn-feedback__text">必须用到：{question.mustUse.join('、')}</p>
+      )}
+      {question.focus !== '' && (
+        <p className="el-learn-feedback__text">考点：{question.focus}</p>
       )}
       {question.kind === 'translate' && translateFeedback !== null ? (
         <>
@@ -61,6 +72,7 @@ export function WrongQuestionFeedback({ question, input, correct, translateFeedb
           <p className="el-learn-feedback__text">{question.explanation}</p>
         )
       )}
+      <WrongExplanationSave question={question} onAdd={onAddCard} />
     </div>
   )
 }

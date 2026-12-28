@@ -3,7 +3,6 @@ import { useState } from 'react'
 import type { Config } from '../../types'
 import type { WrongCard } from '../../core/wrongbook/cards'
 import { WrongBatchEnd } from './WrongBatchEnd'
-import { WrongCardContext } from './WrongCardContext'
 import { WrongQuestionCard } from './WrongQuestionCard'
 import { WrongTestEnd } from './WrongTestEnd'
 import { useWrongTraining } from './useWrongTraining'
@@ -21,6 +20,7 @@ interface Props {
   onTrain: (id: string) => Promise<boolean>
   /** Test mode: move the card into the mastered archive. */
   onMaster: (id: string) => Promise<boolean>
+  onAddCard: (content: string) => Promise<boolean>
   onAdvance: () => void
 }
 
@@ -38,6 +38,7 @@ export function WrongTrainingView({
   writeError,
   onTrain,
   onMaster,
+  onAddCard,
   onAdvance,
 }: Props) {
   const training = useWrongTraining(card.content, getConfig, getApiKey)
@@ -72,7 +73,6 @@ export function WrongTrainingView({
           </div>
           <span className="el-chip">已训练 {card.trained} 次</span>
         </header>
-        <WrongCardContext content={card.content} />
         <div className="el-learn-loading">
           <p className="el-learn-loading__text">
             <span className="el-learn-loading__dot" aria-hidden="true" />
@@ -96,7 +96,6 @@ export function WrongTrainingView({
           </div>
           <span className="el-chip">已训练 {card.trained} 次</span>
         </header>
-        <WrongCardContext content={card.content} />
         <p className="el-error" role="alert">
           {training.error}
         </p>
@@ -173,6 +172,7 @@ export function WrongTrainingView({
       onCheck={training.check}
       onNext={training.next}
       onTrain={() => void run(onTrain)}
+      onAddCard={onAddCard}
     />
   )
 }

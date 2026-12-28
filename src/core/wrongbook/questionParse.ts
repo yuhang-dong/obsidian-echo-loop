@@ -9,7 +9,7 @@ const DEFAULT_PROMPT: Record<WrongQuestionKind, string> = {
   listening: '听录音，选出你听到的英文',
   fill: '把空格里缺少的词或短语填上',
   translate: '把下面的中文翻译成英文',
-  correct: '下面这句有错，写出改正后的句子',
+  correct: '下面这句有错，改正它',
   dictation: '听录音，写出你听到的句子',
 }
 

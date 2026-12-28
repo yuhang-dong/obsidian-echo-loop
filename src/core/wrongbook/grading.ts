@@ -26,6 +26,14 @@ export function normalizeAnswer(text: string): string {
     .trim()
 }
 
+/**
+ * The correction question starts with the wrong sentence already in the
+ * editor, so the learner edits it instead of retyping the whole thing.
+ */
+export function initialAnswer(question: WrongQuestion): string {
+  return question.kind === 'correct' ? question.stem : ''
+}
+
 /** Local grading: no extra model request is made after the learner checks. */
 export function gradeQuestion(question: LocalWrongQuestion, answer: GivenAnswer): boolean {
   if (isChoiceQuestion(question)) {
