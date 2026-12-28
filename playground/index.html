@@ -794,17 +794,9 @@ The streets are still wet.</textarea>
                 <span class="el-chip">已训练 0 次</span>
               </header>
 
-              <div class="el-learn-context">
-                <button type="button" class="el-learn-context__toggle" aria-expanded="false">
-                  <span>原错题</span>
-                  <span class="el-learn-context__action">查看</span>
-                </button>
-              </div>
-
               <div class="el-learn-question__prompt">
                 <p class="el-learn-question__label">把下面的中文翻译成英文，必须用到 for that</p>
                 <p class="el-learn-question__stem">这些方面有很多应用。</p>
-                <p class="el-learn-question__focus">考点：for that</p>
               </div>
 
               <div class="el-learn-answer">
@@ -824,6 +816,15 @@ The streets are still wet.</textarea>
                 <p class="el-learn-feedback__text">句子语法没问题，但没有用上必须用到的 for that。</p>
                 <p class="el-learn-feedback__text">语法：「about these aspects」是生造搭配，这里应改为 for that → about these aspects → for that</p>
                 <p class="el-learn-feedback__text">最小修改：There are lots of apps for that.</p>
+                <p class="el-learn-feedback__text">考点：for that</p>
+                <button type="button" class="el-learn-feedback__add">把解析加入错题本</button>
+              </div>
+
+              <div class="el-learn-context">
+                <button type="button" class="el-learn-context__toggle" aria-expanded="false">
+                  <span>原错题</span>
+                  <span class="el-learn-context__action">查看</span>
+                </button>
               </div>
 
               <footer class="el-learn-card__foot">
@@ -883,6 +884,151 @@ The streets are still wet.</textarea>
                 <button type="button" class="el-btn el-btn--ghost">先不标记，下一张 →</button>
               </footer>
             </article>
+          </div>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Wrongbook · correction edits the original</h2>
+          <div class="el-page el-page--practice el-learn-page">
+            <article class="el-learn-card">
+              <header class="el-learn-card__head">
+                <div>
+                  <p class="el-learn-card__eyebrow">AI 训练题 · 改错</p>
+                  <h2 class="el-learn-card__title">第 1 题 / 本批 3 题</h2>
+                </div>
+                <span class="el-chip">已训练 0 次</span>
+              </header>
+              <div class="el-learn-question__prompt">
+                <p class="el-learn-question__label">下面这句有错，改正它</p>
+              </div>
+              <div class="el-learn-answer">
+                <label class="el-field__label" for="pg-correct-answer">在原句上改</label>
+                <textarea id="pg-correct-answer" class="el-textarea el-learn-answer__input" rows="2">There are lots of apps about these aspects.</textarea>
+                <p class="el-hint el-learn-answer__hint">⌘/Ctrl + Enter 检查</p>
+              </div>
+              <footer class="el-learn-card__foot">
+                <p class="el-hint">写完答案后检查，立即判分并显示参考答案。</p>
+                <div class="el-learn-card__actions">
+                  <button type="button" class="el-btn el-btn--primary">检查</button>
+                </div>
+              </footer>
+            </article>
+          </div>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Prelearn · word and phrase meanings</h2>
+          <div class="el-page el-page--practice">
+            <div class="el-prelearn">
+              <p class="el-prelearn__hint">点词查意思；长按一个词（或按住 Shift）再点另一个词，查整段词组。</p>
+              <ol class="el-prelearn__list">
+                <li class="el-prelearn__sentence">
+                  <p class="el-prelearn__text"><span class="el-prelearn__number">1</span> <button type="button" class="el-prelearn__word">There</button> <button type="button" class="el-prelearn__word">are</button> <button type="button" class="el-prelearn__word">lots</button> <button type="button" class="el-prelearn__word">of</button> <button type="button" class="el-prelearn__word">apps</button> <button type="button" class="el-prelearn__word is-selected">for</button> <button type="button" class="el-prelearn__word is-selected">that</button>.</p>
+                  <div class="el-prelearn__selection" role="group" aria-label="已选词组">
+                    <span class="el-prelearn__selection-text">已选：for that</span>
+                    <span class="el-prelearn__selection-actions">
+                      <button type="button" class="el-btn el-btn--primary">查这个词组</button>
+                      <button type="button" class="el-btn el-btn--ghost">取消</button>
+                    </span>
+                  </div>
+                </li>
+                <li class="el-prelearn__sentence">
+                  <p class="el-prelearn__text"><span class="el-prelearn__number">2</span> The streets are still wet.</p>
+                  <aside class="el-prelearn__lookup">
+                    <div class="el-prelearn__lookup-head">
+                      <strong class="el-prelearn__term">for that</strong>
+                      <span class="el-prelearn__phonetic">/fɔːr ðæt/</span>
+                      <span class="el-chip el-prelearn__pos">phrase</span>
+                    </div>
+                    <p class="el-prelearn__meaning">为此；针对那件事</p>
+                    <p class="el-prelearn__usage">用法：说明目的或对象时用 for that，不要生造 about these aspects。</p>
+                    <p class="el-prelearn__example">There are lots of apps for that. <span class="el-prelearn__example-zh">· 有很多应用可以做到这一点。</span></p>
+                  </aside>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Listening comprehension · one LLM cut</h2>
+          <div class="el-page el-page--practice">
+            <article class="el-session el-listen">
+              <header class="el-session__head">
+                <div>
+                  <p class="el-session__eyebrow">听力理解</p>
+                  <h2 class="el-session__title">第 1 段 / 共 4 段</h2>
+                </div>
+                <span class="el-chip">00:27</span>
+              </header>
+              <div class="el-listen__player">
+                <button type="button" class="el-play el-play--replay">▶ 听这一段</button>
+              </div>
+              <section class="el-listen__question" aria-label="理解题">
+                <h3 class="el-listen__prompt">Why does the speaker mention the wet streets?</h3>
+                <div class="el-choice-options">
+                  <button type="button" class="el-choice-option"><span class="el-choice-option__letter">A</span><span class="el-choice-option__text">It rained earlier.</span></button>
+                  <button type="button" class="el-choice-option is-selected"><span class="el-choice-option__letter">B</span><span class="el-choice-option__text">Someone washed the street.</span></button>
+                  <button type="button" class="el-choice-option"><span class="el-choice-option__letter">C</span><span class="el-choice-option__text">A street sweeper just passed.</span></button>
+                  <button type="button" class="el-choice-option"><span class="el-choice-option__letter">D</span><span class="el-choice-option__text">The text does not say.</span></button>
+                </div>
+              </section>
+              <div class="el-listen__result is-wrong" role="status">
+                <p class="el-listen__result-head"><strong>答错了</strong><span class="el-listen__answer">正确答案：C</span></p>
+                <p class="el-listen__explanation">“街道湿”是清晨洒水车经过的线索。</p>
+                <p class="el-listen__summary">本段大意：清晨的街道还很湿，城市正在慢慢醒来。</p>
+              </div>
+              <footer class="el-session__foot">
+                <button type="button" class="el-btn el-btn--primary">下一段 →</button>
+              </footer>
+            </article>
+          </div>
+        </section>
+
+        <section class="pg-section">
+          <h2 class="pg-title">Article discussion · check before send</h2>
+          <div class="el-page el-page--practice">
+            <section class="el-chat" aria-label="和小EI讨论《The Quiet City》">
+              <div class="el-chat__log">
+                <ol class="el-chat__list">
+                  <li class="el-chat__row el-chat__row--assistant">
+                    <span class="el-chat__avatar" aria-hidden="true">EI</span>
+                    <div class="el-chat__content">
+                      <div class="el-chat__line"><div class="el-chat__bubble">The city wakes slowly in the morning. What do you think makes it feel quiet?</div></div>
+                    </div>
+                  </li>
+                  <li class="el-chat__row el-chat__row--user">
+                    <div class="el-chat__content">
+                      <div class="el-chat__line">
+                        <div class="el-chat__bubble">I think nobody is on the street.</div>
+                        <span class="el-chat__check" role="img" aria-label="没有发现问题"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m5 12 4 4 10-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="el-chat__row el-chat__row--assistant">
+                    <span class="el-chat__avatar" aria-hidden="true">EI</span>
+                    <div class="el-chat__content">
+                      <div class="el-chat__line"><div class="el-chat__bubble">That makes sense. The empty streets are part of it. Do you notice any small sounds in the city?</div></div>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+              <div class="el-chat__draft" aria-live="polite">
+                <p class="el-chat__draft-label">发送前检查</p>
+                <div class="el-chat__review" role="status">
+                  <p class="el-chat__review-title">建议修改</p>
+                  <p class="el-chat__corrected">The birds are singing loudly.</p>
+                  <ul class="el-chat__issues">
+                    <li class="el-chat__issue"><span class="el-chat__issue-type">语法</span><span class="el-chat__issue-text">birds 是复数，be 动词用 are。</span></li>
+                    <li class="el-chat__issue"><span class="el-chat__issue-type">用词</span><span class="el-chat__issue-text">is sing → are singing</span></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="el-chat__composer">
+                <textarea class="el-chat__input" rows="1" placeholder="用英文回一句…" aria-label="回复小EI">The birds is sing loudly.</textarea>
+                <button type="button" class="el-chat__send">发送</button>
+              </div>
+            </section>
           </div>
         </section>
 

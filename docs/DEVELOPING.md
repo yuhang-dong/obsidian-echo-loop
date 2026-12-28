@@ -64,24 +64,24 @@ src/app/Library.tsx            课程库页面
 src/app/library/               课程表格和逐行删除确认
 src/app/create/                来源表单、处理进度、流程编排
 src/app/setup/                 缺 key 配置卡和 API-key 订阅
-src/app/practice/              句子卡片、语速控制、run 状态、语音输入、中译英
+src/app/practice/              句子卡片、语速控制、run 状态、语音输入、中译英、预学、听力理解、文章讨论
 src/app/practice/voice/        麦克风采集、本地 Whisper 输入、状态 hook
 src/app/lesson/                学习页和只读课程行
 src/app/edit/                  来源编辑与重新载入课程
 src/app/review/                确认列表、时间戳字段、保存
 src/app/ai/                    小EI 入口、面板、流式状态与 Markdown
-src/app/wrongbook/             错题本白板：列表、贴一张、读文件 hook
+src/app/wrongbook/             错题本白板：列表、贴一张、逐个学、测试与掌握归档
 src/core/create/               LLM 计划、归一化、确定性对齐
 src/core/asr/                  Whisper 词分组
 src/core/audio/                WAV 编码、TTS 片段混音、扩展名
 src/core/diff.ts               词级 diff 与正确率
-src/core/practice/             练习目录、记录解析、进度、断点、中译英判分
-src/core/wrongbook/            白板卡片 {id, content} 的解析、去重与撤销
+src/core/practice/             练习目录、记录解析、进度、断点、中译英判分、预学/听力/讨论提示词
+src/core/wrongbook/            白板卡片 {id, content, trained, mastered} 的解析、排序、去重与撤销
 src/core/split.ts              确定性切句
 src/platform/store.ts          vault JSON / JSONL / 媒体存储
 src/platform/secrets.ts        钥匙串 / 设备本地密钥存储
 src/platform/ai/               AI SDK transport 与提示词
-src/platform/llm.ts            requestUrl + JSON 模式对话
+src/platform/llm.ts            requestUrl + JSON / 纯文本对话
 src/platform/speech/           ASR/TTS worker 客户端、听写转写、缓存辅助
 src/platform/audio/decode.ts   解码为 16 kHz 单声道 PCM
 src/workers/                   内嵌的 Whisper/Kokoro worker
@@ -104,11 +104,11 @@ EnglishLearning/
   media/<id>.<ext>            上传的 MP3 或合成的 WAV
   practice/<id>.jsonl         只追加的练习记录
   practice/<id>.runs.json     恢复游标 + 完整通过的次数
-  wrongbook.json              错题本白板：[{ id, content }]，content 是自由 markdown
+  wrongbook.json              错题本白板：[{ id, content, trained, mastered }]，content 是自由 markdown
 ```
 
-- `wrongbook.json` 只有 `id` 参与逻辑（列表 key、删除定位），`content` 一律原样
-  读写；读取失败时拒绝写入，不把坏文件覆盖成空文件。
+- `wrongbook.json` 的 `id` 是卡片句柄，`content` 一律原样读写；排序和归档只读
+  `trained` / `mastered`。读取失败时拒绝写入，不把坏文件覆盖成空文件。
 - 生成的音频是 WAV：没有 MP3 编码依赖，浏览器可直接播放，时间点精确。
 - `config.json` 是同步副本；WebView 存储里还有一份设备本地镜像（不含 key）。
   读取时**按字段合并**：`baseUrl` / `model` / `ttsVoice` 跟随较新的副本，
