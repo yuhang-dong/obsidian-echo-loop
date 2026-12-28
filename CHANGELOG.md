@@ -1,5 +1,37 @@
 # 更新日志
 
+## 0.15.0 — 2026-12-28
+
+### 错题与反馈
+
+- 题卡答题前不再显示「考点」、参考答案，也不再提供能看到答案的「原错题」入口；检查后才出现。
+  出题提示词也要求题干不直接泄露考点（`translate` 的 `mustUse` 仍作为题目要求保留）。
+- 中译英一句里出现多个错误点时，每个错误点单独生成一张错题卡；一次点击写回全部卡片，
+  卡片只保留当前这一处问题。见 [wrongbook-feedback-fixes.md](docs/design/wrongbook-feedback-fixes.md)。
+- 改错题预填原句，直接在原句上修改，不再要求整句重写。
+- 训练题检查后的解析可以单独加入错题本；题目、答案、考点和解析一起成为可继续练习的卡片。
+
+### 学习模式
+
+课程「练习方式」新增三种模型辅助模式：
+
+- **预学**：点词查看语境义，长按（或按住 Shift）选词组；模型结合所在句给出中文释义、用法与例句。
+- **听力理解**：模型将全文随机切成 2–6 个连续片段并覆盖全文，每段只播放音频、回答一道理解题；
+  题干和选项用英文，解析和段落大意用中文。
+
+  > 题干和选项用英文，避免听力理解变成英文阅读题；解析和大意仍用中文，便于答后核对。
+  见 [prelearn-listen-discuss.md](docs/design/prelearn-listen-discuss.md)。
+- **文章讨论**：小EI 像微信 / WhatsApp 一样用英语推动对话。每条回复发出前先由独立 sidecar
+  检查；有错误时分析停在输入区、草稿不进入对话，改到没有错误后才发出并开始下一句。
+  通过的回复旁保留对勾。见 [discuss-send-gate.md](docs/design/discuss-send-gate.md)。
+
+### 设计
+
+- 新增 `docs/design/wrongbook-feedback-fixes.md`、`docs/design/prelearn-listen-discuss.md`、
+  `docs/design/discuss-send-gate.md`。
+- `docs/mockup.fig` 新增「7. 反馈修正与三种学习模式」与「8. 讨论发送前检查」页；
+  README 与 `docs/DEVELOPING.md` 补充新练习方式、错误点拆卡和讨论发送门。
+
 ## 0.14.0 — 2026-12-22
 
 ### 错题本
